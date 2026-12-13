@@ -201,8 +201,14 @@ parla_core_dep = declare_dependency(
 markdown_table_source = files('src/markdown_table.vala')
 code_syntax_source = files('src/code_syntax.vala')
 
+# The GTK and terminal frontends both speak the poll status-update protocol.
+gnome = import('gnome')
+poll_sources = files('src/poll.vala', 'src/poll_session.vala', 'src/local_file.vala')
+poll_resources = gnome.compile_resources('poll-resources',
+  'data/poll.gresource.xml', source_dir: 'data')
+
 if get_option('cli') and not android
-  cli_sources = files('src/cli.vala')
+  cli_sources = files('src/cli.vala', 'src/cli_polls.vala') + poll_sources + poll_resources
   cli_deps = [parla_core_dep]
   cli_vala_args = []
   if host_machine.system() != 'windows'
@@ -265,13 +271,12 @@ configure_file(
   install_dir: get_option('datadir') / 'metainfo',
 )
 
-gnome = import('gnome')
-
 resources = gnome.compile_resources(
   'parla-resources',
   'data/parla.gresource.xml',
   source_dir: 'data/icons/hicolor',
 )
+resources += poll_resources
 if get_option('bundle_icons')
   resources += gnome.compile_resources(
     'parla-fallback-icons',
@@ -299,7 +304,6 @@ sources = files(
   'src/syntax_highlight.vala',
   'src/mentions.vala',
   'src/image_utils.vala',
-  'src/local_file.vala',
   'src/message_row.vala',
   'src/image_viewer.vala',
   'src/video_player.vala',
@@ -336,6 +340,9 @@ sources = files(
   'src/qr_code_view.vala',
   'src/pinned_messages_manager.vala',
   'src/webxdc_bar.vala',
+  'src/webxdc_card.vala',
+  'src/poll_card.vala',
+  'src/poll_dialog.vala',
   'src/webxdc_manager_dialog.vala',
   'src/webxdc_realtime.vala',
   'src/quick_switch_dialog.vala',
@@ -347,7 +354,7 @@ sources = files(
   'src/account_creation.vala',
   'src/classic_email_dialog.vala',
   'src/relay_picker.vala',
-) + markdown_table_source + code_syntax_source + html_entity_sources
+) + poll_sources + markdown_table_source + code_syntax_source + html_entity_sources
 
 webview2_cpp_args = []
 if host_machine.system() == 'windows' and (get_option('webxdc') or windows_calls)
@@ -727,7 +734,7 @@ test('bundled-icons', python, args: [files('tests/check_icons.py')])
 core_compat_test = executable(
   'core-compat-test',
   files('tests/core_compat_test.vala', 'tests/vcard_test.vala', 'tests/unread_ui_test.vala',
-        'tests/mention_completion_ui_test.vala',
+        'tests/mention_completion_ui_test.vala', 'tests/poll_test.vala',
         'tests/message_retry_test.vala', 'tests/message_reactions_test.vala', 'tests/message_search_test.vala',
         'tests/ephemeral_ui_test.vala', 'tests/pinned_messages_ui_test.vala',
         'tests/search_ui_test.vala', 'tests/webxdc_realtime_test.vala',
@@ -763,6 +770,11 @@ if vcard_rpc_server.found()
            files('tests/fixtures/vcard-contact.vcf')])
 endif
 if host_machine.system() == 'darwin'
+  if get_option('cli')
+    test('poll-ui', core_compat_test,
+      args: ['--poll-ui', core_session_test, files('data/digues-poll-1.0.0.xdc')],
+      env: ['GTK_A11Y=none', 'G_DEBUG=fatal-warnings'])
+  endif
   test('compose-line-keys', core_compat_test,
     args: ['--compose-line-keys-ui'],
     env: ['GTK_A11Y=none', 'G_DEBUG=fatal-warnings'])

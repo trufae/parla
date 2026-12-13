@@ -857,10 +857,10 @@ namespace Dc {
             box.append (fi);
         }
 
-        /** Webxdc apps show as one accent-colored control. Both the icon
-            and name open the same capability-aware options dialog. */
+        /** A downloaded poll replaces the ordinary app button once its
+            create update arrives. Both cards retain the app options dialog. */
         private Gtk.Widget build_webxdc_card (Message msg) {
-            bool ready = msg.has_local_file;
+            bool ready = msg.has_local_file && msg.download_state == "Done";
             var btn = new Gtk.Button ();
             btn.add_css_class ("webxdc-card");
             btn.focus_on_click = false;
@@ -895,18 +895,22 @@ namespace Dc {
 
             /* Icon and real name only exist inside the archive, so this
                stays generic until the app is downloaded. */
-            if (ready && Webxdc.AVAILABLE) {
-                load_webxdc_card_info (account_id, msg.id, name, icon);
-            }
             connect_action_button (btn, "webxdc");
-            return btn;
+            if (!ready) return btn;
+            var holder = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            holder.append (btn);
+            var app = flat_icon_button ("view-more-symbolic", _("Webxdc app options"));
+            connect_action_button (app, "webxdc");
+            load_webxdc_card_info (account_id, msg, holder, name, icon, app);
+            return holder;
         }
 
-        private static void load_webxdc_card_info (int account_id, int msg_id, Gtk.Label name,
-                                                   Gtk.Image icon) {
+        private static void load_webxdc_card_info (int account_id, Message msg, Gtk.Box holder,
+                                                   Gtk.Label name, Gtk.Image icon, Gtk.Button app) {
+            WeakRef holder_ref = WeakRef (holder);
             WeakRef name_ref = WeakRef (name);
             WeakRef icon_ref = WeakRef (icon);
-            Webxdc.card_info.begin (account_id, msg_id, (obj, res) => {
+            Webxdc.card_info.begin (account_id, msg.id, (obj, res) => {
                 var info = Webxdc.card_info.end (res);
                 var live_name = name_ref.get () as Gtk.Label;
                 var live_icon = icon_ref.get () as Gtk.Image;
@@ -915,6 +919,16 @@ namespace Dc {
                 }
                 if (live_icon != null && info.icon != null) {
                     live_icon.paintable = info.icon;
+                }
+                var box = holder_ref.get () as Gtk.Box;
+                if (box != null && info.poll != null) {
+                    var fallback = (Gtk.Button) box.get_first_child ();
+                    var poll = new PollCard (info.poll, app);
+                    poll.bind_property ("visible", fallback, "visible",
+                        BindingFlags.SYNC_CREATE | BindingFlags.INVERT_BOOLEAN);
+                    msg.bind_property ("selection-visible", box, "sensitive",
+                        BindingFlags.SYNC_CREATE | BindingFlags.INVERT_BOOLEAN);
+                    box.append (poll);
                 }
             });
         }

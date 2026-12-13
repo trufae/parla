@@ -830,3 +830,22 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert len(requests("add_or_update_transport")) == 1
     finally:
         terminal.close()
+
+    terminal = Terminal(dict(env, PARLA_TEST_SERVER="polls",
+        PARLA_TEST_POLL=str(Path(__file__).resolve().parents[1] / "data/digues-poll-1.0.0.xdc")))
+    try:
+        terminal.until("Contacts (2)")
+        terminal.command("/query 10")
+        terminal.until("renamed.xdc")
+        terminal.command("/poll --multi Dinner? | Rice | Soup | Pasta")
+        terminal.until("[Poll #43 · anonymous · multiple] Dinner?")
+        terminal.until("/vote #43 1,2")
+        terminal.command("/vote #43 2,3")
+        terminal.until("[x] 2. Soup  100%")
+        terminal.until("[x] 3. Pasta  100%")
+        terminal.command("/unvote #43")
+        terminal.until("0 votes")
+        terminal.command("/closepoll #43 confirm")
+        terminal.until("Final results · 0 votes")
+    finally:
+        terminal.close()

@@ -755,6 +755,19 @@ namespace Dc {
                 padding: 2px 5px;
             }
             .message-attachment { padding: 4px 0; }
+            .poll-card {
+                min-width: 240px;
+                padding: 2px 4px;
+            }
+            .poll-card .poll-option {
+                min-height: 28px;
+                padding: 2px 4px;
+                border-radius: 6px;
+            }
+            .poll-card .poll-option:hover { background: alpha(currentColor, 0.08); }
+            .poll-card .poll-option check, .poll-card .poll-option radio { margin-right: 8px; }
+            .poll-card progressbar.correct progress { background: @success_bg_color; }
+            .poll-card progressbar.incorrect progress { background: @error_bg_color; }
             .webxdc-card {
                 background: alpha(@accent_bg_color, 0.12);
                 border: 1px solid alpha(@accent_bg_color, 0.4);

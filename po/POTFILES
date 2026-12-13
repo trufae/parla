@@ -34,6 +34,9 @@ src/models.vala
 src/new_group_dialog.vala
 src/pinned_messages_manager.vala
 src/platform_macos.m
+src/poll_card.vala
+src/poll_dialog.vala
+src/poll_session.vala
 src/profile_dialog.vala
 src/quick_switch_dialog.vala
 src/relay_picker.vala

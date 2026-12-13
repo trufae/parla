@@ -75,6 +75,36 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
         ("start_io_for_all_accounts", []),
     ]
 
+    poll_env = dict(PARLA_TEST_SERVER="polls", G_DEBUG="fatal-warnings",
+                    PARLA_TEST_POLL=str(Path(__file__).resolve().parents[1] / "data/digues-poll-1.0.0.xdc"))
+
+    def poll_run():
+        output = run("poll 10 --multi Lunch? | Pizza | Curry | Salad\nmessages 10\n"
+                     "vote 43 1,3\nmessages 10\nunvote 43\nclosepoll 43 confirm\nquit\n", **poll_env)
+        assert "[Poll #43 · anonymous · multiple] Lunch?" in output, output
+        assert output.count("[x] 3. Salad  100%") == 2 and "[ ] 2. Curry  0%" in output, output
+        assert "Final results · 0 votes" in output and "renamed.xdc" in output
+        calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()[1:-1]]
+        attach = next(c["params"] for c in calls if c["method"] == "send_msg")
+        assert attach[:2] == [2, 10] and not Path(attach[2]["file"]).exists()
+        updates = [json.loads(c["params"][2]) for c in calls if c["method"] == "send_webxdc_status_update"]
+        assert [x["payload"]["t"] for x in updates] == ["create", "vote", "retract", "close"], updates
+        vote = updates[1]["payload"]
+        assert vote["ids"] == ["o1", "o3"] and vote["voter"].startswith("a:") and "name" not in vote
+        assert updates[2]["payload"]["voter"] == vote["voter"] and updates[3]["payload"]["by"] == "self-id"
+        return vote["voter"]
+
+    assert poll_run() == poll_run()  # Anonymous identity survives process restarts.
+    output = run("poll 10 --public --quiz=2 Addition? | Three | Four\nmessages 10\nvote 43 2\nquit\n", **poll_env)
+    assert "[Quiz #43 · public]" in output and "Four  100% (correct) · self-id" in output, output
+
+    rejected = subprocess.run([cli], env=dict(env, **poll_env), capture_output=True, timeout=15,
+        encoding="utf-8", input="poll 10 Coffee? | Yes | No\nmessages 10\nvote 43 1,2\nvote 43 3\n"
+        "vote 44 1\nclosepoll 43\nquit\n")
+    assert rejected.returncode == 0 and "exactly one" in rejected.stderr and "out of range" in rejected.stderr
+    assert "Not a downloaded Digues poll" in rejected.stderr and "confirm" in rejected.stderr
+    assert log.read_text(encoding="utf-8").count('"send_webxdc_status_update"') == 1
+
     # EOF, a fresh store, environment path precedence, and repeat launches.
     run("")
     output = run("settings\nquit\n", DC_ACCOUNTS_PATH=str(root / "override"))

@@ -22,6 +22,10 @@ account ID                 Select a configured profile
 chats [QUERY]              List chats
 messages CHAT_ID           Show the last 50 messages
 send CHAT_ID TEXT          Send a text message
+poll CHAT_ID [--public] [--multi|--quiz=N] QUESTION | OPTION | OPTION
+vote MSG_ID N[,N...]       Vote by option number
+unvote MSG_ID              Retract a vote
+closepoll MSG_ID confirm   Stop a poll you created
 settings                   Show shared settings and data paths
 updates                    Check for updates using the saved policy
 rpc METHOD [JSON_ARRAY]    Call the core directly (explicit account parameters)
@@ -117,8 +121,32 @@ private async void command (CoreSession core, string line) throws Error {
             string display_text = action != null
                 ? "* " + (sender == "" ? "?" : sender) + " " + action
                 : sender + ": " + (msg.text ?? msg.file_name ?? "");
+            if (msg.is_webxdc ()) {
+                try {
+                    var poll = yield CliPoll.load (rpc, rpc.account_id, msg);
+                    if (poll != null) display_text = sender + ": " + CliPoll.describe (poll, msg.id, false)
+                        + (msg.has_text ? "\n" + msg.text : "");
+                    else if (!msg.has_text) display_text = sender + ": " + msg.display_file_name ();
+                } catch (Error e) {
+                    display_text = sender + ": " + msg.display_file_name () + " " + (msg.text ?? "");
+                }
+            }
             stdout.printf ("%d\t%s\t%s\n", msg.id, format_date_time (msg.timestamp), display_text);
         }
+        return;
+    case "poll":
+        string[] parts = arg.split (" ", 2);
+        if (parts.length < 2) throw new IOError.INVALID_ARGUMENT ("Usage: poll CHAT_ID QUESTION | OPTION | OPTION");
+        int id = yield PollSession.send_new (rpc, rpc.account_id, positive_id (parts[0]), CliPoll.draft (parts[1]));
+        stdout.printf ("Sent poll %d\n", id);
+        return;
+    case "vote": case "unvote": case "closepoll":
+        string[] parts = arg.split (" ", 2);
+        if (arg == "") throw new IOError.INVALID_ARGUMENT ("Expected a poll message ID");
+        int id = positive_id (parts[0].has_prefix ("#") ? parts[0].substring (1) : parts[0]);
+        string poll = yield CliPoll.action (rpc, rpc.account_id, 0, words[0], id,
+            parts.length > 1 ? parts[1].strip () : "");
+        stdout.printf ("%s\n", poll);
         return;
     case "send":
         string[] parts = arg.split (" ", 2);

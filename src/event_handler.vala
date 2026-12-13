@@ -110,6 +110,7 @@ namespace Dc {
                         Webxdc.RealtimeSession.route_event (rpc, ctx, kind, event);
                         continue;
                     }
+                    Webxdc.card_event (rpc, ctx, kind, event);
                     if (Webxdc.handle_event (rpc, ctx, kind, event)) continue;
 
                     if (kind == "TransportsModified") {

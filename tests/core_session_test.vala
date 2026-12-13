@@ -13,6 +13,7 @@ private int fake_core (string mode) throws Error {
     var history_reads = new HashTable<int, int> (direct_hash, direct_equal);
     var pinned = new HashTable<int, bool> (direct_hash, direct_equal);
     var message_maps = new HashTable<int, Json.Object> (direct_hash, direct_equal);
+    var poll_updates = new Json.Array ();
     var my_reactions = new HashTable<string, Json.Array> (str_hash, str_equal);
     var edited_text = new HashTable<string, string> (str_hash, str_equal);
     var deleted = new GenericSet<string> (str_hash, str_equal);
@@ -145,7 +146,7 @@ private int fake_core (string mode) throws Error {
                 pinned[(int) args.get_int_element (0)] ? "true" : "false"); break;
         case "set_chat_visibility": pinned[(int) args.get_int_element (0)] = args.get_string_element (2) == "Pinned"; break;
         case "get_message_ids":
-            result = "[42,45]";
+            result = mode == "polls" ? "[43,44]" : "[42,45]";
             if (mode == "terminal") {
                 var ids = new Json.Array ();
                 if (args.get_int_element (1) == 10) foreach (int id in new int[] {41, 42, 44}) {
@@ -170,6 +171,18 @@ private int fake_core (string mode) throws Error {
             var parsed_messages = new Json.Parser ();
             parsed_messages.load_from_data (result);
             var map = parsed_messages.get_root ().get_object ();
+            if (mode == "polls") {
+                foreach (string id in new string[] { "43", "44" }) {
+                    var poll = new Json.Object ();
+                    poll.set_string_member ("kind", "message");
+                    poll.set_int_member ("id", int.parse (id));
+                    poll.set_int_member ("chatId", 10);
+                    poll.set_string_member ("file", Environment.get_variable ("PARLA_TEST_POLL"));
+                    poll.set_string_member ("fileName", "renamed.xdc");
+                    poll.set_string_member ("viewType", "Webxdc");
+                    map.set_object_member (id, poll);
+                }
+            }
             if (mode == "terminal") {
                 var older = new Json.Parser ();
                 older.load_from_data ("""{"kind":"message","id":41,"chatId":10,"timestamp":1699913600,"state":26,
@@ -236,7 +249,42 @@ private int fake_core (string mode) throws Error {
             FileUtils.get_contents (Environment.get_variable ("PARLA_TEST_QR_SVG"), out svg);
             var qr_node = new Json.Node (Json.NodeType.VALUE); qr_node.set_string (svg);
             result = Json.to_string (qr_node, false); break;
-        case "send_msg": result = "43"; break;
+        case "get_webxdc_info":
+            result = args.get_int_element (1) == 43
+                ? """{"name":"Poll","sourceCodeUrl":"https://digues.me/apps/poll","selfAddr":"self-id","isAppSender":true}"""
+                : """{"name":"Poll","sourceCodeUrl":"https://example.org/other"}""";
+            break;
+        case "send_webxdc_status_update":
+            assert (args.get_int_element (1) == 43);
+            var update = new Json.Parser ();
+            update.load_from_data (args.get_string_element (2));
+            update.get_root ().get_object ().set_int_member ("serial", poll_updates.get_length () + 1);
+            poll_updates.add_element (update.get_root ().copy ());
+            break;
+        case "get_webxdc_status_updates":
+            assert (args.get_int_element (1) == 43);
+            var updates = new Json.Array ();
+            for (uint i = (uint) args.get_int_element (2); i < poll_updates.get_length (); i++)
+                updates.add_element (poll_updates.get_element (i).copy ());
+            var data = new Json.Node (Json.NodeType.ARRAY);
+            data.set_array (updates);
+            var wire = new Json.Node (Json.NodeType.VALUE);
+            wire.set_string (Json.to_string (data, false));
+            result = Json.to_string (wire, false);
+            break;
+        case "send_msg":
+            if (mode == "polls") {
+                // A fresh instance, reusing the fixture's single poll id.
+                poll_updates = new Json.Array ();
+                var message = args.get_object_element (2);
+                assert (json_str (message, "viewtype") == "Webxdc");
+                uint8[] source, sent;
+                FileUtils.get_data (Environment.get_variable ("PARLA_TEST_POLL"), out source);
+                FileUtils.get_data (json_str (message, "file"), out sent);
+                assert (source.length == sent.length && Memory.cmp (source, sent, source.length) == 0);
+            }
+            result = "43";
+            break;
         case "delete_messages": case "delete_messages_for_all":
             var ids = args.get_array_element (1);
             var messages = message_maps[(int) args.get_int_element (0)];

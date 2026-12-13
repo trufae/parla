@@ -30,6 +30,7 @@ namespace Dc {
            voice draft restored from the blob directory is not temporary. */
         public signal void send_voice_message (string file_path, string text,
             int quote_msg_id, bool temporary);
+        internal signal void send_poll (PollDraft draft, int quote_msg_id);
         public signal void edit_message (int msg_id, string new_text);
         public signal void edit_last_requested ();
         public signal void draft_changed (string text, string? file_path,
@@ -1655,7 +1656,25 @@ namespace Dc {
             var contact = new PopoverButton (popover, _("Share Contact…"));
             contact.selected.connect (pick_contact);
             box.append (contact);
+            var poll = new PopoverButton (popover, _("New Poll…"));
+            poll.sensitive = can_accept_attachment ();
+            poll.selected.connect (new_poll);
+            box.append (poll);
             popover.popup ();
+        }
+
+        private void new_poll () {
+            if (closed || !can_accept_attachment ()) return;
+            var dialog = new PollDialog ();
+            dialog.submitted.connect (on_poll_submitted);
+            dialog.present (this);
+        }
+
+        private void on_poll_submitted (PollDraft draft) {
+            if (closed || !can_accept_attachment () || contact_account_id != contact_rpc.account_id) return;
+            send_poll (draft, replying_msg_id);
+            if (replying_msg_id > 0) cancel_reply ();
+            grab_entry_focus ();
         }
 
         private void pick_contact () {

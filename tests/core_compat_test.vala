@@ -678,6 +678,8 @@ public int main (string[] args) {
         return run_forward_drop_ui_test ();
     if (args.length > 1 && args[1] == "--link-cursor-ui")
         return run_link_cursor_ui_test ();
+    if (args.length == 4 && args[1] == "--poll-ui")
+        return run_poll_ui_test (args[2], args[3]);
     if (args.length > 1 && args[1] == "--message-action-ui")
         return run_message_action_ui_test ();
     if (args.length > 1 && args[1] == "--attachment-drag-ui")
@@ -768,6 +770,7 @@ public int main (string[] args) {
     Test.add_func ("/storage/cleanup", test_storage_cleanup);
     Test.add_func ("/updates/versions", test_update_versions);
     register_account_backup_tests ();
+    register_poll_tests ();
     Test.add_func ("/core-compat/presence", test_presence);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);

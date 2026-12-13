@@ -47,6 +47,7 @@ instructions are in [docs/website.md](docs/website.md).
 
 - **Stickers that are yours to keep** &mdash; send stickers, collect received stickers, and organize them in local packs. [Download the starter packs](https://trufae.github.io/parla/#stickers) and follow the [installation guide](www/stickers/README.md). Animated stickers can be paused or disabled when you want to save resources.
 - **A useful media gallery** &mdash; each chat has a browsable gallery for images, stickers, files, audio, video, and shared Webxdc apps, with quick access back to the original message.
+- **[Native polls](#polls)** &mdash; create polls and quizzes, vote in the conversation, and see live results in the desktop app and terminal.
 - **Webxdc mini-apps** &mdash; run and manage offline web apps shared in chats. This is experimental and available on supported Linux, macOS, and Windows builds; see [Webxdc apps](#webxdc-apps-experimental) for security and platform details.
 - **Choose the conversation layout** &mdash; use familiar bubbles, compact IRC-style lines, or workspace rows. The split view adapts to narrow and phone-sized windows, where the sidebar becomes a single-pane navigation view.
 - **Keyboard-first when you want it** &mdash; quickly switch chats, create conversations, search, navigate, and focus the composer without leaving the keyboard.
@@ -252,7 +253,8 @@ the shipped defaults. Layout preferences live in `parla/terminal.ini` and colors
 in `parla/colors.ini` under the user config directory; both persist across runs.
 Piped input uses the line-oriented REPL.
 The REPL supports `accounts`, `account ID`, `chats`, `messages CHAT_ID`,
-`send CHAT_ID TEXT`, `settings`, `updates`, `rpc METHOD [JSON_ARRAY]`, and `quit`.
+`send CHAT_ID TEXT`, [poll commands](#polls), `settings`, `updates`,
+`rpc METHOD [JSON_ARRAY]`, and `quit`.
 Type `help` for details; EOF also exits.
 
 Both frontends link the same backend and use the same settings, account store,
@@ -368,6 +370,37 @@ to update Meson and the RPM spec, then open
 `data/io.github.trufae.Parla.appdata.xml` in `$EDITOR` (default: `vi`) to edit
 the release version, notes, and date.
 
+## Polls
+
+Choose **Attach → New Poll…**, enter a question and two to ten options,
+then select **Send**. Polls start out anonymous and single-choice. You can
+allow multiple answers, make votes public, or create a quiz with a correct
+answer and an optional explanation.
+
+Select a single answer to vote immediately. For multiple answers, check the
+options you want and press **Vote**. Results appear once you vote or the
+creator stops the poll. Public results include voter names. You can retract
+a vote while the poll is open. Quiz answers are final.
+
+In `parla-cli`, use the number printed beside each option. For example, in
+chat 10 with poll message 43, these commands work in each interface.
+
+| Action | Interactive terminal | Line-based REPL |
+| --- | --- | --- |
+| Create | `/poll --multi Lunch? \| Soup \| Rice \| Salad` | `poll 10 --multi Lunch? \| Soup \| Rice \| Salad` |
+| Vote | `/vote #43 1,3` | `vote 43 1,3` |
+| Retract | `/unvote #43` | `unvote 43` |
+| Stop | `/closepoll #43 confirm` | `closepoll 43 confirm` |
+
+Use `--public` to show voter names or `--quiz=2` to mark option 2 as the
+correct answer. The interactive terminal also accepts a selected poll in
+place of `#43`. Use `messages 10` in the REPL to refresh the conversation.
+
+Parla exchanges [Digues Poll](docs/webxdc.md#native-polls) Webxdc updates
+directly with the chat engine. Native polls work even with the web view
+disabled or absent. The desktop and terminal share a device-local anonymous
+voting ID for each poll.
+
 ## Webxdc apps (experimental)
 
 [Webxdc](https://webxdc.org/) apps are small offline web apps attached to
@@ -388,7 +421,7 @@ hard-disable API.
 Platform support currently is:
 
 - **Linux:** WebKitGTK 6.0. Supported by native and Flatpak builds. The
-  AppImage does not bundle WebKitGTK and therefore has no Webxdc support.
+  AppImage omits WebKitGTK and supports native polls only.
 - **macOS:** the system WebKit framework; no extra web-engine package is
   needed.
 - **Windows:** the installed Evergreen WebView2 Runtime, through the

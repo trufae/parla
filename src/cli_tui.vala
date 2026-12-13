@@ -38,6 +38,8 @@ internal class CliTerminal : Object {
         public Buffer buffer;
         public string[] signatures = {};
         public Message[] messages = {};
+        public HashTable<int, PollSession?> polls = new HashTable<int, PollSession?> (direct_hash, direct_equal);
+        public bool poll_busy;
         public int date_label_year;
         public string[]? members;
         public MessageEdit? edit;
@@ -79,9 +81,9 @@ internal class CliTerminal : Object {
         public HashTable<int, bool> reacting = new HashTable<int, bool> (direct_hash, direct_equal);
         public AccountState (int id) { this.id = id; }
     }
-    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "delete", "edit", "forward", "help",
-        "info", "invite", "join", "list", "me", "msg", "name", "offline", "online", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
-        "set", "theme", "unreact", "version", "window" };
+    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "closepoll", "color", "contacts", "copy", "delete", "edit", "forward", "help",
+        "info", "invite", "join", "list", "me", "msg", "name", "offline", "online", "part", "paste", "poll", "qr", "query", "quit", "react", "refresh", "reply", "select",
+        "set", "theme", "unreact", "unvote", "version", "vote", "window" };
     private const string[] ACCOUNT_COMMANDS = { "help", "list", "info", "new", "login", "import", "accept",
         "name", "status", "avatar", "default", "remove", "relay", "invite", "transfer", "cancel", "next", "prev" };
     private const string ACCOUNT_HELP = """# Account commands
@@ -131,6 +133,10 @@ Use "" to clear the name or status. Paste the text encoded in a QR code as LINK.
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
 /react [#ID] EMOJI          Add your reaction to selected/latest incoming message
 /unreact [#ID] [EMOJI]      Remove one reaction, or all your reactions if omitted
+/poll [--public] [--multi|--quiz=N] QUESTION | OPTION | OPTION
+/vote [#ID] N[,N...]        Vote by number in the selected or specified poll
+/unvote [#ID]               Retract your vote
+/closepoll [#ID] confirm    Stop a poll you created
 /window next|prev|CHAT      Switch tabs or open a conversation
 /close, /part               Close this tab, preserving its draft
 /set [OPTION[=VALUE]]       Show or save terminal preferences
@@ -605,7 +611,8 @@ Image/file links use terminal hyperlinks.
                 message.text ?? "", message.file_name ?? "", message.file_path ?? "", message.reactions ?? "",
                 message.quote_msg_id, message.quote_text ?? "", message.quote_sender_name ?? "",
                 message.file_mime ?? "", message.has_local_file.to_string (),
-                message.is_info.to_string (), message.is_forwarded.to_string ());
+                message.is_info.to_string (), message.is_forwarded.to_string ())
+                + (history.polls[message.id] == null ? "" : ":" + history.polls[message.id].state.serial.to_string ());
         int year = new DateTime.now_local ().get_year ();
         bool prefix = !force && history.date_label_year == year && history.signatures.length <= signatures.length;
         for (int i = 0; prefix && i < history.signatures.length; i++)
@@ -631,7 +638,9 @@ Image/file links use terminal hyperlinks.
                 time = !message.is_pending && date != null ? date.format (options.value ("time_format")) : "--:--";
             string nick = sender_nick (state, message);
             string label = "", uri = "";
-            if (message.has_file) {
+            var poll = history.polls[message.id];
+            bool show_poll = poll != null && poll.state.ready;
+            if (message.has_file && !show_poll) {
                 label = message.is_image_file () ? "[Image]" : "[File: %s]".printf (message.display_file_name ());
                 if (message.has_local_file) {
                     uri = File.new_for_path (message.file_path).get_uri ();
@@ -639,6 +648,10 @@ Image/file links use terminal hyperlinks.
             }
             string? action = message.get_action_text ();
             string body = action ?? message.text ?? "";
+            if (show_poll) {
+                action = null;
+                body = CliPoll.describe (poll, message.id, true) + (message.has_text ? "\n" + message.text : "");
+            }
             if (message.quote_text != null && message.quote_text != "") {
                 string quote = "> " + (message.quote_sender_name ?? "") + ": "
                     + message.quote_text.replace ("\n", " ");
@@ -646,7 +659,7 @@ Image/file links use terminal hyperlinks.
             }
             string suffix = (message.is_failed ? "[failed]" : "") + reaction_badges (message.reaction_details);
             buffer.append_message (time, nick, body, suffix,
-                message.sender_address ?? nick, message.is_outgoing, options.enabled ("markdown"),
+                message.sender_address ?? nick, message.is_outgoing, !show_poll && options.enabled ("markdown"),
                 options.enabled ("nick_colors"), options.value ("message_layout") == "compact",
                 message.is_info ? "" : message.id.to_string (), label, uri, action != null);
         }
@@ -675,6 +688,19 @@ Image/file links use terminal hyperlinks.
                 ids += (int) entries.get_int_element (i);
             var messages = yield core.rpc.get_parsed_messages_for (state.id, ids);
             if (!running) return;
+            history.polls.foreach_remove ((id, poll) => !(id in ids));
+            foreach (var msg in messages) {
+                if (!msg.is_webxdc () || !msg.has_local_file || msg.download_state != "Done") {
+                    history.polls.remove (msg.id);
+                    continue;
+                }
+                try {
+                    yield CliPoll.load (core.rpc, state.id, msg, history.polls);
+                } catch (Error e) {
+                    debug ("Loading poll: %s", e.message);
+                }
+                if (!running) return;
+            }
             render_history (state, history, messages);
             if (state.view.info_visible) yield load_info (state, buffer);
             if (state == current && state.view.active_buffer == buffer) {
@@ -733,6 +759,7 @@ Image/file links use terminal hyperlinks.
                 case "IncomingMsg": case "IncomingMsgBunch": case "MsgsChanged": case "MsgsNoticed":
                 case "ChatlistChanged": case "ChatlistItemChanged": case "ChatDeleted":
                 case "MsgDelivered": case "MsgRead": case "MsgDeleted":
+                case "WebxdcStatusUpdate": case "WebxdcInstanceDeleted":
                 case "ChatEphemeralTimerModified": case "ReactionsChanged":
                     break;
                 case "ConnectivityChanged":
@@ -1555,6 +1582,37 @@ Image/file links use terminal hyperlinks.
         }
     }
 
+    private async void poll_command (AccountState state, History? history, string command, string arg) throws Error {
+        if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation first");
+        if (history.poll_busy) throw new IOError.PENDING ("A poll update is still in progress");
+        int chat_id = int.parse (history.buffer.id);
+        history.poll_busy = true;
+        try {
+            if (command == "/poll") {
+                int id = yield PollSession.send_new (core.rpc, state.id, chat_id, CliPoll.draft (arg));
+                if (running) reply (state, "Sent poll #%d".printf (id));
+            } else {
+                string[] parts = arg.split (" ", 2);
+                int id;
+                string choices = arg;
+                if (arg.has_prefix ("#")) {
+                    id = positive_id (parts[0].substring (1));
+                    choices = parts.length > 1 ? parts[1].strip () : "";
+                } else if (history.buffer.selected_message_count == 1) {
+                    id = positive_id (history.buffer.selected_message_id);
+                } else {
+                    throw new IOError.INVALID_ARGUMENT ("Select a poll or specify its #ID");
+                }
+                string result = yield CliPoll.action (core.rpc, state.id, chat_id, command.substring (1),
+                    id, choices, state.display_name);
+                if (running) reply (state, result);
+            }
+            if (running && state == current) schedule_refresh ();
+        } finally {
+            history.poll_busy = false;
+        }
+    }
+
     private async void message_action (AccountState state, Buffer buffer, string command, string arg) throws Error {
         if (arg == "" && (command == "/reply" || command == "/react")) {
             if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command))
@@ -2064,6 +2122,9 @@ Image/file links use terminal hyperlinks.
                         throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;
+                case "/poll": case "/vote": case "/unvote": case "/closepoll":
+                    yield poll_command (state, history, command, arg);
+                    return;
                 case "/reply": case "/react": case "/unreact": yield message_action (state, buffer, command, arg); return;
                 case "/account": case "/accounts":
                     yield account_command (state, buffer, arg);

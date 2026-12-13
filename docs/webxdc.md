@@ -15,6 +15,30 @@ Three view backends share the same core:
   separate Win32/C++ shim. Parla bundles only Microsoft's small
   architecture-specific `WebView2Loader.dll`, not Edge itself.
 
+## Native polls
+
+Parla bundles [Digues Poll 1.0.0](../data/digues-poll-1.0.0.xdc) from
+[Digues](https://github.com/mguellsegarra/digues/tree/8df76f625d55c36a5f3a10dbbf13e43f64695579/app-catalogue/apps/digues-poll)
+(GPL-3.0-or-later). The ZIP contains the original `manifest.toml`, `index.html`
+and `icon.png`. Recipients can use the Webxdc app on other clients.
+
+The GTK conversation and both [terminal interfaces](../README.md#polls)
+recognize downloaded apps by the exact `sourceCodeUrl` value
+`https://digues.me/apps/poll` from `get_webxdc_info`. They display a native
+poll after reading a valid version 1 `create` payload. Missing or unsupported
+data leaves the ordinary attachment visible. Native polling runs no JavaScript
+and works with `-Dwebxdc=false`.
+
+Parla reads `get_webxdc_status_updates` in serial order and writes
+`create`, `vote`, `retract` and `close` via `send_webxdc_status_update`.
+Public votes include the Webxdc instance identity and display name. Anonymous
+votes omit the name and use a pseudonym derived from a local random seed
+(`poll-id` beside `settings.ini`), profile, message ID and Webxdc identity.
+The web app's own storage and other devices use independent anonymous IDs.
+The protocol relies on participants reporting voter and creator IDs honestly.
+Quiz answers are in the creation payload, even though the UI hides them
+until results appear.
+
 ## Building
 
 ```sh
@@ -31,7 +55,7 @@ build instead passes the extracted package root with
 `-Dwebview2_sdk=/path/to/package`. The SDK supplies headers and the loader;
 the application always uses the system-installed Evergreen runtime.
 
-To omit Webxdc, explicitly use `make WITH_WEBXDC=0` or configure Meson with
+To omit the Webxdc runner, use `make WITH_WEBXDC=0` or configure Meson with
 `-Dwebxdc=false`. Those builds link no web engine at all.
 
 On native Linux installs, `sudo make install` also installs

@@ -44,6 +44,8 @@ namespace Dc {
         /* Delete file_path once the send RPC returns. False for a voice draft
            restored from the blob directory, which the message keeps using. */
         public bool owns_file;
+        public int account_id;
+        public PollDraft? poll;
 
         public PendingSend (string text, string? file_path,
                             string? file_name, int quote_msg_id,
@@ -638,7 +640,7 @@ namespace Dc {
                    Deny the capture gesture for this pointer sequence so the
                    first click reaches the button unambiguously. */
                 if (pointer_on_css (x, y, { "message-full-text-button", "profile-avatar-button",
-                                            "webxdc-card", "webxdc-info" })) {
+                                            "webxdc-card", "webxdc-info", "poll-card" })) {
                     dc.set_state (Gtk.EventSequenceState.DENIED);
                     dc_last_id = -1;
                     dc_last_time = 0;
@@ -837,6 +839,7 @@ namespace Dc {
                 on_send_message));
             track_signal (compose_bar, compose_bar.send_voice_message.connect (
                 on_send_voice_message));
+            track_signal (compose_bar, compose_bar.send_poll.connect (on_send_poll));
             track_signal (compose_bar, compose_bar.draft_changed.connect (
                 on_draft_changed));
             track_signal (compose_bar, compose_bar.edit_message.connect (
@@ -2651,9 +2654,19 @@ namespace Dc {
                 ComposeBar.VOICE_FILE_NAME, quote_msg_id, "Voice", temporary));
         }
 
+        private void on_send_poll (PollDraft draft, int quote_msg_id) {
+            var job = new PendingSend ("", null, null, quote_msg_id);
+            job.poll = draft;
+            queue_send (job);
+        }
+
         private void queue_send (PendingSend job) {
-            discard_pending_draft_save ();
-            remove_draft.begin ();
+            job.account_id = rpc.account_id;
+            /* A poll is sent separately and leaves any draft in the composer. */
+            if (job.poll == null) {
+                discard_pending_draft_save ();
+                remove_draft.begin ();
+            }
             send_queue.push_tail (job);
             process_send_queue.begin ();
         }
@@ -2670,12 +2683,18 @@ namespace Dc {
         private async void do_send (PendingSend job) {
             try {
                 string? send_text = job.text.length > 0 ? job.text : null;
-                int msg_id = yield rpc.send_msg (chat_id,
-                    send_text, job.file_path, job.file_name,
-                    job.quote_msg_id, job.view_type);
+                int msg_id;
+                if (job.poll != null) {
+                    msg_id = yield PollSession.send_new (rpc, job.account_id, chat_id,
+                        job.poll, job.quote_msg_id);
+                } else {
+                    msg_id = yield rpc.send_msg_for (job.account_id, chat_id,
+                        send_text, job.file_path, job.file_name, job.quote_msg_id, job.view_type);
+                }
                 if (msg_id > 0) {
-                    var msg = yield rpc.fetch_message (msg_id);
-                    if (msg != null) {
+                    if (closed || job.account_id != rpc.account_id) return;
+                    var msg = yield rpc.fetch_message_for (job.account_id, msg_id);
+                    if (msg != null && !closed && job.account_id == rpc.account_id) {
                         msg.selection_visible = selection_mode;
                         if (has_later_messages ()) jump_to_message (msg_id);
                         else {

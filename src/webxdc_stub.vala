@@ -5,11 +5,6 @@ namespace Dc.Webxdc {
 
     public const bool AVAILABLE = false;
 
-    public class CardInfo {
-        public string? name;
-        public Gdk.Texture? icon;
-    }
-
     public class Monitor : Object {
         public signal void changed (int msg_id);
         private static Monitor? instance = null;
@@ -19,13 +14,11 @@ namespace Dc.Webxdc {
         }
     }
 
-    public void setup (RpcClient rpc, SettingsManager settings) { }
+    public void setup (RpcClient rpc, SettingsManager settings) { setup_cards (rpc); }
 
     public bool enabled () { return false; }
 
-    public void forget_account (RpcClient rpc, int account_id) { }
-
-    public async CardInfo card_info (int account_id, int msg_id) { return new CardInfo (); }
+    public void forget_account (RpcClient rpc, int account_id) { forget_cards (rpc, account_id); }
 
     public void open (Gtk.Window? parent, RpcClient rpc, Message msg, string? href = null) { }
 

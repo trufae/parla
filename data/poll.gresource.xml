@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/trufae/Parla/webxdc">
+    <file>digues-poll-1.0.0.xdc</file>
+  </gresource>
+</gresources>
