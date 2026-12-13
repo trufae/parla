@@ -68,6 +68,12 @@ install_gstreamer_plugins() {
         install -Dm755 "$plugins_dir/libgst$plugin.so" \
             "$APPDIR/usr/lib/gstreamer-1.0/libgst$plugin.so"
     done
+    for plugin in app jpeg playback video4linux2 videoconvert videoconvertscale videorate videoscale vpx; do
+        if [ -f "$plugins_dir/libgst$plugin.so" ]; then
+            install -Dm755 "$plugins_dir/libgst$plugin.so" \
+                "$APPDIR/usr/lib/gstreamer-1.0/libgst$plugin.so"
+        fi
+    done
     install -Dm755 "$scanner_dir/gst-plugin-scanner" \
         "$APPDIR/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
 }

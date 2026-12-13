@@ -90,6 +90,7 @@ namespace Dc {
         private Gtk.Button message_search_btn;
         private Gtk.Button gallery_btn;
         private Gtk.Button voice_call_btn;
+        private Gtk.Button video_call_btn;
         private VoiceCall? voice_call;
         private Gtk.MenuButton sidebar_menu_button;
         private Adw.WindowTitle sidebar_title;
@@ -259,16 +260,19 @@ namespace Dc {
                 && entry.is_encrypted && !entry.is_contact_request && VoiceCall.supported ();
             voice_call_btn.sensitive = events != null && rpc.is_connected
                 && !core.is_offline && !backup_busy;
+            video_call_btn.visible = voice_call_btn.visible && VoiceCall.video_supported ();
+            video_call_btn.sensitive = voice_call_btn.sensitive;
         }
 
         private void show_voice_call (int account, int chat_id, string? name, int msg_id = 0,
-                                      bool answer_now = false) {
+                                      bool answer_now = false, bool video = false) {
             if (quit_requested || reconnecting_rpc || backup_busy || core.is_offline ||
-                !rpc.is_connected || !VoiceCall.supported ()) return;
+                !rpc.is_connected || !VoiceCall.supported () ||
+                (video && !VoiceCall.video_supported ())) return;
             if (voice_call == null || !voice_call.active) {
                 voice_call?.destroy ();
                 var call = new VoiceCall (application, rpc, account, chat_id, name, msg_id,
-                    !answer_now && settings.notifications_enabled && !is_active);
+                    !answer_now && settings.notifications_enabled && !is_active, video);
                 voice_call = call;
                 call.close_request.connect (() => {
                     voice_call = null;
@@ -279,14 +283,14 @@ namespace Dc {
                 return;
             }
             if (answer_now && !voice_call.answer_incoming (account, msg_id)) {
-                show_toast (_("Another voice call is in progress"));
+                show_toast (_("Another call is in progress"));
                 return;
             }
             voice_call.present ();
         }
 
-        internal void answer_voice_call (int account, int chat_id, int msg_id) {
-            show_voice_call (account, chat_id, null, msg_id, true);
+        internal void answer_voice_call (int account, int chat_id, int msg_id, bool video) {
+            show_voice_call (account, chat_id, null, msg_id, true, video);
         }
 
         public void present_voice_call () {
@@ -297,8 +301,8 @@ namespace Dc {
             if (json_str (event, "kind") == "IncomingCall") {
                 int chat_id = (int) json_int (event, "chat_id");
                 int msg_id = (int) json_int (event, "msg_id");
-                if (chat_id > 0 && msg_id > 0 && !json_bool (event, "has_video"))
-                    show_voice_call (account, chat_id, null, msg_id);
+                if (chat_id > 0 && msg_id > 0)
+                    show_voice_call (account, chat_id, null, msg_id, false, json_bool (event, "has_video"));
             } else {
                 voice_call?.handle_event (account, event);
             }
@@ -1106,6 +1110,14 @@ namespace Dc {
                     show_voice_call (rpc.account_id, current_chat_id, content_title_label.label);
             });
             content_header.pack_end (voice_call_btn);
+
+            video_call_btn = new Gtk.Button.from_icon_name ("camera-video-symbolic");
+            video_call_btn.tooltip_text = _("Start video call");
+            video_call_btn.clicked.connect (() => {
+                if (current_chat_id > 0)
+                    show_voice_call (rpc.account_id, current_chat_id, content_title_label.label, 0, false, true);
+            });
+            content_header.pack_end (video_call_btn);
 
             message_search_btn = new Gtk.Button.from_icon_name ("edit-find-symbolic");
             message_search_btn.tooltip_text = _("Search in conversation (%s)").printf (

@@ -134,9 +134,10 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
         }
 
-        public async int place_outgoing_call (int acct_id, int chat_id, string offer) throws Error {
+        public async int place_outgoing_call (int acct_id, int chat_id, string offer,
+                                              bool has_video = false) throws Error {
             return yield call_int ("place_outgoing_call", Params.begin ().add_int (acct_id)
-                .add_int (chat_id).add_string (offer).add_bool (false).build ());
+                .add_int (chat_id).add_string (offer).add_bool (has_video).build ());
         }
 
         public async void accept_incoming_call (int acct_id, int msg_id, string answer) throws Error {

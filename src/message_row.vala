@@ -1313,13 +1313,13 @@ namespace Dc {
             }
         }
 
-        internal Gtk.Button build_call_answer_button () {
+        internal Gtk.Button build_call_answer_button (bool video) {
             var button = new Gtk.Button.with_label (_("Answer call"));
             button.add_css_class ("suggested-action");
             button.add_css_class ("pill");
             button.halign = Gtk.Align.CENTER;
             button.margin_bottom = 4;
-            connect_action_button (button, "answer-call");
+            connect_action_button (button, video ? "answer-video-call" : "answer-call");
             return button;
         }
 

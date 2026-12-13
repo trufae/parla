@@ -165,10 +165,17 @@ pip install deltachat-rpc-server
 make run
 ```
 
-Desktop builds enable voice calls by default. Linux needs the GStreamer WebRTC
-development files at build time and the GStreamer plugins at runtime. The phone
-button appears between Search and Apps and media in accepted, encrypted
-one-to-one chats. Pass `-Dvoice_calls=disabled` to Meson to build without calls,
+Desktop builds enable voice calls by default. The phone button appears in
+accepted, encrypted one-to-one chats. Linux builds also show a camera button
+when the GStreamer video plugins are available. Video calls use a V4L2 webcam
+and negotiate VP8 video with Opus audio.
+
+On Linux, `-Dvideo_calls=auto` enables video when the GStreamer voice call
+backend and the GStreamer App and Video development libraries are available.
+Use `-Dvideo_calls=enabled` to require video support, or
+`-Dvideo_calls=disabled` for a voice-only build. The Flatpak build uses voice
+calls because its sandbox does not expose V4L2 webcams. Pass
+`-Dvoice_calls=disabled` to build without calls,
 or `-Dvoice_calls=auto` to enable calls when the build dependencies are present.
 The macOS app bundle uses system WebKit. Windows uses the installed Microsoft
 Edge WebView2 Runtime.

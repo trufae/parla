@@ -80,6 +80,9 @@ if get_option('gui') and get_option('webxdc')
 endif
 
 gst_webrtc = disabler()
+gst_call_deps = []
+gst_video_calls = false
+video_calls = get_option('video_calls')
 macos_calls = false
 windows_calls = false
 webview2_sdk = get_option('webview2_sdk')
@@ -89,6 +92,14 @@ if get_option('gui')
     gst_webrtc = dependency('gstreamer-webrtc-1.0', version: '>=1.20', required: voice_calls)
     if gst_webrtc.found()
       add_project_arguments('-DVOICE_CALLS', language: 'c')
+      gst_call_deps = [gst_webrtc, dependency('gstreamer-sdp-1.0')]
+      gst_app = dependency('gstreamer-app-1.0', required: video_calls)
+      gst_video = dependency('gstreamer-video-1.0', required: video_calls)
+      gst_video_calls = gst_app.found() and gst_video.found()
+      if gst_video_calls
+        add_project_arguments('-DVIDEO_CALLS', language: 'c')
+        gst_call_deps += [gst_app, gst_video]
+      endif
     endif
   elif host_machine.system() == 'darwin'
     macos_calls = not voice_calls.disabled()
@@ -99,6 +110,10 @@ if get_option('gui')
     windows_calls = not voice_calls.disabled() and webview2_sdk != ''
   endif
   summary('Voice calls', gst_webrtc.found() or macos_calls or windows_calls, bool_yn: true)
+  summary('Video calls', gst_video_calls, bool_yn: true)
+endif
+if video_calls.enabled() and not gst_video_calls
+  error('Video calls require the Linux GTK frontend with GStreamer voice calls')
 endif
 
 config = configuration_data()
@@ -385,9 +400,7 @@ else
   sources += files('src/call_media.c')
 endif
 
-if gst_webrtc.found()
-  deps += [gst_webrtc, dependency('gstreamer-sdp-1.0')]
-endif
+deps += gst_call_deps
 
 # Each platform ships only its own tray backend: the freedesktop
 # StatusNotifierItem (tray_icon.vala) everywhere except macOS, where an
@@ -700,7 +713,7 @@ test('rpc-blob', rpc_blob_test)
 if gst_webrtc.found()
   call_media_test = executable('call-media-test',
     files('tests/call_media_test.c', 'src/call_media.c'),
-    dependencies: [gst_webrtc, dependency('gstreamer-sdp-1.0'), dependency('json-glib-1.0')],
+    dependencies: gst_call_deps + [dependency('gtk4'), dependency('json-glib-1.0')],
     include_directories: src_inc,
   )
   test('call-media', call_media_test, env: ['GST_PLUGIN_FEATURE_RANK=fakeaudiosink:MAX'])

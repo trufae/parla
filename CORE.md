@@ -285,10 +285,14 @@ backend gathers ICE candidates before each offer or answer and uses the relay's 
 configuration. Calling is available in encrypted one-to-one chats. Incoming
 events apply to the originating profile, including when another profile is open.
 
-**Remaining:** Video, audio-device selection, and calling on additional
-platforms. The default capture pipeline is shared with the GStreamer
-voice-note recorder. Live media and file recording each manage their own
-stream lifecycle.
+Linux can also negotiate VP8 video with Opus audio through the same signaling
+flow. The call window shows remote video and a local preview. Turning off the
+camera releases the V4L2 device without ending the call. The Meson
+`video_calls` feature depends on the Linux GStreamer voice backend.
+
+Audio-device selection and video on other platforms remain open. The
+GStreamer call backend and voice-note recorder share the default audio
+capture pipeline and manage their own stream lifecycles.
 
 **Entry points:** [voice_call.vala](src/voice_call.vala),
 [call_media.c](src/call_media.c), [call_media_macos.m](src/call_media_macos.m),

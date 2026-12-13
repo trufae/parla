@@ -10,10 +10,12 @@ namespace Dc {
         private int chat_id;
         private int msg_id;
         private bool incoming;
+        private bool video;
         private State state = State.PREPARING;
         private CallMedia? media;
         private Cancellable setup = new Cancellable ();
         private uint timer;
+        private uint frame_callback;
         private int64 deadline;
         private bool placing;
         private bool signal_late_end;
@@ -23,20 +25,27 @@ namespace Dc {
         private Gtk.Label status;
         private Gtk.Button answer;
         private Gtk.ToggleButton mute;
+        private Gtk.ToggleButton camera_off;
         private Gtk.Button hangup;
+        private Gtk.Overlay video_view;
+        private Gtk.Picture remote_picture;
+        private Gtk.Picture preview;
 
         public bool active { get { return state != State.ENDED; } }
 
         public static bool supported () { return CallMedia.supported (); }
+        public static bool video_supported () { return CallMedia.video_supported (); }
 
         public VoiceCall (Gtk.Application app, RpcClient rpc, int account_id,
-                          int chat_id, string? name, int msg_id, bool notify_incoming) {
-            Object (application: app, title: _("Voice call"), default_width: 360,
+                          int chat_id, string? name, int msg_id, bool notify_incoming,
+                          bool video = false) {
+            Object (application: app, title: video ? _("Video call") : _("Voice call"), default_width: 360,
                     resizable: false);
             this.rpc = rpc;
             this.account_id = account_id;
             this.chat_id = chat_id;
             this.msg_id = msg_id;
+            this.video = video;
             incoming = msg_id != 0;
 
             var layout = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
@@ -46,7 +55,8 @@ namespace Dc {
             body.set_margin_end (24);
             body.set_margin_top (16);
             body.set_margin_bottom (24);
-            peer = new Gtk.Label (name ?? _("Incoming voice call"));
+            string incoming_title = video ? _("Incoming video call") : _("Incoming voice call");
+            peer = new Gtk.Label (name ?? incoming_title);
             peer.add_css_class ("title-2");
             peer.wrap = true;
             peer.max_width_chars = 28;
@@ -55,6 +65,26 @@ namespace Dc {
             status.wrap = true;
             status.justify = Gtk.Justification.CENTER;
             body.append (status);
+
+            video_view = new Gtk.Overlay ();
+            video_view.visible = false;
+            video_view.vexpand = true;
+            video_view.add_css_class ("card");
+            video_view.overflow = Gtk.Overflow.HIDDEN;
+            remote_picture = new Gtk.Picture ();
+            remote_picture.alternative_text = _("Remote video");
+            remote_picture.set_size_request (240, 180);
+            video_view.child = remote_picture;
+            preview = new Gtk.Picture ();
+            preview.alternative_text = _("Camera preview");
+            preview.set_size_request (128, 96);
+            preview.halign = Gtk.Align.END;
+            preview.valign = Gtk.Align.END;
+            preview.margin_end = 8;
+            preview.margin_bottom = 8;
+            preview.visible = false;
+            video_view.add_overlay (preview);
+            body.append (video_view);
 
             var controls = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             controls.halign = Gtk.Align.CENTER;
@@ -65,6 +95,9 @@ namespace Dc {
             mute = new Gtk.ToggleButton.with_label (_("Mute microphone"));
             mute.toggled.connect (sync_mute);
             controls.append (mute);
+            camera_off = new Gtk.ToggleButton.with_label (_("Turn off camera"));
+            camera_off.toggled.connect (toggle_camera);
+            controls.append (camera_off);
             hangup = new Gtk.Button ();
             hangup.clicked.connect (() => { close (); });
             controls.append (hangup);
@@ -81,7 +114,7 @@ namespace Dc {
                 update (State.INCOMING, _("Ringing"), RING_TIMEOUT);
                 load_peer.begin ();
                 if (notify_incoming) {
-                    var notification = new Notification (_("Incoming voice call"));
+                    var notification = new Notification (incoming_title);
                     notification.set_priority (NotificationPriority.URGENT);
                     notification.set_default_action ("app.show-voice-call");
                     app.send_notification (NOTIFICATION_ID, notification);
@@ -107,6 +140,7 @@ namespace Dc {
             status.label = message;
             answer.visible = next == State.INCOMING;
             mute.visible = next == State.CONNECTING || next == State.CONNECTED;
+            camera_off.visible = next == State.CONNECTED && media != null && media.has_video ();
             hangup.label = next == State.INCOMING ? _("Decline")
                 : next == State.ENDED ? _("Close") : _("Hang up");
             if (next == State.ENDED) hangup.remove_css_class ("destructive-action");
@@ -118,14 +152,53 @@ namespace Dc {
             if (media != null) media.set_muted (state != State.CONNECTED || mute.active);
         }
 
+        private void toggle_camera () {
+            if (media == null || !media.has_video ()) return;
+            if (!media.set_camera_enabled (!camera_off.active)) {
+                camera_off.active = true;
+                status.label = _("Could not start the camera");
+                return;
+            }
+            camera_off.label = camera_off.active ? _("Turn on camera") : _("Turn off camera");
+            if (camera_off.active) {
+                preview.paintable = null;
+                preview.visible = false;
+            }
+        }
+
+        private void show_video () {
+            resizable = true;
+            set_default_size (640, 540);
+            video_view.visible = true;
+            frame_callback = video_view.add_tick_callback (() => {
+                var remote = media.pull_video_frame (false);
+                if (remote != null) remote_picture.paintable = remote;
+                var local = media.pull_video_frame (true);
+                if (local != null) {
+                    preview.paintable = local;
+                    preview.visible = true;
+                }
+                return Source.CONTINUE;
+            });
+        }
+
+        private void hide_video () {
+            if (frame_callback != 0) video_view.remove_tick_callback (frame_callback);
+            frame_callback = 0;
+            video_view.visible = false;
+            remote_picture.paintable = null;
+            preview.paintable = null;
+            preview.visible = false;
+        }
+
         internal bool answer_incoming (int account, int id) {
             if (!incoming || !active || account != account_id || id != msg_id) return false;
             if (state == State.INCOMING) prepare.begin ();
             return true;
         }
 
-        internal static string? ringing_audio_offer (Json.Object? info) {
-            if (info == null || json_bool (info, "hasVideo")) return null;
+        internal static string? ringing_call_offer (Json.Object? info) {
+            if (info == null || (json_bool (info, "hasVideo") && !video_supported ())) return null;
             var state = json_obj (info, "state");
             if (state == null || json_str (state, "kind") != "Alerting") return null;
             string? offer = json_str (info, "sdpOffer");
@@ -134,7 +207,11 @@ namespace Dc {
 
         private async string? ringing_offer () throws Error {
             var info = yield rpc.get_call_info (account_id, msg_id, setup);
-            string? offer = ringing_audio_offer (info);
+            string? offer = ringing_call_offer (info);
+            if (offer != null && active && media == null) {
+                video = json_bool (info, "hasVideo");
+                title = video ? _("Video call") : _("Voice call");
+            }
             if (offer == null && active) finish (_("This call is no longer ringing"), false);
             return offer;
         }
@@ -146,26 +223,34 @@ namespace Dc {
                 if (!active) return;
                 if (chat == null || !json_bool (chat, "isEncrypted") ||
                     RpcParsers.parse_chat_kind (chat) != ChatKind.DIRECT) {
-                    finish (_("Voice calls require an encrypted one-to-one chat"), false);
+                    finish (_("Calls require an encrypted one-to-one chat"), false);
                     return;
                 }
                 string? offer = incoming ? (yield ringing_offer ()) : null;
                 if (!active || (incoming && offer == null)) return;
                 var ice = yield rpc.get_ice_servers (account_id, setup);
                 if (!active) return;
-                media = CallMedia.open (this, offer, ice);
+                if (video) media = CallMedia.open_video (offer, ice);
+                else media = CallMedia.open (this, offer, ice);
                 if (media == null)
-                    finish (_("Could not start call audio. Check the microphone and speakers."), true);
+                    finish (media_start_error (), true);
+                else if (media.has_video ())
+                    show_video ();
             } catch (Error e) {
-                if (active) finish (_("Could not prepare the voice call"), true);
+                if (active) finish (_("Could not prepare the call"), true);
             }
+        }
+
+        private string media_start_error () {
+            return video ? _("Could not start the video call. Check the camera, microphone, and speakers.")
+                : _("Could not start call audio. Check the microphone and speakers.");
         }
 
         private bool tick () {
             if (deadline != 0 && get_monotonic_time () >= deadline) {
                 timer = 0;
                 bool ringing = state == State.INCOMING || state == State.RINGING;
-                finish (ringing ? _("No answer") : _("The voice call timed out"), !ringing);
+                finish (ringing ? _("No answer") : _("The call timed out"), !ringing);
                 return Source.REMOVE;
             }
             if (media == null) return Source.CONTINUE;
@@ -177,16 +262,16 @@ namespace Dc {
                 send_description.begin (sdp);
                 break;
             case CallMediaEvent.CONNECTED:
-                update (State.CONNECTED, _("Connected"));
+                update (State.CONNECTED, video && !media.has_video ()
+                    ? _("Connected with audio only") : _("Connected"));
                 break;
             case CallMediaEvent.DISCONNECTED:
                 update (State.CONNECTING, _("Reconnecting…"), 12);
                 break;
             case CallMediaEvent.FAILED:
                 timer = 0;
-                finish (state == State.PREPARING
-                    ? _("Could not start call audio. Check the microphone and speakers.")
-                    : _("The voice call lost its audio connection"), true);
+                finish (state == State.PREPARING ? media_start_error ()
+                    : _("The call lost its media connection"), true);
                 return Source.REMOVE;
             }
             return active ? Source.CONTINUE : Source.REMOVE;
@@ -200,7 +285,7 @@ namespace Dc {
                     yield rpc.accept_incoming_call (account_id, msg_id, sdp);
                 } else {
                     placing = true;
-                    msg_id = yield rpc.place_outgoing_call (account_id, chat_id, sdp);
+                    msg_id = yield rpc.place_outgoing_call (account_id, chat_id, sdp, video);
                     placing = false;
                     if (!active) {
                         if (signal_late_end) end_remote.begin ();
@@ -237,9 +322,10 @@ namespace Dc {
                 break;
             case "OutgoingCallAccepted":
                 if (!incoming && state == State.RINGING) {
-                    if (media != null && media.set_answer (json_str (event, "accept_call_info") ?? ""))
+                    if (media != null && media.set_answer (json_str (event, "accept_call_info") ?? "")) {
+                        if (!media.has_video ()) hide_video ();
                         update (State.CONNECTING, _("Connecting…"), 35);
-                    else
+                    } else
                         finish (_("The other device sent an incompatible answer"), true);
                 }
                 break;
@@ -258,6 +344,7 @@ namespace Dc {
             if (timer != 0) Source.remove (timer);
             timer = 0;
             update (State.ENDED, message);
+            hide_video ();
             media = null;
             setup.cancel ();
             if (notify_peer) {

@@ -29,3 +29,4 @@ option('sailfish',
   value: false,
   description: 'Build the Sailfish OS port: disable GTK AT-SPI at startup and use phone-oriented scaling, layout and window chrome.')
 option('voice_calls', type: 'feature', value: 'enabled', description: 'Build desktop calls with GStreamer on Linux, WebKit on macOS, or WebView2 on Windows')
+option('video_calls', type: 'feature', value: 'auto', description: 'Build video calls with the Linux GStreamer voice call backend')

@@ -11,9 +11,14 @@ namespace Dc {
             cprefix = "parla_call_media_", free_function = "parla_call_media_free")]
     internal class CallMedia {
         public static bool supported ();
+        public static bool video_supported ();
         [CCode (cname = "parla_call_media_open")]
         public static CallMedia? open ([CCode (type = "gpointer")] Gtk.Window window,
                                        string? offer, string ice_json);
+        public static CallMedia? open_video (string? offer, string ice_json);
+        public bool has_video ();
+        public bool set_camera_enabled (bool enabled);
+        public Gdk.Texture? pull_video_frame (bool local);
         public bool set_answer (string sdp);
         public void set_muted (bool muted);
         public CallMediaEvent poll (out string? sdp);

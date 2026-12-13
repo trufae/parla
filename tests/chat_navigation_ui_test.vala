@@ -138,6 +138,8 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
 
     var call = search_widget (window, typeof (Gtk.Button), _("Start voice call"));
     assert (call != null && call.visible == VoiceCall.supported ());
+    var video_call = search_widget (window, typeof (Gtk.Button), _("Start video call"));
+    assert (video_call != null && video_call.visible == VoiceCall.video_supported ());
     if (call.visible) {
         var gallery = search_widget (window, typeof (Gtk.Button),
             _("Apps and media (%s)").printf (Platform.primary_shortcut_text ("M")));
@@ -179,6 +181,7 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
 
     assert (window.select_chat_by_id (10));
     assert (!call.visible);
+    assert (!video_call.visible);
     yield nap (100);
     var open = yield find_profile_action (window, group, _("Open Chat"));
     assert (open != null);

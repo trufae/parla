@@ -58,7 +58,8 @@
             "name": "parla",
             "buildsystem": "meson",
             "config-opts": [
-                "-Dupdate_checks=false"
+                "-Dupdate_checks=false",
+                "-Dvideo_calls=disabled"
             ],
             "post-install": [
                 "sed -i '/^DBusActivatable=/d' /app/share/applications/io.github.trufae.Parla.desktop"

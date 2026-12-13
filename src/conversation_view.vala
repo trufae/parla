@@ -913,11 +913,12 @@ namespace Dc {
             rpc.get_call_info.begin (account, row.message_id, null, (obj, res) => {
                 try {
                     var info = rpc.get_call_info.end (res);
-                    if (rpc.account_id != account || VoiceCall.ringing_audio_offer (info) == null)
+                    if (rpc.account_id != account || VoiceCall.ringing_call_offer (info) == null)
                         return;
                     var live_row = row_ref.get () as MessageRow;
                     var container = live_row?.get_parent () as Gtk.Box;
-                    if (container != null) container.append (live_row.build_call_answer_button ());
+                    if (container != null)
+                        container.append (live_row.build_call_answer_button (json_bool (info, "hasVideo")));
                 } catch (Error e) {
                     // Older cores can show call history without answering calls.
                 }
@@ -1028,8 +1029,8 @@ namespace Dc {
         private void on_row_action (int msg_id, bool is_outgoing,
                                     string action, Gtk.Widget anchor) {
             if (selection_mode) return;
-            if (action == "answer-call") {
-                window.answer_voice_call (rpc.account_id, chat_id, msg_id);
+            if (action == "answer-call" || action == "answer-video-call") {
+                window.answer_voice_call (rpc.account_id, chat_id, msg_id, action == "answer-video-call");
                 return;
             }
             double ax = 0, ay = 0;
