@@ -75,7 +75,7 @@ and Radare (85 stickers). Users can install all packs or copy only the files
 for their chosen pack. Source links do
 not imply that third-party artwork is covered by Parla's GPL license.
 
-To rebuild from the local converted WIP packs, run
+To rebuild from the local downloaded or converted packs, run
 `make -C scripts/stickers packs`; see `scripts/stickers/README.md` for inputs.
 Generated files go to the ignored `scripts/stickers/packs/` directory.
 Keep the download counts and sizes in `index.html` in sync with that directory's

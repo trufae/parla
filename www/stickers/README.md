@@ -71,9 +71,9 @@ keeps existing files. Reinstalling the same pack does not create extra copies.
 
 ## Make them yours
 
-Open **Stickers** in the main menu and choose **Import Image…** to add a PNG
-or another supported image to the selected pack. If you have no packs yet,
-Parla asks you to name one after you select an image.
+Open **Stickers** in the main menu and choose **Import Sticker…** to add a TGS,
+PNG, or another supported image to the selected pack. If you have no packs yet,
+Parla asks you to name one after you select a file.
 
 To keep an image from a conversation, right-click it and choose **Save as
 Sticker…**, then choose an existing pack or create a new one. For a received

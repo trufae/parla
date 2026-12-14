@@ -9,7 +9,7 @@ downloads are ready to use: no Telegram account, token or converter is needed.
 
 ## Prepare the public downloads
 
-From the repository root, with the downloaded, converted `HotCherry/`,
+From the repository root, with the local `HotCherry/`,
 `CupidKitty/`, `VampireQueen/` and `Radare/` WIP directories available here:
 
 ```sh
@@ -23,8 +23,8 @@ The website links only to the externally hosted starter ZIP at
 <https://radare.org/parla-starter-stickers.zip>. Upload rebuilt starter archives
 there separately. Other WIP downloads remain outside the starter collection.
 
-`package.py` reads the converted metadata's sticker list, retains emoji and
-animation, and names images in Parla's flat `Pack__emoji__checksum.gif` format.
+`package.py` reads each pack's metadata and writes its stickers as
+`Pack__emoji__checksum.ext`, retaining the original bytes and emoji.
 Each ZIP contains a `stickers/` folder, the user README and the complete
 [artwork credits and license status](../../www/stickers/ATTRIBUTION.md);
 raw Telegram API responses and thumbnails are excluded. Rebuilds use fixed ZIP
@@ -44,57 +44,32 @@ packs' conversion and redistribution permissions remain unverified; attribution
 does not establish permission. Record permission evidence before treating a pack
 as cleared for distribution.
 
-The remainder of this document is for downloading and converting more packs.
-
-This directory contains scripts to download Telegram and Signal sticker packs
-into something standard and reusable for other apps.
-
-Yeah, Telegram uses .tgs format which is a variant of the lottie
-animated vector image format.
-
-In the official DeltaChat app we can display stickers but there's
-no way to manage or add them unless you have a custom keyboard
-for iOS/Android that handles that.
-
-To use Telegram stickers in here we need to download their packs
-(those are just zip files with json files inside), the .tgs files
-are gzipped jsons which can be converted to animated gifs with
-the lottie2gif tool (there's a makefile for that).
-
-## Caveats
-
-The magic of tgs is that those are pretty small attachments, for animated
-stickers we must drop some fps (default is 30, but 20 still looks good) and
-scaling down the image to 30% saves about 90% of the full gif.
-
-Ideally we may all use webm because thats kind of animated webp, it's not
-vector based, but at least it's not a full new image for each frame and not
-limited to 256 colors of the GIF, buuuut the vp9 renderers of ffmpeg do not
-supporta alpha background, so they look with an ugly black square background.
-
-In macOS you will need to install `brew install webp-pixbuf-loader` to render
-the WebP stickers.
-
 ## Download a Telegram pack
 
-Create any Telegram bot with
-[@BotFather](https://t.me/BotFather), copy its token, and install the script's
-dependencies: Bash, `curl`, `jq`, and `zip`. The bot does not need to be added to
-a chat or own the pack.
+Create a Telegram bot with [@BotFather](https://t.me/BotFather) and use its
+token with Python 3. Parla GTK plays TGS stickers through libtvg, so the script
+packages the TGS, WebP, or WebM files as downloaded.
 
 ```sh
 export TELEGRAM_BOT_TOKEN='123456789:replace-with-your-token'
-scripts/stickers/download.sh 'https://t.me/addstickers/XXX'
+scripts/stickers/download.sh 'https://t.me/addstickers/abangtheo'
 ```
 
-The default output is `abangtheo.zip`. An explicit destination can be passed as
-the second argument:
+Extract `abangtheo.zip` and merge its `stickers` folder into your Parla data
+folder. See the [installation instructions](../../www/stickers/README.md#install-in-parla).
+Pass a second argument to choose a different ZIP destination, or run
+`python3 scripts/stickers/download.py` directly with the same arguments.
+
+If you already have an archive from an older download script, repackage it
+locally. The output defaults to `<input-name>-parla.zip`.
 
 ```sh
-scripts/stickers/download.sh \
-  'https://t.me/addstickers/abangtheo' \
-  /tmp/abangtheo.zip
+python3 scripts/stickers/package.py --pack hotcherry.zip
 ```
+
+Some TGS stickers use features that libtvg cannot render, including text
+layers and expressions. You can use the optional conversion workflow for
+those stickers or for clients that require GIF or WebM.
 
 ## Download a Signal pack
 
@@ -110,20 +85,20 @@ The default output name is `<pack-id>.zip`; pass a second argument to choose a
 different destination. More public Signal packs can be found at
 [signalstickers.org](https://signalstickers.org/).
 
-## Converting a pack
+## Convert a pack for other clients
 
-The `convert.sh` file is a Bash script that takes an original Telegram pack and
-generates a new zip with `.webm` or `.gif` images. It converts both TGS vector
-stickers and VP9 WebM video stickers. For WebM input, FFmpeg's `libvpx-vp9`
-decoder is selected explicitly so the alpha channel is retained.
+Use `download.sh --raw` to save a Telegram archive with its metadata for
+`convert.sh`. The converter exports GIF or WebM animations and WebP or PNG
+still images. It uses FFmpeg's `libvpx-vp9` decoder for transparent WebM input.
 
 ```bash
+scripts/stickers/download.sh --raw 'https://t.me/addstickers/HotCherry' hotcherry.zip
 ANIMATED_SCALE=0.3 ANIMATED_FPS=20 ANIMATED_FORMAT=gif \
-       bash convert.sh hotcherry.zip hotcherry-gif.zip
+  scripts/stickers/convert.sh hotcherry.zip hotcherry-gif.zip
+python3 scripts/stickers/package.py --pack hotcherry-gif.zip
 ```
 
-For TGS input, if you don't have lottie2gif installed, the make paves the way
-with:
+For TGS conversion on macOS, install the optional tools with these targets.
 
 ```sh
 make -C scripts/stickers macos-deps
