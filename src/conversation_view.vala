@@ -24,10 +24,17 @@ namespace Dc {
         }
 
         public bool matches (ConversationItem other) {
-            if (first != other.first || previous != other.previous ||
-                    unread_start != other.unread_start ||
+            if (first != other.first || unread_start != other.unread_start ||
                     trailing_photos.length != other.trailing_photos.length)
                 return false;
+            // The preceding message may have just entered the loaded range.
+            // Only its timestamp and sender affect this row's layout.
+            if (previous != other.previous) {
+                if (previous == null || other.previous == null
+                        || previous.id != other.previous.id || previous.timestamp != other.previous.timestamp
+                        || MessageRow.same_sender (first, previous) != MessageRow.same_sender (first, other.previous))
+                    return false;
+            }
             for (int i = 0; i < trailing_photos.length; i++) {
                 if (trailing_photos[i] != other.trailing_photos[i]) return false;
             }
@@ -162,6 +169,7 @@ namespace Dc {
         private HashTable<int, bool> seen_in_flight = new HashTable<int, bool> (
             direct_hash, direct_equal);
         private Json.Array? all_msg_ids = null;
+        private Message? before_first_message = null;
         private uint loaded_start_index = 0;
         private uint loaded_end_index = 0;
         private uint history_generation = 0;
@@ -987,9 +995,12 @@ namespace Dc {
                         : loaded_end_index;
                     uint end = direction < 0 ? loaded_start_index
                         : uint.min (loaded_end_index + 100, all_msg_ids.get_length ());
-                    var messages = yield fetch_messages_batch (start, end);
+                    Message? before = null;
+                    var messages = direction < 0
+                        ? yield fetch_history_batch (start, end, out before)
+                        : yield fetch_messages_batch (start, end);
                     if (closed || history != history_generation) break;
-                    if (direction < 0) prepend_batch (messages, start);
+                    if (direction < 0) prepend_batch (messages, start, before);
                     else {
                         message_store.splice (message_store.get_n_items (), 0, pinned_message_batch (messages));
                         loaded_end_index = end;
@@ -1103,6 +1114,10 @@ namespace Dc {
             goal_generation++;
             if (release_bottom || goal == ViewportGoal.ANCHOR)
                 goal = ViewportGoal.FREE;
+            // At the edge there may be no value notification, e.g. after
+            // landing here via a jump or if the first batch fits on screen.
+            if (release_bottom && message_scroll.vadjustment.value == 0 && loaded_start_index > 0)
+                load_earlier_messages.begin ();
         }
 
         private static bool is_mosaic_photo (Message msg) {
@@ -1124,12 +1139,23 @@ namespace Dc {
                 var last = (ConversationItem) message_items.get_item (old_end - 1);
                 start = old_end - 1;
                 first_message = position - 1 - last.trailing_photos.length;
+            } else if (old_end > 0 && removed == 0 && position == 0) {
+                // A prepend can regroup a run of photos across the boundary,
+                // but cannot change anything beyond the first non-photo row.
+                uint limit = old_end;
+                old_end = 0;
+                count = added;
+                while (old_end < limit) {
+                    var next = (ConversationItem) message_items.get_item (old_end++);
+                    count += 1 + next.trailing_photos.length;
+                    if (!is_mosaic_photo (next.first)) break;
+                }
             }
 
             var items = new GenericArray<ConversationItem> ();
             ConversationItem? item = null;
             Message? previous = first_message > 0
-                ? (Message) message_store.get_item (first_message - 1) : null;
+                ? (Message) message_store.get_item (first_message - 1) : before_first_message;
             for (uint i = first_message; i < count; i++) {
                 var msg = (Message) message_store.get_item (i);
                 bool unread_start = msg.id == first_unread_message_id;
@@ -2086,7 +2112,8 @@ namespace Dc {
                     if (had_later_messages && previous_end >= 0)
                         end = (uint) previous_end + 1;
                 }
-                var messages = yield fetch_messages_batch (start, end);
+                Message? before;
+                var messages = yield fetch_history_batch (start, end, out before);
                 if (closed || activation != activation_generation || history != history_generation) return;
                 yield pinned.load_for_chat (chat_id);
                 if (closed || activation != activation_generation || history != history_generation) return;
@@ -2100,6 +2127,7 @@ namespace Dc {
                 var previous_row = find_message_row (message_listview, 0, out previous_top);
                 int previous_id = previous_row != null ? previous_row.message_id : 0;
                 loading_chat = true;
+                before_first_message = before;
                 loaded_start_index = start;
                 loaded_end_index = end;
                 goal_generation++;
@@ -2107,7 +2135,7 @@ namespace Dc {
                     ? ViewportGoal.BOTTOM : ViewportGoal.FREE;
 
                 message_store.splice (0, message_store.get_n_items (),
-                    pinned_message_batch (messages));
+                    pinned_message_batch (messages, true));
                 update_conversation_media_bar ();
                 messages_loaded = true;
                 messages_stale = false;
@@ -2243,6 +2271,21 @@ namespace Dc {
             }
         }
 
+        /* Fetch one extra message for the date separator and workspace
+           header. Keeping it outside the store lets the first visible item
+           keep its identity and height when GTK inserts older rows. */
+        private async GLib.GenericArray<Message> fetch_history_batch (
+                uint start, uint end, out Message? before) throws Error {
+            int before_id = start > 0 ? (int) all_msg_ids.get_int_element (start - 1) : 0;
+            before = null;
+            var messages = yield fetch_messages_batch (start > 0 ? start - 1 : 0, end);
+            if (messages.length > 0 && messages[0].id == before_id) {
+                before = messages[0];
+                messages.remove_index (0);
+            }
+            return messages;
+        }
+
         private async GLib.GenericArray<Message> fetch_messages_batch (
                 uint start, uint end) throws Error {
             uint count = end - start;
@@ -2267,12 +2310,13 @@ namespace Dc {
             return result;
         }
 
-        private GLib.Object[] pinned_message_batch (GLib.GenericArray<Message> messages) {
+        private GLib.Object[] pinned_message_batch (GLib.GenericArray<Message> messages,
+                                                     bool replacing = false) {
             var batch = new GLib.Object[messages.length];
             for (uint i = 0; i < messages.length; i++) {
                 messages[i].is_pinned = pinned.is_pinned (messages[i].id);
                 messages[i].selection_visible = selection_mode;
-                var old_msg = find_message (message_store, messages[i].id);
+                var old_msg = replacing ? find_message (message_store, messages[i].id) : null;
                 if (old_msg != null) {
                     preserve_full_message_state (old_msg, messages[i]);
                 }
@@ -2285,10 +2329,11 @@ namespace Dc {
            relayout storm otherwise), flushing pending seen state and syncing
            the media bar. */
         private void prepend_batch (GLib.GenericArray<Message> messages,
-                                    uint new_start) {
+                                    uint new_start, Message? before) {
+            before_first_message = before;
+            loaded_start_index = new_start;
             message_store.splice (0, 0, pinned_message_batch (messages));
             flush_pending_seen ();
-            loaded_start_index = new_start;
             update_conversation_media_bar ();
         }
 
@@ -2296,19 +2341,26 @@ namespace Dc {
             if (closed || loading_messages || loading_more || all_msg_ids == null || loaded_start_index == 0) return;
             uint history = history_generation;
             loading_more = true;
-            set_loading_more_visible (true);
-
-            uint new_start = loaded_start_index > 100
-                ? loaded_start_index - 100 : 0;
+            if (message_scroll.vadjustment.value == 0) set_loading_more_visible (true);
 
             try {
-                var messages = yield fetch_messages_batch (new_start, loaded_start_index);
-                if (!closed && history == history_generation)
-                    prepend_batch (messages, new_start);
-                finish_loading_earlier ();
+                // GtkListView can bind and measure every new row in one frame.
+                const uint BATCH_SIZE = 8;
+                while (loaded_start_index > 0) {
+                    uint new_start = loaded_start_index > BATCH_SIZE
+                        ? loaded_start_index - BATCH_SIZE : 0;
+                    Message? before;
+                    var messages = yield fetch_history_batch (new_start, loaded_start_index, out before);
+                    if (closed || history != history_generation) break;
+                    prepend_batch (messages, new_start, before);
+                    // Skipped drafts and unavailable messages cannot move
+                    // the adjustment to trigger another request.
+                    if (messages.length > 0 || !is_near_top ()) break;
+                }
             } catch (Error e) {
                 if (!closed && history == history_generation)
                     window.show_toast (_("Failed to load earlier messages: ") + e.message);
+            } finally {
                 finish_loading_earlier ();
             }
         }
@@ -2354,7 +2406,8 @@ namespace Dc {
                     all_msg_ids = ids;
                     uint start, end;
                     MessageHistory.context_range (ids, (uint) target, out start, out end);
-                    var messages = yield fetch_messages_batch (start, end);
+                    Message? before;
+                    var messages = yield fetch_history_batch (start, end, out before);
                     if (closed) break;
                     if (history != history_generation || target_id != pending_scroll_message_id) continue;
                     bool found = false;
@@ -2366,7 +2419,8 @@ namespace Dc {
                     loading_chat = true;
                     goal_generation++;
                     goal = ViewportGoal.FREE;
-                    message_store.splice (0, message_store.get_n_items (), pinned_message_batch (messages));
+                    before_first_message = before;
+                    message_store.splice (0, message_store.get_n_items (), pinned_message_batch (messages, true));
                     loaded_start_index = start;
                     loaded_end_index = end;
                     loading_chat = false;
@@ -2434,7 +2488,7 @@ namespace Dc {
         private void finish_loading_earlier (bool resume_pending = true) {
             loading_more = false;
             if (closed) return;
-            set_loading_more_visible (false);
+            if (loading_more_spinner.spinning) set_loading_more_visible (false);
             if (goal == ViewportGoal.FREE) {
                 goal = is_at_bottom ()
                     ? ViewportGoal.BOTTOM : ViewportGoal.FREE;
@@ -2489,28 +2543,24 @@ namespace Dc {
                 return;
             }
 
-            /* Pick a widget near the top-center of the list view to find
-               the first visible message row. */
-            var w = message_listview.pick (
-                message_listview.get_width () / 2, 5, Gtk.PickFlags.DEFAULT);
-            while (w != null && !(w is MessageRow)) {
-                w = w.get_parent ();
-            }
-            var row = w as MessageRow;
-            if (row == null) {
-                loading_more_revealer.reveal_child = false;
+            // Prefetch quietly. Only replace the date if the user catches
+            // up to the beginning of the loaded history.
+            if (loading_more && message_scroll.vadjustment.value == 0) {
+                set_loading_more_visible (true);
                 return;
             }
 
-            var msg = find_message (message_store, row.message_id);
-            if (msg == null) {
-                loading_more_revealer.reveal_child = false;
-                return;
-            }
+            // Include the row's padding and separators. Keep the date
+            // steady if the pointer falls in a gap during layout.
+            var w = message_listview.pick (
+                message_listview.get_width () / 2, 5, Gtk.PickFlags.DEFAULT);
+            var item = message_list_item_of (w);
+            var row = item != null ? find_message_row_in (item) : null;
+            if (row == null) return;
 
             loading_more_spinner.spinning = false;
             loading_more_spinner.visible = false;
-            loading_pill_label.label = format_date_label (msg.timestamp);
+            loading_pill_label.label = format_date_label (row.timestamp);
             loading_more_revealer.reveal_child = true;
         }
 
@@ -2535,7 +2585,8 @@ namespace Dc {
 
         private bool is_near_top () {
             var adj = message_scroll.vadjustment;
-            return adj.value < 80;
+            // Leave room for scrolling while the next batch is in flight.
+            return adj.value < adj.page_size * 1.5;
         }
 
         private double max_scroll_value () {
@@ -3280,6 +3331,7 @@ namespace Dc {
             message_items.remove_all ();
             message_store.remove_all ();
             all_msg_ids = null;
+            before_first_message = null;
             mention_roster = null;
             reaction_roster = null;
             msg_actions.set_reaction_roster (null);

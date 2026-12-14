@@ -108,12 +108,14 @@ private async void check_conversation_scroll (Dc.Application app, Dc.Window wind
         stdout.flush ();
         assert (Math.fabs (adj.value - edited_position) <= 2);
 
-        // Loading older history must preserve the message currently being
-        // read, including wheel input while the RPC request is pending.
+        // Start fetching while there's still a screen of history left.
+        // Keep accepting wheel input while the reply is pending.
         yield app.rpc.call ("test_hold", Params.begin ().build ());
-        adj.value = 40;
-        yield nap (300);
         uint count = store.get_n_items ();
+        adj.value = adj.page_size;
+        yield nap (300);
+        yield conversation_input (scroll, window, "wheel-up", 180, 60);
+        assert (adj.value > 80 && adj.value < adj.page_size);
         yield conversation_input (scroll, window, "wheel-down", 180, 60);
         var anchor = conversation_row_at (scroll, 200);
         int anchor_id = anchor.message_id;
@@ -155,6 +157,62 @@ private async void check_conversation_scroll (Dc.Application app, Dc.Window wind
         yield nap (500);
         assert (store.get_n_items () == count);
         assert (Math.fabs (search_message_top (view, anchor_id, scroll) - anchor_top) <= 2);
+
+        // Jump so the first loaded message (1440) is taller than the
+        // viewport. Reach the edge before its predecessor arrives.
+        view.scroll_to_message (1470);
+        yield nap (1000);
+        view.focus_entry ();
+        yield app.rpc.call ("test_hold", Params.begin ().build ());
+        adj.value = 0;
+        yield nap (300);
+        anchor = conversation_row_at (scroll, 90);
+        assert (anchor.message_id == 1440 && anchor.get_height () > adj.page_size);
+        anchor_top = search_message_top (view, 1440, scroll);
+        count = store.get_n_items ();
+        var frame_clock = scroll.get_frame_clock ();
+        double drift = 0;
+        ulong edge_paint = frame_clock.after_paint.connect (() => {
+            drift = double.max (drift, Math.fabs (search_message_top (view, 1440, scroll) - anchor_top));
+        });
+        yield app.rpc.call ("test_release", Params.begin ().build ());
+        yield nap (400);
+        frame_clock.disconnect (edge_paint);
+        assert (store.get_n_items () > count && adj.value > 0);
+        assert (drift <= 2);
+
+        // A swipe starting on selectable text must reach the scroller.
+        var body = conversation_text (anchor);
+        Graphene.Point origin;
+        assert (body != null);
+        assert (body.compute_point (scroll, Graphene.Point (), out origin));
+        yield conversation_input (scroll, window, "touch-drag", origin.x + 10, origin.y + 50);
+        yield nap (800);
+        double swiped_top = search_message_top (view, 1440, scroll);
+        assert (swiped_top != double.MAX && swiped_top > anchor_top + 20);
+
+        // Drive a continuous scroll through several more batches. Check
+        // painted positions because ListView estimates the scrollbar range.
+        count = store.get_n_items ();
+        int step = 100;
+        int frames = 0;
+        ulong moving_paint = frame_clock.after_paint.connect (() => {
+            if (frames == 0) return;
+            double top = search_message_top (view, anchor_id, scroll);
+            drift = double.max (drift, Math.fabs (top - anchor_top - step));
+        });
+        scroll.add_tick_callback ((widget, clock) => {
+            anchor_id = conversation_row_at (scroll, 90).message_id;
+            anchor_top = search_message_top (view, anchor_id, scroll);
+            adj.value -= step;
+            return ++frames < 80;
+        });
+        while (frames < 80) yield nap (50);
+        frame_clock.disconnect (moving_paint);
+        stdout.printf ("Continuous scroll: %u older messages, maximum drift %.1f\n",
+            store.get_n_items () - count, drift);
+        stdout.flush ();
+        assert (store.get_n_items () > count && drift <= 2);
 
         view.scroll_to_bottom ();
         yield nap (700);

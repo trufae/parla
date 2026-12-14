@@ -305,6 +305,7 @@ namespace Dc {
         }
 
         public int message_id { get; private set; }
+        internal int64 timestamp { get; private set; }
         public int[] presented_message_ids = {};
         public bool is_outgoing { get; private set; }
         public AudioPlayer? audio_player { get; private set; default = null; }
@@ -404,6 +405,7 @@ namespace Dc {
                            int account_id = 0) {
             Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
             this.message_id = msg.id;
+            this.timestamp = msg.timestamp;
             this.is_outgoing = msg.is_outgoing;
             int[] presented_ids = { msg.id };
             if (trailing_photos != null) {
