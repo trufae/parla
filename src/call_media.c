@@ -510,10 +510,75 @@ advance_negotiation (ParlaCallMedia *call)
 	return TRUE;
 }
 
-ParlaCallMediaEvent
-parla_call_media_poll (ParlaCallMedia *call, gchar **sdp)
+/* max-bundle puts all media on one transport. Don't pick an arbitrary
+ * certificate or cipher if the pipeline has more than one. */
+static GstElement *
+single_element (GstElement *rtc, const gchar *factory)
 {
-	*sdp = NULL;
+	g_autoptr(GstIterator) it =
+		gst_bin_iterate_all_by_element_factory_name (GST_BIN (rtc), factory);
+	g_auto(GValue) item = G_VALUE_INIT;
+	if (gst_iterator_next (it, &item) != GST_ITERATOR_OK)
+		return NULL;
+	g_autoptr(GstElement) element = g_value_dup_object (&item);
+	g_value_reset (&item);
+	return gst_iterator_next (it, &item) == GST_ITERATOR_DONE
+		? g_steal_pointer (&element) : NULL;
+}
+
+static gchar *
+peer_fingerprint (GstElement *rtc)
+{
+	g_autoptr(GstElement) decoder = single_element (rtc, "dtlsdec");
+	if (!decoder)
+		return NULL;
+	g_autofree gchar *pem = NULL;
+	g_object_get (decoder, "peer-pem", &pem, NULL);
+	const gchar *header = "-----BEGIN CERTIFICATE-----";
+	if (!pem || !g_str_has_prefix (pem, header))
+		return NULL;
+	gchar *body = pem + strlen (header);
+	gchar *end = strstr (body, "-----END CERTIFICATE-----");
+	if (!end)
+		return NULL;
+	*end = '\0';
+	gsize length;
+	g_autofree guchar *der = g_base64_decode (body, &length);
+	return length ? g_compute_checksum_for_data (G_CHECKSUM_SHA256, der, length) : NULL;
+}
+
+static gchar *
+call_security (GstElement *rtc)
+{
+	g_autofree gchar *fingerprint = peer_fingerprint (rtc);
+	/* Read only the active encoder's algorithm names. The SRTP keys stay
+	 * inside GStreamer. Older webrtcbin versions omit srtp-cipher in stats. */
+	g_autoptr(GstElement) encoder = single_element (rtc, "srtpenc");
+	g_autofree gchar *cipher = NULL, *auth = NULL;
+	if (encoder) {
+		g_auto(GValue) value = G_VALUE_INIT;
+		g_object_get_property (G_OBJECT (encoder), "rtp-cipher", &value);
+		cipher = gst_value_serialize (&value);
+		g_value_unset (&value);
+		g_object_get_property (G_OBJECT (encoder), "rtp-auth", &value);
+		auth = gst_value_serialize (&value);
+	}
+	g_autoptr(JsonObject) info = json_object_new ();
+	if (fingerprint)
+		json_object_set_string_member (info, "peerSha256", fingerprint);
+	if (cipher && auth) {
+		g_autofree gchar *profile = g_strconcat (cipher, "/", auth, NULL);
+		json_object_set_string_member (info, "srtpCipher", profile);
+	}
+	g_autoptr(JsonNode) node = json_node_new (JSON_NODE_OBJECT);
+	json_node_set_object (node, info);
+	return json_to_string (node, FALSE);
+}
+
+ParlaCallMediaEvent
+parla_call_media_poll (ParlaCallMedia *call, gchar **data)
+{
+	*data = NULL;
 	GstMessage *message;
 	while ((message = gst_bus_pop (call->bus)) != NULL) {
 		g_autoptr(GstMessage) owned_message = message;
@@ -537,7 +602,7 @@ parla_call_media_poll (ParlaCallMedia *call, gchar **sdp)
 			g_object_get (call->rtc, "local-description", &local, NULL);
 			if (local == NULL)
 				return PARLA_CALL_MEDIA_FAILED;
-			*sdp = gst_sdp_message_as_text (local->sdp);
+			*data = gst_sdp_message_as_text (local->sdp);
 			call->step = ESTABLISHED;
 			return PARLA_CALL_MEDIA_LOCAL_SDP;
 		}
@@ -550,7 +615,10 @@ parla_call_media_poll (ParlaCallMedia *call, gchar **sdp)
 	gboolean connected = state == GST_WEBRTC_PEER_CONNECTION_STATE_CONNECTED;
 	if (connected != call->connected) {
 		call->connected = connected;
-		return connected ? PARLA_CALL_MEDIA_CONNECTED : PARLA_CALL_MEDIA_DISCONNECTED;
+		if (!connected)
+			return PARLA_CALL_MEDIA_DISCONNECTED;
+		*data = call_security (call->rtc);
+		return PARLA_CALL_MEDIA_CONNECTED;
 	}
 	return PARLA_CALL_MEDIA_WAITING;
 }
@@ -581,9 +649,9 @@ gboolean parla_call_media_supported (void) { return FALSE; }
 ParlaCallMedia *parla_call_media_open (gpointer window, const gchar *offer, const gchar *ice_json) { return NULL; }
 gboolean parla_call_media_set_answer (ParlaCallMedia *call, const gchar *sdp) { return FALSE; }
 void parla_call_media_set_muted (ParlaCallMedia *call, gboolean muted) {}
-ParlaCallMediaEvent parla_call_media_poll (ParlaCallMedia *call, gchar **sdp)
+ParlaCallMediaEvent parla_call_media_poll (ParlaCallMedia *call, gchar **data)
 {
-	*sdp = NULL;
+	*data = NULL;
 	return PARLA_CALL_MEDIA_FAILED;
 }
 void parla_call_media_free (ParlaCallMedia *call) {}

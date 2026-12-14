@@ -67,6 +67,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Inline image previews** with a full-screen viewer (click to open, right-click to save, Escape to close).
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs. Packs accept regular image files.
 - **Voice calls on Linux, macOS and Windows** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
+- **Call verification** — once connected, the call window shows the negotiated encryption algorithm and eight emojis when your device provides the necessary details. Both callers using Parla can compare the emojis in order over a separate trusted channel. Hang up if any differ. **Compare Message Keys** checks the chat keys separately.
 - **Voice-message transcription** — transcribe downloaded voice messages locally with the Whisper command-line tool when it is installed; results stay in memory and are not sent or saved with the message.
 - **Optional Markdown rendering** — **bold**, *italic*, ~~strikethrough~~, `inline code`, fenced code blocks, headings, tables, and auto-linkified URLs.
 - **Link previews** are fetched for eligible HTTPS URLs only. HTTP links still open normally.

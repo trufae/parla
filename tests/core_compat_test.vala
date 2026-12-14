@@ -793,6 +793,7 @@ public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/core-compat/vcard", test_vcard_metadata);
     Test.add_func ("/core-compat/message-key-comparison", test_message_key_comparison);
+    Test.add_func ("/core-compat/call-verification", test_call_verification);
     Test.add_func ("/storage/cleanup", test_storage_cleanup);
     Test.add_func ("/updates/versions", test_update_versions);
     register_account_backup_tests ();

@@ -23,7 +23,7 @@ static NSString *const call_page = @"file:///parla-call/index.html";
 	WKWebView *view;
 	WKContentWorld *world;
 	NSDictionary *arguments;
-	gchar *local_sdp;
+	gchar *local_sdp, *security;
 	ParlaCallMediaEvent state, reported;
 	BOOL started, closed;
 }
@@ -53,6 +53,7 @@ static NSString *const call_page = @"file:///parla-call/index.html";
 	[world release];
 	[arguments release];
 	g_free (local_sdp);
+	g_free (security);
 	[super dealloc];
 }
 
@@ -115,9 +116,12 @@ static NSString *const call_page = @"file:///parla-call/index.html";
 	if (closed || state == PARLA_CALL_MEDIA_FAILED || ![[message frameInfo] isMainFrame] ||
 	    ![value isKindOfClass:[NSString class]])
 		return;
-	if ([value isEqualToString:@"connected"])
+	if ([value hasPrefix:@"connected:"] && [(NSString *)value length] <= 512) {
+		g_free (security);
+		security = g_strdup ([[value substringFromIndex:10] UTF8String]);
+		reported = PARLA_CALL_MEDIA_WAITING;
 		state = PARLA_CALL_MEDIA_CONNECTED;
-	else if ([value isEqualToString:@"disconnected"])
+	} else if ([value isEqualToString:@"disconnected"])
 		state = PARLA_CALL_MEDIA_DISCONNECTED;
 	else if ([value isEqualToString:@"failed"] || [value isEqualToString:@"closed"])
 		state = PARLA_CALL_MEDIA_FAILED;
@@ -218,18 +222,20 @@ parla_call_media_set_muted (ParlaCallMedia *handle, gboolean muted)
 }
 
 ParlaCallMediaEvent
-parla_call_media_poll (ParlaCallMedia *handle, gchar **sdp)
+parla_call_media_poll (ParlaCallMedia *handle, gchar **data)
 {
 	ParlaWebKitCall *call = (ParlaWebKitCall *) handle;
-	*sdp = NULL;
+	*data = NULL;
 	if (call->state == PARLA_CALL_MEDIA_FAILED)
 		return call->state;
 	if (call->local_sdp) {
-		*sdp = g_steal_pointer (&call->local_sdp);
+		*data = g_steal_pointer (&call->local_sdp);
 		return PARLA_CALL_MEDIA_LOCAL_SDP;
 	}
 	if (call->reported == call->state)
 		return PARLA_CALL_MEDIA_WAITING;
+	if (call->state == PARLA_CALL_MEDIA_CONNECTED)
+		*data = g_steal_pointer (&call->security);
 	return call->reported = call->state;
 }
 

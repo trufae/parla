@@ -6,6 +6,8 @@
 #include <gdk/gdk.h>
 #endif
 
+gchar *check_call_security (const gchar *offer, const gchar *answer, gboolean incoming, const gchar *data);
+
 static ParlaCallMedia *
 open_peer (gboolean video, const gchar *offer)
 {
@@ -57,25 +59,32 @@ run_loopback (gboolean offer_video, gboolean answer_video)
 	ParlaCallMedia *peers[] = { open_peer (offer_video, NULL), NULL };
 	g_assert_nonnull (peers[0]);
 
+	g_autofree gchar *offer = NULL, *answer = NULL, *expected = NULL;
 	guint connected = 0;
 	guint preview = 0, remote = 0;
 	gint64 stop = 0;
 	gint64 deadline = g_get_monotonic_time () + 12 * G_TIME_SPAN_SECOND;
 	while (g_get_monotonic_time () < deadline) {
 		for (guint i = 0; i < G_N_ELEMENTS (peers) && peers[i] != NULL; i++) {
-			g_autofree gchar *sdp = NULL;
-			ParlaCallMediaEvent event = parla_call_media_poll (peers[i], &sdp);
+			g_autofree gchar *data = NULL;
+			ParlaCallMediaEvent event = parla_call_media_poll (peers[i], &data);
 			g_assert_cmpint (event, !=, PARLA_CALL_MEDIA_FAILED);
 			if (event == PARLA_CALL_MEDIA_LOCAL_SDP) {
-				g_assert_nonnull (strstr (sdp, "a=candidate:"));
+				g_assert_nonnull (strstr (data, "a=candidate:"));
 				if (i == 0) {
-					g_assert_cmpint (strstr (sdp, "m=video") != NULL, ==, offer_video);
-					peers[1] = open_peer (answer_video, sdp);
+					offer = g_steal_pointer (&data);
+					g_assert_cmpint (strstr (offer, "m=video") != NULL, ==, offer_video);
+					peers[1] = open_peer (answer_video, offer);
 					g_assert_nonnull (peers[1]);
 				} else {
-					g_assert_true (parla_call_media_set_answer (peers[0], sdp));
+					answer = g_steal_pointer (&data);
+					g_assert_true (parla_call_media_set_answer (peers[0], answer));
 				}
 			} else if (event == PARLA_CALL_MEDIA_CONNECTED) {
+				g_autofree gchar *security = check_call_security (offer, answer, i == 1, data);
+				if (!expected)
+					expected = g_strdup (security);
+				g_assert_cmpstr (security, ==, expected);
 				connected |= 1 << i;
 				parla_call_media_set_muted (peers[i], FALSE);
 			} else if (event == PARLA_CALL_MEDIA_DISCONNECTED) {

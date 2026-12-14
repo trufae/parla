@@ -1,16 +1,4 @@
 namespace Dc.MessageKeyComparison {
-    // Keep this order stable so different Parla releases display the same code.
-    private const string[] EMOJIS = {
-        "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓",
-        "🍒", "🍍", "🥝", "🥑", "🥕", "🌽", "🍄", "🥨",
-        "🐶", "🐱", "🐭", "🐰", "🦊", "🐻", "🐼", "🐨",
-        "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧",
-        "🦉", "🦋", "🐝", "🐢", "🐙", "🐳", "🦀", "🐌",
-        "🌵", "🌴", "🌻", "🌈", "⭐", "⚡", "🔥", "💧",
-        "⚽", "🏀", "🎾", "🎲", "🎸", "🎺", "🥁", "🎈",
-        "🚲", "🚀", "🚁", "⛵", "🚂", "⌛", "💡", "🔑"
-    };
-
     internal string[] read_fingerprints (string info) {
         if (info.length > 65536) return {};
         // Core renders each fingerprint after a contact header, in four-digit
@@ -44,18 +32,7 @@ namespace Dc.MessageKeyComparison {
         }
 
         string pair = "Parla message key comparison v1\n" + first + "\n" + second;
-        var checksum = new Checksum (ChecksumType.SHA256);
-        checksum.update (pair.data, pair.length);
-        uint8 digest[32];
-        size_t length = digest.length;
-        checksum.get_digest (digest, ref length);
-
-        var code = new StringBuilder ();
-        for (int i = 0; i < 10; i++) {
-            if (i > 0) code.append (i == 5 ? "\n" : " ");
-            code.append (EMOJIS[digest[i] & 63]);
-        }
-        return code.str;
+        return VerificationCode.from_text (pair, 5);
     }
 
     internal async void show (Gtk.Widget parent, RpcClient rpc, int account, int contact_id) {
@@ -76,7 +53,7 @@ namespace Dc.MessageKeyComparison {
         } catch (Error e) {}
         if (cancel.is_cancelled ()) return;
         if (fingerprints.length == 0) {
-            dialog.body = _("Encryption keys are unavailable for this chat.");
+            dialog.body = _("Parla could not load both message key fingerprints. Call encryption is checked separately.");
             return;
         }
 

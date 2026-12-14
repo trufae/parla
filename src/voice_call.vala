@@ -16,6 +16,7 @@ namespace Dc {
         private CallRingtone? ringtone;
         private State state = State.PREPARING;
         private CallMedia? media;
+        private CallVerification verification = new CallVerification ();
         private Cancellable setup = new Cancellable ();
         private uint timer;
         private uint frame_callback;
@@ -32,6 +33,10 @@ namespace Dc {
         private Gtk.ToggleButton mute;
         private Gtk.ToggleButton camera_off;
         private Gtk.Button hangup;
+        private Gtk.Box security;
+        private Gtk.Label algorithm;
+        private Gtk.Label call_code;
+        private Gtk.Label comparison_hint;
         private Gtk.Button compare_keys;
         private Gtk.Overlay video_view;
         private Gtk.Picture remote_picture;
@@ -100,6 +105,26 @@ namespace Dc {
             preview.visible = false;
             video_view.add_overlay (preview);
             body.append (video_view);
+
+            security = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
+            algorithm = new Gtk.Label (null);
+            algorithm.add_css_class ("heading");
+            algorithm.wrap = true;
+            algorithm.justify = Gtk.Justification.CENTER;
+            algorithm.max_width_chars = 36;
+            security.append (algorithm);
+            call_code = new Gtk.Label (null);
+            call_code.add_css_class ("title-1");
+            call_code.set_direction (Gtk.TextDirection.LTR);
+            call_code.justify = Gtk.Justification.CENTER;
+            call_code.selectable = true;
+            security.append (call_code);
+            comparison_hint = new Gtk.Label (null);
+            comparison_hint.wrap = true;
+            comparison_hint.justify = Gtk.Justification.CENTER;
+            comparison_hint.max_width_chars = 36;
+            security.append (comparison_hint);
+            body.append (security);
 
             var controls = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             controls.halign = Gtk.Align.CENTER;
@@ -223,12 +248,31 @@ namespace Dc {
             answer.visible = next == State.INCOMING;
             mute.visible = next == State.CONNECTING || next == State.CONNECTED;
             camera_off.visible = next == State.CONNECTED && media != null && media.has_video ();
+            security.visible = next == State.CONNECTED;
+            if (!security.visible) call_code.label = "";
             compare_keys.visible = next == State.CONNECTED && contact_id > 0;
             hangup.label = next == State.INCOMING ? _("Decline")
                 : next == State.ENDED ? _("Close") : _("Hang up");
             if (next == State.ENDED) hangup.remove_css_class ("destructive-action");
             else hangup.add_css_class ("destructive-action");
             sync_mute ();
+        }
+
+        private void media_connected (string data) {
+            string? cipher, code;
+            if (!verification.check (data, incoming, out cipher, out code)) {
+                finish (_("Call ended because the other device’s certificate did not match."), true);
+                return;
+            }
+            algorithm.label = cipher != null ? _("Call encryption · DTLS-SRTP\n%s").printf (cipher)
+                : _("Call encryption · DTLS-SRTP\nCipher unavailable");
+            call_code.label = code ?? "";
+            call_code.visible = code != null;
+            comparison_hint.label = code != null
+                ? _("Compare all eight emojis in order over a separate trusted channel. If any differ, hang up.")
+                : _("This call is encrypted, but the verification emojis are unavailable.");
+            update (State.CONNECTED, video && !media.has_video ()
+                ? _("Connected with audio only") : _("Connected"));
         }
 
         private void sync_mute () {
@@ -320,6 +364,7 @@ namespace Dc {
                 if (!active) return;
                 if (video) media = CallMedia.open_video (offer, ice);
                 else media = CallMedia.open (this, offer, ice);
+                if (offer != null) verification.set_remote (offer);
                 if (media == null)
                     finish (media_start_error (), true);
                 else if (media.has_video ())
@@ -342,16 +387,16 @@ namespace Dc {
                 return Source.REMOVE;
             }
             if (media == null) return Source.CONTINUE;
-            string? sdp;
-            switch (media.poll (out sdp)) {
+            string? data;
+            switch (media.poll (out data)) {
             case CallMediaEvent.WAITING:
                 break;
             case CallMediaEvent.LOCAL_SDP:
-                send_description.begin (sdp);
+                verification.set_local (data);
+                send_description.begin (data);
                 break;
             case CallMediaEvent.CONNECTED:
-                update (State.CONNECTED, video && !media.has_video ()
-                    ? _("Connected with audio only") : _("Connected"));
+                media_connected (data);
                 break;
             case CallMediaEvent.DISCONNECTED:
                 update (State.CONNECTING, _("Reconnecting…"), 12);
@@ -410,7 +455,9 @@ namespace Dc {
                 break;
             case "OutgoingCallAccepted":
                 if (!incoming && state == State.RINGING) {
-                    if (media != null && media.set_answer (json_str (event, "accept_call_info") ?? "")) {
+                    string sdp = json_str (event, "accept_call_info") ?? "";
+                    if (media != null && media.set_answer (sdp)) {
+                        verification.set_remote (sdp);
                         if (!media.has_video ()) hide_video ();
                         update (State.CONNECTING, _("Connecting…"), 35);
                     } else

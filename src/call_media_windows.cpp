@@ -53,7 +53,7 @@ public:
     bool open (HWND parent, const char *offer, const char *ice);
     void close ();
     bool post (JsonObject *object);
-    ParlaCallMediaEvent poll (gchar **sdp);
+    ParlaCallMediaEvent poll (gchar **data);
 
     ~CallView ()
     {
@@ -68,6 +68,7 @@ private:
     ComPtr<ICoreWebView2> view;
     std::wstring start_command;
     std::string local_sdp;
+    std::string security;
     ParlaCallMediaEvent state = PARLA_CALL_MEDIA_WAITING;
     ParlaCallMediaEvent reported = PARLA_CALL_MEDIA_WAITING;
     bool initialized = false, closed = false, started = false;
@@ -279,7 +280,9 @@ CallView::message (ICoreWebView2WebMessageReceivedEventArgs *args)
         if (FAILED (view->PostWebMessageAsJson (start_command.c_str ())))
             state = PARLA_CALL_MEDIA_FAILED;
         start_command.clear ();
-    } else if (message == "connected") {
+    } else if (message.size () <= 512 && message.compare (0, 10, "connected:") == 0) {
+        security = message.substr (10);
+        reported = PARLA_CALL_MEDIA_WAITING;
         state = PARLA_CALL_MEDIA_CONNECTED;
     } else if (message == "disconnected") {
         state = PARLA_CALL_MEDIA_DISCONNECTED;
@@ -345,18 +348,22 @@ CallView::post (JsonObject *object)
 }
 
 ParlaCallMediaEvent
-CallView::poll (gchar **sdp)
+CallView::poll (gchar **data)
 {
-    *sdp = nullptr;
+    *data = nullptr;
     if (state == PARLA_CALL_MEDIA_FAILED)
         return state;
     if (!local_sdp.empty ()) {
-        *sdp = g_strdup (local_sdp.c_str ());
+        *data = g_strdup (local_sdp.c_str ());
         local_sdp.clear ();
         return PARLA_CALL_MEDIA_LOCAL_SDP;
     }
     if (reported == state)
         return PARLA_CALL_MEDIA_WAITING;
+    if (state == PARLA_CALL_MEDIA_CONNECTED) {
+        *data = g_strdup (security.c_str ());
+        security.clear ();
+    }
     return reported = state;
 }
 
@@ -430,9 +437,9 @@ parla_call_media_set_muted (ParlaCallMedia *handle, gboolean muted)
 }
 
 ParlaCallMediaEvent
-parla_call_media_poll (ParlaCallMedia *handle, gchar **sdp)
+parla_call_media_poll (ParlaCallMedia *handle, gchar **data)
 {
-    return handle->call->poll (sdp);
+    return handle->call->poll (data);
 }
 
 void

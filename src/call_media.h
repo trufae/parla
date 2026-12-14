@@ -43,7 +43,9 @@ parla_call_media_pull_video_frame (ParlaCallMedia *call, gboolean local) { retur
 #endif
 gboolean parla_call_media_set_answer (ParlaCallMedia *call, const gchar *sdp);
 void parla_call_media_set_muted (ParlaCallMedia *call, gboolean muted);
-ParlaCallMediaEvent parla_call_media_poll (ParlaCallMedia *call, gchar **sdp);
+/* LOCAL_SDP carries the description. CONNECTED carries JSON
+ * containing the live peer certificate's SHA-256 (hex) and SRTP profile. */
+ParlaCallMediaEvent parla_call_media_poll (ParlaCallMedia *call, gchar **data);
 void parla_call_media_free (ParlaCallMedia *call);
 
 G_END_DECLS

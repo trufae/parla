@@ -333,6 +333,7 @@ sources = files(
   'src/whisper.vala',
   'src/audio_recorder.vala',
   'src/voice_call.vala',
+  'src/verification_code.vala',
   'src/message_key_comparison.vala',
   'src/call_media.vapi',
   'src/conversation_media_bar.vala',
@@ -743,7 +744,8 @@ test('rpc-blob', rpc_blob_test)
 
 if gst_webrtc.found()
   call_media_test = executable('call-media-test',
-    files('tests/call_media_test.c', 'src/call_media.c'),
+    files('tests/call_media_test.c', 'src/call_media.c',
+          'tests/call_verification_test.vala', 'src/verification_code.vala'),
     dependencies: gst_call_deps + [dependency('gtk4'), dependency('json-glib-1.0')],
     include_directories: src_inc,
   )
@@ -758,6 +760,7 @@ test('bundled-icons', python, args: [files('tests/check_icons.py')])
 core_compat_test = executable(
   'core-compat-test',
   files('tests/core_compat_test.vala', 'tests/vcard_test.vala', 'tests/unread_ui_test.vala',
+        'tests/call_verification_test.vala',
         'tests/mention_completion_ui_test.vala', 'tests/poll_test.vala',
         'tests/message_retry_test.vala', 'tests/message_reactions_test.vala', 'tests/message_search_test.vala',
         'tests/ephemeral_ui_test.vala', 'tests/pinned_messages_ui_test.vala',
@@ -823,6 +826,10 @@ test('webxdc-realtime-settings', python, args: [
 
 node = find_program('node', 'nodejs', required: false)
 if node.found()
+  test('call-webrtc-js', node, args: [
+    files('tests/call_webrtc_test.js'),
+    files('data/call-webrtc.js'),
+  ])
   test('webxdc-realtime-js', node, args: [
     files('tests/webxdc_realtime_test.js'),
     files('data/webxdc-realtime.js'),

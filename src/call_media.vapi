@@ -21,6 +21,6 @@ namespace Dc {
         public Gdk.Texture? pull_video_frame (bool local);
         public bool set_answer (string sdp);
         public void set_muted (bool muted);
-        public CallMediaEvent poll (out string? sdp);
+        public CallMediaEvent poll (out string? data);
     }
 }
