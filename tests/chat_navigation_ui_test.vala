@@ -189,6 +189,38 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (window.current_chat_id == 22);
 }
 
+private async void check_background_call (Dc.Application app, Dc.Window window) {
+    if (!VoiceCall.supported ()) return;
+    assert (!window.settings.call_notifications_enabled);
+    try { yield app.rpc.call ("test_background_call", Params.begin ().build ()); }
+    catch (Error e) { error ("Deliver background call: %s", e.message); }
+
+    VoiceCall? incoming = null;
+    for (int i = 0; i < 100; i++) {
+        foreach (var app_window in app.get_windows ()) {
+            if (app_window is VoiceCall) incoming = (VoiceCall) app_window;
+        }
+        if (incoming != null && search_widget (incoming, typeof (Gtk.Label),
+                _("For profile %s").printf ("Secondary profile")) != null) break;
+        yield nap (20);
+    }
+    assert (incoming != null && incoming.active && incoming.get_mapped ());
+    assert (incoming.modal && incoming.transient_for == window);
+    assert (search_widget (incoming, typeof (Gtk.Label), "Background caller") != null);
+    assert (search_widget (incoming, typeof (Gtk.Label),
+        _("For profile %s").printf ("Secondary profile")) != null);
+    assert (app.rpc.account_id == 1 && window.current_chat_id == 22);
+
+    app.activate_action ("decline-call", new Variant ("(ii)", 1, 2329));
+    assert (incoming.active);
+    try { yield app.rpc.call ("test_background_call_answered", Params.begin ().build ()); }
+    catch (Error e) { error ("Resolve background call: %s", e.message); }
+    for (int i = 0; i < 100 && incoming.active; i++) yield nap (20);
+    assert (!incoming.active && !incoming.modal);
+    assert (search_widget (incoming, typeof (Gtk.Label), _("Answered on another device")) != null);
+    incoming.close ();
+}
+
 /* Uses the offline account fixture from chat_lifetime_test.py --navigation. */
 private async void check_chat_navigation_window (Dc.Application app, Dc.Window window) {
     for (int i = 0; i < 200 && window.chat_store.get_n_items () != 12; i++) yield nap (25);
@@ -233,6 +265,7 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     assert (window.settings.sidebar_mode == SidebarMode.COMPACT);
     assert (draft.buffer.text == "Draft survives going back");
     yield check_contact_profile (app, window);
+    yield check_background_call (app, window);
     app.rpc.stop ();
     window.destroy ();
 }

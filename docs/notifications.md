@@ -89,6 +89,10 @@ notification independently of message alerts. The notification identifies the
 caller and offers Answer and Decline. The ringtone and notification stop
 when the call leaves the ringing state.
 
+The incoming-call dialog appears over Parla regardless of the open chat or
+profile. Calls to another profile identify it in the dialog and leave the
+current chat open. The dialog also appears when call notifications are off.
+
 ## Accepted quirks
 
 - **Q2** X2 checks `is_active` but not `visible` (unlike `is_chat_visible`).

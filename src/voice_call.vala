@@ -25,6 +25,8 @@ namespace Dc {
         private Json.Object? early_event;
         private Gtk.Label peer;
         private Gtk.Label status;
+        private Gtk.Label ringing_profile;
+        private Gtk.Image ringing_icon;
         private Gtk.Button answer;
         private Gtk.ToggleButton mute;
         private Gtk.ToggleButton camera_off;
@@ -40,7 +42,7 @@ namespace Dc {
 
         public VoiceCall (Gtk.Application app, RpcClient rpc, int account_id,
                           int chat_id, string? name, int msg_id, bool notify_incoming,
-                          bool video = false) {
+                          bool video = false, Gtk.Window? ringing_parent = null) {
             Object (application: app, title: video ? _("Video call") : _("Voice call"), default_width: 360,
                     resizable: false);
             this.rpc = rpc;
@@ -58,11 +60,20 @@ namespace Dc {
             body.set_margin_top (16);
             body.set_margin_bottom (24);
             string incoming_title = video ? _("Incoming video call") : _("Incoming voice call");
+            ringing_icon = new Gtk.Image.from_icon_name (video ? "camera-video-symbolic" : "call-start-symbolic");
+            ringing_icon.pixel_size = 48;
+            body.append (ringing_icon);
             peer = new Gtk.Label (name ?? incoming_title);
             peer.add_css_class ("title-2");
             peer.wrap = true;
             peer.max_width_chars = 28;
             body.append (peer);
+            ringing_profile = new Gtk.Label (null);
+            ringing_profile.wrap = true;
+            ringing_profile.justify = Gtk.Justification.CENTER;
+            ringing_profile.add_css_class ("dim-label");
+            ringing_profile.visible = false;
+            body.append (ringing_profile);
             status = new Gtk.Label (null);
             status.wrap = true;
             status.justify = Gtk.Justification.CENTER;
@@ -113,9 +124,15 @@ namespace Dc {
             });
             timer = Timeout.add (100, tick);
             if (incoming) {
+                if (ringing_parent != null) {
+                    if (ringing_parent.get_mapped ()) transient_for = ringing_parent;
+                    modal = true;
+                }
+                title = incoming_title;
                 update (State.INCOMING, _("Ringing"), RING_TIMEOUT);
                 set_alerts_enabled (notify_incoming);
                 load_peer.begin ();
+                if (account_id != rpc.account_id) load_ringing_profile.begin ();
             } else {
                 prepare.begin ();
             }
@@ -129,6 +146,19 @@ namespace Dc {
             } catch (Error e) {}
             caller_loaded = true;
             if (state == State.INCOMING && alerts_enabled) notify_incoming_call ();
+        }
+
+        private async void load_ringing_profile () {
+            try {
+                var name = yield rpc.get_config ("displayname", account_id);
+                if (state != State.INCOMING) return;
+                if (name == null || name.strip () == "")
+                    name = yield rpc.get_account_address (account_id);
+                if (state == State.INCOMING && name != null && name.strip () != "") {
+                    ringing_profile.label = _("For profile %s").printf (name);
+                    ringing_profile.visible = true;
+                }
+            } catch (Error e) {}
         }
 
         private string notification_id () {
@@ -171,11 +201,16 @@ namespace Dc {
         }
 
         private void update (State next, string message, int seconds = 0) {
-            if (state == State.INCOMING && next != State.INCOMING)
+            if (state == State.INCOMING && next != State.INCOMING) {
                 set_alerts_enabled (false);
+                modal = false;
+                transient_for = null;
+                ringing_profile.visible = false;
+            }
             state = next;
             deadline = seconds == 0 ? 0 : get_monotonic_time () + seconds * TimeSpan.SECOND;
             status.label = message;
+            ringing_icon.visible = next == State.INCOMING;
             answer.visible = next == State.INCOMING;
             mute.visible = next == State.CONNECTING || next == State.CONNECTED;
             camera_off.visible = next == State.CONNECTED && media != null && media.has_video ();

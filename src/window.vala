@@ -272,7 +272,8 @@ namespace Dc {
             if (voice_call == null || !voice_call.active) {
                 voice_call?.destroy ();
                 var call = new VoiceCall (application, rpc, account, chat_id, name, msg_id,
-                    !answer_now && settings.call_notifications_enabled, video);
+                    !answer_now && settings.call_notifications_enabled, video,
+                    msg_id > 0 && !answer_now ? this : null);
                 voice_call = call;
                 call.close_request.connect (() => {
                     voice_call = null;

@@ -25,11 +25,13 @@ def fake_core():
     revision = 0
     direct_chat = None
     call_ringing = True
+    event_request = None
     for line in sys.stdin:
         request = json.loads(line)
         method, params = request["method"], request["params"]
         result = None
         if method == "get_next_event":
+            event_request = request["id"]
             continue
         if method == "get_system_info":
             result = {}
@@ -51,7 +53,9 @@ def fake_core():
             result = []
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Group", contactIds=[])
-            if params[1] == direct_chat:
+            if params == [2, 23]:
+                result.update(name="Background caller", chatType="Single", contactIds=[52], isEncrypted=True)
+            elif params[1] == direct_chat:
                 result.update(name="Sender", chatType="Single", contactIds=[42], isEncrypted=True)
         elif method == "get_contact":
             assert params == [1, 42], params
@@ -86,10 +90,21 @@ def fake_core():
                           hasVideo=False, sdpOffer="test-offer")
         elif method == "test_expire_call":
             call_ringing = False
+        elif method in ("test_background_call", "test_background_call_answered"):
+            assert event_request is not None
+            event = dict(chat_id=23, msg_id=2329)
+            if method == "test_background_call":
+                event.update(kind="IncomingCall", has_video=False)
+            else:
+                event.update(kind="IncomingCallAccepted", from_this_device=False)
+            print(json.dumps(dict(jsonrpc="2.0", id=event_request,
+                                  result=dict(contextId=2, event=event))), flush=True)
+            event_request = None
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":
-            result = "Lifetime profile" if params[1] == "displayname" else None
+            if params[1] == "displayname":
+                result = "Secondary profile" if params[0] == 2 else "Lifetime profile"
         elif method not in ("get_blob_dir", "select_account", "start_io_for_all_accounts", "batch_set_config",
                              "get_draft", "misc_set_draft", "marknoticed_chat", "markseen_msgs",
                              "get_first_unread_message_of_chat"):
