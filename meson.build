@@ -244,8 +244,20 @@ if not android
 endif
 
 if get_option('gui')
+# libtvg compiles its own Vala-generated C with its own warning settings.
+libtvg = subproject('libtvg', default_options: [
+  'default_library=static', 'warning_level=0', 'werror=false',
+])
+tvg_dep = declare_dependency(
+  link_with: libtvg.get_variable('libtvg'),
+  include_directories: libtvg.get_variable('tvg_inc'),
+  dependencies: libtvg.get_variable('tvg_deps'),
+)
+install_data('data/libtvg-LICENSE.txt',
+  install_dir: get_option('datadir') / 'licenses' / 'parla',
+)
 deps = [parla_core_dep, dependency('gmodule-2.0'), dependency('gtk4'),
-        dependency('libadwaita-1', version: '>= 1.5')]
+        dependency('libadwaita-1', version: '>= 1.5'), tvg_dep]
 appdata_xml = files('data/io.github.trufae.Parla.appdata.xml')
 appdata_vala = custom_target(
   'appdata-vala',
@@ -325,6 +337,7 @@ sources = files(
   'src/chat_info_dialog.vala',
   'src/ephemeral.vala',
   'src/sticker_store.vala',
+  'src/tgs_sticker.vala',
   'src/sticker_manager_dialog.vala',
   'src/sticker_picker.vala',
   'src/contact_picker_dialog.vala',
@@ -758,6 +771,8 @@ core_compat_test = executable(
   install: false,
 )
 test('core-compat', core_compat_test)
+test('tgs-fixtures', core_compat_test,
+  args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/libtvg/tests/fixtures'])
 test('startup-updates', python, args: [
   files('tests/startup_updates_test.py'), core_compat_test,
   get_option('update_checks').to_string(),

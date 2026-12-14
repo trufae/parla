@@ -17,6 +17,7 @@ namespace Dc {
 
         private string[] paths = {};
         private int index = -1;
+        private string? tgs_path;
 
         public bool visible {
             get { return widget.visible; }
@@ -85,11 +86,13 @@ namespace Dc {
             if (window != null) window.show_toast (text);
         }
 
-        public void show_list (string[] image_paths, int start_index) {
+        public void show_list (string[] image_paths, int start_index,
+                               bool selected_is_tgs = false) {
             if (image_paths.length == 0) return;
             if (start_index < 0 || start_index >= image_paths.length) start_index = 0;
             this.paths = image_paths;
             this.index = start_index;
+            tgs_path = selected_is_tgs ? paths[index] : null;
             if (!load_current ()) return;
             widget.visible = true;
             widget.grab_focus ();
@@ -128,6 +131,7 @@ namespace Dc {
             picture.paintable = null;
             paths = {};
             index = -1;
+            tgs_path = null;
             update_nav_buttons ();
         }
 
@@ -175,9 +179,13 @@ namespace Dc {
             if (index < 0 || index >= paths.length) return false;
             string path = paths[index];
             try {
-                var animation = PixbufAnimationCompat.load (path);
-                picture.paintable = texture_from_pixbuf (
-                    PixbufAnimationCompat.get_static_image (animation));
+                if (path == tgs_path || AttachmentTypes.is_tgs (path)) {
+                    picture.paintable = new TgsSticker (path, 512).render ();
+                } else {
+                    var animation = PixbufAnimationCompat.load (path);
+                    picture.paintable = texture_from_pixbuf (
+                        PixbufAnimationCompat.get_static_image (animation));
+                }
                 update_nav_buttons ();
                 return true;
             } catch (Error e) {

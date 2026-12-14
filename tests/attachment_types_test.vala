@@ -29,11 +29,20 @@ private void test_vcards () {
     assert (!AttachmentTypes.is_vcard ("contact.vcf.txt", null, "text/plain"));
 }
 
+private void test_tgs_stickers () {
+    assert (AttachmentTypes.is_tgs ("/tmp/sticker.TGS"));
+    assert (AttachmentTypes.is_tgs ("/tmp/blob", "sticker.tgs"));
+    assert (AttachmentTypes.is_tgs ("/tmp/blob", null, "APPLICATION/X-TGSTICKER; charset=binary"));
+    assert (!AttachmentTypes.is_tgs ("sticker.tgs.zip", null, "application/gzip"));
+    assert (!AttachmentTypes.is_tgs (null));
+}
+
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/attachment-types/vcard", test_vcards);
     Test.add_func ("/attachment-types/photos", test_photo_formats);
     Test.add_func ("/attachment-types/webxdc", test_webxdc_apps);
     Test.add_func ("/attachment-types/regular", test_regular_attachments);
+    Test.add_func ("/attachment-types/tgs", test_tgs_stickers);
     return Test.run ();
 }

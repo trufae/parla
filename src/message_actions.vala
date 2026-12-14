@@ -111,11 +111,10 @@ namespace Dc {
             }
 
             if (msg != null && msg.is_image_file () && msg.has_local_file) {
-                string spath = msg.file_path;
                 var sticker_btn = new PopoverButton (popover,
                     msg.is_sticker_file () ? _("Add Sticker…") : _("Save as Sticker…"));
                 sticker_btn.selected.connect (() =>
-                    StickerManagerDialog.prompt_add_sticker (window, spath));
+                    StickerManagerDialog.prompt_add_sticker (window, msg));
                 vbox.append (sticker_btn);
             }
 

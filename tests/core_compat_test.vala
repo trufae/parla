@@ -702,6 +702,8 @@ public int main (string[] args) {
     }
     if (args.length > 1 && args[1] == "--image-preview-ui")
         return run_image_preview_ui_test (args.length > 2 ? args[2] : null);
+    if (args.length == 3 && args[1] == "--tgs-fixtures")
+        return run_tgs_fixture_test (args[2]);
     if (args.length > 1 && args[1] == "--compose-scroll-ui")
         return run_compose_scroll_ui_test ();
     if (args.length > 1 && args[1] == "--compose-line-keys-ui")

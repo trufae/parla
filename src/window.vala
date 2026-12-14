@@ -2449,8 +2449,9 @@ namespace Dc {
          *  Attachments (save / image viewer)
          * ================================================================ */
 
-        public void show_image_list (string[] paths, int start_index) {
-            image_viewer.show_list (paths, start_index);
+        public void show_image_list (string[] paths, int start_index,
+                                     bool selected_is_tgs = false) {
+            image_viewer.show_list (paths, start_index, selected_is_tgs);
         }
 
         public string? image_viewer_path () {

@@ -215,6 +215,8 @@ copy_dir "$BREW_PREFIX/share/icons/hicolor" "$RESOURCES/share/icons/hicolor"
 copy_dir "$ROOT/data/icons" "$RESOURCES/share/icons"
 copy_dir "$BREW_PREFIX/share/mime" "$RESOURCES/share/mime"
 copy_dir "$BREW_PREFIX/share/themes" "$RESOURCES/share/themes"
+mkdir -p "$RESOURCES/share/licenses/parla"
+cp "$ROOT/data/libtvg-LICENSE.txt" "$RESOURCES/share/licenses/parla/"
 copy_dir "$BREW_PREFIX/etc/fonts" "$RESOURCES/etc/fonts"
 
 while IFS= read -r lang; do

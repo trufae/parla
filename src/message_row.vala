@@ -1004,10 +1004,14 @@ namespace Dc {
         }
 
         private void append_image (Gtk.Box box, Message msg, bool irc) {
-            var image = msg.is_sticker_file ()
-                ? load_sticker (msg.file_path, msg.is_video_sticker_file ())
-                : irc ? load_picture (msg.file_path, 260, 200, 0, 180)
-                      : load_picture (msg.file_path, 400, 400, 260, 0);
+            Gtk.Widget? image;
+            if (msg.is_tgs_sticker_file ())
+                image = load_tgs_sticker (msg.file_path);
+            else if (msg.is_sticker_file ())
+                image = load_sticker (msg.file_path, msg.is_video_sticker_file ());
+            else
+                image = irc ? load_picture (msg.file_path, 260, 200, 0, 180)
+                            : load_picture (msg.file_path, 400, 400, 260, 0);
             if (image == null) image = build_file_indicator (msg);
             FileDragSource.attach (image, msg, account_id);
             if (irc) image.add_css_class ("message-image-irc");
@@ -1137,6 +1141,22 @@ namespace Dc {
             var click = add_play_toggle (frame);
             click.released.connect (() => sticker.toggle_playing ());
             return frame;
+        }
+
+        private static Gtk.Widget? load_tgs_sticker (string path) {
+            try {
+                var sticker = new TgsSticker (path, STICKER_MAX);
+                var picture = new Gtk.Picture ();
+                var playback = new TgsPlayback (picture, sticker, animate_stickers);
+                int size = picture.paintable.get_intrinsic_width ();
+                var frame = framed_preview (picture, size, size, "message-sticker");
+                var click = add_play_toggle (frame);
+                click.released.connect (() => playback.toggle_playing ());
+                return frame;
+            } catch (Error e) {
+                debug ("TGS sticker: %s", e.message);
+                return null;
+            }
         }
 
         /** Start-aligned, single-line label that ellipsizes on overflow. */

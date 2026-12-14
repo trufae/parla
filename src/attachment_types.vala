@@ -34,5 +34,15 @@ namespace Dc {
         public static bool is_webxdc (string? value) {
             return value != null && value.down ().has_suffix (".xdc");
         }
+
+        public static bool is_tgs (string? path, string? name = null,
+                                   string? mime = null) {
+            string type = mime ?? "";
+            int separator = type.index_of_char (';');
+            if (separator >= 0) type = type.substring (0, separator);
+            return (path ?? "").down ().has_suffix (".tgs")
+                || (name ?? "").down ().has_suffix (".tgs")
+                || type.strip ().down () == "application/x-tgsticker";
+        }
     }
 }

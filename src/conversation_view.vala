@@ -3129,7 +3129,7 @@ namespace Dc {
                 string[] paths;
                 int start;
                 collect_image_paths (msg.file_path, out paths, out start);
-                window.show_image_list (paths, start);
+                window.show_image_list (paths, start, msg.is_tgs_sticker_file ());
                 extend_image_list.begin (msg.file_path);
             } else if (msg.is_video_file ()) {
                 window.show_video (msg.file_path, msg.file_name);

@@ -35,8 +35,6 @@ namespace Dc {
         private const int ZOOM_COLUMNS_MAX = 12;
         private static int zoom_columns = ZOOM_COLUMNS_MAX;
 
-        /* Sticker gallery membership follows the semantic Sticker viewtype
-           (see Message.is_sticker_file), regardless of the file encoding. */
         private enum MediaFilter { ALL, STICKERS_ONLY, NO_STICKERS }
 
         private unowned Window app_window;
@@ -103,6 +101,7 @@ namespace Dc {
         private class ThumbRequest {
             public string path;
             public int size;
+            public bool tgs;
             public Source resume_source;
             public Gdk.Texture? result = null;
         }
@@ -123,8 +122,9 @@ namespace Dc {
             try {
                 thumb_pool = new ThreadPool<ThumbRequest>.with_owned_data ((req) => {
                     try {
-                        req.result = texture_from_pixbuf (
-                            scaled_frame_from_file (req.path, req.size));
+                        req.result = req.tgs
+                            ? new TgsSticker (req.path, req.size).render ()
+                            : texture_from_pixbuf (scaled_frame_from_file (req.path, req.size));
                     } catch (Error e) {
                         /* Broken image: the placeholder icon remains. */
                     }
@@ -147,7 +147,7 @@ namespace Dc {
                 new GalleryTab () {
                     key = "stickers", title = _("Stickers"),
                     icon_name = "sticker-symbolic",
-                    types = { "Sticker" },
+                    types = { "Sticker", "File" },
                     filter = MediaFilter.STICKERS_ONLY,
                     empty_title = _("No Stickers"),
                     empty_description = _("Stickers shared in this chat will appear here"),
@@ -873,7 +873,7 @@ namespace Dc {
                 }
 
                 int gen = generation;
-                dialog.load_thumb.begin (m.file_path, (o, res) => {
+                dialog.load_thumb.begin (m, (o, res) => {
                     var tex = dialog.load_thumb.end (res);
                     if (gen != generation || tex == null) return;
                     picture.paintable = tex;
@@ -893,13 +893,15 @@ namespace Dc {
             }
         }
 
-        private async Gdk.Texture? load_thumb (string path) {
+        private async Gdk.Texture? load_thumb (Message msg) {
+            string path = msg.file_path;
             var cached = thumb_cache.lookup (path);
             if (cached != null) return cached;
             if (thumb_pool == null) return null;
 
             var req = new ThumbRequest ();
             req.path = path;
+            req.tgs = msg.is_tgs_sticker_file ();
             /* 2x for crisp rendering on hidpi displays. */
             req.size = CELL_MIN * 2;
             req.resume_source = new IdleSource ();
@@ -946,7 +948,7 @@ namespace Dc {
                 if (it.id == m.id) start = paths.length;
                 paths += it.file_path;
             }
-            viewer.show_list (paths, start);
+            viewer.show_list (paths, start, m.is_tgs_sticker_file ());
         }
 
         /* ================================================================
@@ -1116,7 +1118,7 @@ namespace Dc {
                     thumb.paintable = null;
                     if (has_pic) {
                         int gen = generation;
-                        dialog.load_thumb.begin (m.file_path, (o, res) => {
+                        dialog.load_thumb.begin (m, (o, res) => {
                             var tex = dialog.load_thumb.end (res);
                             if (gen != generation || tex == null) return;
                             thumb.paintable = tex;
@@ -1369,11 +1371,10 @@ namespace Dc {
             vbox.append (view_btn);
 
             if (m.is_image_file () && m.has_local_file) {
-                string spath = m.file_path;
                 var sticker_btn = new PopoverButton (popover,
                     m.is_sticker_file () ? _("Add Sticker…") : _("Save as Sticker…"));
                 sticker_btn.selected.connect (() =>
-                    StickerManagerDialog.prompt_add_sticker (app_window, spath));
+                    StickerManagerDialog.prompt_add_sticker (app_window, m));
                 vbox.append (sticker_btn);
             }
 

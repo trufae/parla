@@ -309,13 +309,16 @@ namespace Dc {
         public bool is_image_file () {
             return has_mime ("image/")
                 || view_type_is ("image", "gif", "sticker")
-                || path_has_suffix (IMAGE_EXTENSIONS);
+                || path_has_suffix (IMAGE_EXTENSIONS) || is_tgs_sticker_file ();
         }
 
-        /** Sticker is a semantic Delta Chat view type, independent of the
-            attachment's encoded media format. */
+        /** Delta Chat can deliver a TGS sticker with the File view type. */
         public bool is_sticker_file () {
-            return view_type_is ("sticker");
+            return view_type_is ("sticker") || is_tgs_sticker_file ();
+        }
+
+        public bool is_tgs_sticker_file () {
+            return AttachmentTypes.is_tgs (file_path, file_name, file_mime);
         }
 
         /** Webxdc mini-app attachment (runnable when built with -Dwebxdc). */

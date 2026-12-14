@@ -66,9 +66,9 @@ namespace Dc {
             pack_row.append (delete_pack_btn);
             content.append (pack_row);
 
-            var import_btn = new Gtk.Button.with_label (_("Import Image…"));
+            var import_btn = new Gtk.Button.with_label (_("Import Sticker…"));
             import_btn.halign = Gtk.Align.START;
-            import_btn.clicked.connect (() => import_image.begin ());
+            import_btn.clicked.connect (() => import_sticker.begin ());
             content.append (import_btn);
 
             /* Sticker list */
@@ -110,14 +110,17 @@ namespace Dc {
             reload_packs (null);
         }
 
-        private async void import_image () {
+        private async void import_sticker () {
             string? pack = selected_pack ();
-            var file = yield pick_image_file (app_window, _("Select an Image for the Sticker Pack"));
+            var file = yield pick_image_file (app_window,
+                _("Select a Sticker for the Pack"), true);
             if (file == null || get_root () == null) return;
-            int width, height;
-            if (Gdk.Pixbuf.get_file_info (file.path, out width, out height) == null) {
-                show_error (this, _("Select a supported image file."));
-                return;
+            if (!AttachmentTypes.is_tgs (file.path, file.name)) {
+                int width, height;
+                if (Gdk.Pixbuf.get_file_info (file.path, out width, out height) == null) {
+                    show_error (this, _("Select a supported image or TGS sticker."));
+                    return;
+                }
             }
             if (pack == null) {
                 pack = yield prompt_new_pack (this);
@@ -141,9 +144,14 @@ namespace Dc {
 
         /** Ask for the destination pack (existing or new) and copy the
             sticker file into it. */
-        public static void prompt_add_sticker (Window window,
-                                               string file_path) {
+        public static void prompt_add_sticker (Window window, Message message) {
             string[] packs = StickerStore.list_packs ();
+            string path = message.file_path;
+            string? name = null;
+            if (message.is_tgs_sticker_file ()) {
+                name = message.display_file_name (Path.get_basename (path));
+                if (!AttachmentTypes.is_tgs (name)) name += ".tgs";
+            }
 
             var d = new Adw.AlertDialog (_("Add Sticker"),
                 _("Choose a sticker pack."));
@@ -186,7 +194,7 @@ namespace Dc {
                     }
                 }
                 try {
-                    add_sticker (window, pack, file_path);
+                    add_sticker (window, pack, path, name);
                 } catch (Error e) {
                     show_error (window, _("Could not add sticker: ") + e.message);
                 }
@@ -196,6 +204,8 @@ namespace Dc {
 
         private static void add_sticker (Window window, string pack, string path,
                                          string? name = null) throws Error {
+            if (AttachmentTypes.is_tgs (path, name))
+                new TgsSticker (path, 1);
             window.show_toast (
                 StickerStore.add_sticker (pack, path, name)
                     ? _("Sticker added to \"%s\"").printf (pack)

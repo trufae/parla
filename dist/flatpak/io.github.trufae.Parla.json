@@ -68,6 +68,12 @@
                 {
                     "type": "dir",
                     "path": "../.."
+                },
+                {
+                    "type": "git",
+                    "url": "https://github.com/trufae/libtvg.git",
+                    "commit": "4045ae5294f0afbc6b440f3a28592343397d3b2a",
+                    "dest": "subprojects/libtvg"
                 }
             ]
         }

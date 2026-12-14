@@ -506,12 +506,18 @@ namespace Dc {
         return ids;
     }
 
-    public static async LocalFile? pick_image_file (Gtk.Window parent, string title) {
+    public static async LocalFile? pick_image_file (Gtk.Window parent, string title,
+                                                    bool stickers = false) {
         var chooser = new Gtk.FileDialog ();
         chooser.title = title;
         var filter = new Gtk.FileFilter ();
         filter.add_mime_type ("image/*");
         filter.name = _("Images");
+        if (stickers) {
+            filter.add_mime_type ("application/x-tgsticker");
+            filter.add_suffix ("tgs");
+            filter.name = _("Images and TGS stickers");
+        }
         var filters = new ListStore (typeof (Gtk.FileFilter));
         filters.append (filter);
         chooser.filters = filters;

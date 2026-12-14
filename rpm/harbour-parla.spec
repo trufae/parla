@@ -29,6 +29,7 @@ BuildRequires: meson
 BuildRequires: ninja
 BuildRequires: vala
 BuildRequires: gcc
+BuildRequires: git
 BuildRequires: ccache
 BuildRequires: python3-base
 BuildRequires: gettext-devel

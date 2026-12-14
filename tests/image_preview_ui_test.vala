@@ -70,6 +70,7 @@ private Bytes preview_pixels (Gdk.Paintable paintable) {
 
 private async void check_image_motion (string path, bool animated,
                                        bool sticker = false) {
+    bool tgs = AttachmentTypes.is_tgs (path);
     foreach (var style in new MessageStyle[] {
             MessageStyle.BUBBLES, MessageStyle.IRC, MessageStyle.WORKSPACE }) {
         MessageRow.style = style;
@@ -77,7 +78,7 @@ private async void check_image_motion (string path, bool animated,
         msg.id = 42;
         msg.file_path = path;
         msg.file_name = Path.get_basename (path);
-        if (sticker) msg.view_type = "Sticker";
+        if (sticker) msg.view_type = tgs ? "File" : "Sticker";
         var row = new MessageRow (msg);
         var picture = search_widget (row, typeof (Gtk.Picture)) as Gtk.Picture;
         assert (picture != null && picture.paintable != null);
@@ -88,7 +89,13 @@ private async void check_image_motion (string path, bool animated,
         ulong contents_handler = paintable.invalidate_contents.connect (() => { updates++; });
         ulong size_handler = paintable.invalidate_size.connect (() => { resizes++; });
         var window = new Gtk.Window ();
-        window.child = row;
+        if (tgs) {
+            var preview = picture.get_parent ();
+            ((Gtk.Box) preview.get_parent ()).remove (preview);
+            window.child = preview;
+        } else {
+            window.child = row;
+        }
         window.present ();
         for (int i = 0; i < 100 && !picture.get_mapped (); i++) yield nap (20);
         assert (picture.get_mapped ());
@@ -98,8 +105,19 @@ private async void check_image_motion (string path, bool animated,
             assert (updates == 0);
             assert (first_frame.compare (preview_pixels (paintable)) == 0);
             // The sticker autoplay setting and click-to-play still work.
-            if (sticker) picture.get_data<ImageAnimation> (
-                "parla-image-animation").toggle_playing ();
+            if (tgs) {
+                var controllers = picture.get_parent ().observe_controllers ();
+                bool clicked = false;
+                for (uint i = 0; i < controllers.get_n_items (); i++) {
+                    var click = controllers.get_item (i) as Gtk.GestureClick;
+                    if (click == null || click.button != Gdk.BUTTON_PRIMARY) continue;
+                    Signal.emit_by_name (click, "released", 1, 0.0, 0.0);
+                    clicked = true;
+                }
+                assert (clicked);
+            } else if (sticker) {
+                picture.get_data<ImageAnimation> ("parla-image-animation").toggle_playing ();
+            }
         }
         if (animated) {
             for (int i = 0; i < 100
@@ -110,12 +128,14 @@ private async void check_image_motion (string path, bool animated,
             // A stable paintable avoids a relayout on every GIF frame.
             assert (picture.paintable == paintable);
             assert (resizes == 0);
-            window.visible = false;
+            if (tgs) picture.get_parent ().visible = false;
+            else window.visible = false;
             assert (!picture.get_mapped ());
             int before_hide = updates;
             yield nap (250);
             assert (updates == before_hide);
-            window.present ();
+            if (tgs) picture.get_parent ().visible = true;
+            else window.present ();
             for (int i = 0; i < 100 && updates == before_hide; i++) yield nap (20);
             assert (updates > before_hide);
         }
@@ -134,6 +154,10 @@ private async void check_image_motion (string path, bool animated,
 
 private async void check_image_animations (string gif, string png,
                                            string? attachment) {
+    if (AttachmentTypes.is_tgs (attachment)) {
+        yield check_image_motion (attachment, true, true);
+        return;
+    }
     // Ordinary GIFs autoplay even when sticker autoplay is disabled.
     yield check_image_motion (gif, true);
     yield check_image_motion (png, false);
@@ -159,7 +183,15 @@ public int run_image_preview_ui_test (string? attachment = null) {
         frame.save (png, "png");
         check_image_preview (gif);
         check_image_preview (png);
-        if (attachment != null) check_image_preview (attachment);
+        if (attachment != null) {
+            check_image_preview (attachment);
+            if (AttachmentTypes.is_tgs (attachment)) {
+                var thumb = sticker_thumbnail (attachment, 2, 64) as Gtk.Picture;
+                assert (thumb != null && thumb.paintable != null);
+                assert (thumb.paintable.get_intrinsic_width () > 0);
+                assert (thumb.paintable.get_intrinsic_width () <= 128);
+            }
+        }
         var loop = new MainLoop ();
         check_image_animations.begin (gif, png, attachment, () => { loop.quit (); });
         loop.run ();
@@ -169,6 +201,37 @@ public int run_image_preview_ui_test (string? attachment = null) {
     } catch (Error e) {
         error ("Image preview fixture: %s", e.message);
     }
-    stdout.printf ("Image previews and chat GIF playback passed in all message styles.\n");
+    stdout.printf ("Image previews and chat %s playback passed in all message styles.\n",
+        AttachmentTypes.is_tgs (attachment) ? "TGS" : "GIF");
     return 0;
+}
+
+public int run_tgs_fixture_test (string fixtures) {
+    try {
+        string[] names = { "gradient", "circle-stroke", "precomp", "animated",
+            "path-circle", "masked-sub", "masked-add", "packed", "hello", "square" };
+        foreach (string name in names) {
+            string path = Path.build_filename (fixtures, name + ".tgs");
+            var sticker = new TgsSticker (path, 128);
+            var frame = sticker.render ();
+            assert (frame.width > 0 && frame.width <= 128);
+            assert (frame.width == frame.height);
+        }
+        var animation = new TgsSticker (Path.build_filename (fixtures, "animated.tgs"), 128);
+        var first = preview_pixels (animation.render ());
+        assert (first.compare (preview_pixels (animation.render (0.5))) != 0);
+        assert (first.compare (preview_pixels (animation.render (1.0))) == 0);
+        try {
+            new TgsSticker (Path.build_filename (fixtures, "repeater.tgs"), 128);
+            assert_not_reached ();
+        } catch (Tvg.TvgError e) {
+            assert (e.message.contains ("repeater"));
+        }
+        stdout.printf ("Rendered %d TGS fixtures and checked repeater rejection.\n",
+            names.length);
+        return 0;
+    } catch (Error e) {
+        stderr.printf ("TGS fixture: %s\n", e.message);
+        return 1;
+    }
 }
