@@ -198,6 +198,20 @@ private async void check_photo_mosaics (ConversationView view, string path) {
     assert (list.model.get_n_items () == 7);
 }
 
+private async Json.Object wait_for_attachment_call (RpcClient rpc, uint index,
+                                                    string method) throws Error {
+    for (int i = 0; i < 60; i++) {
+        var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        if (calls.get_length () > index) {
+            var request = calls.get_object_element (index);
+            assert (request.get_string_member ("method") == method);
+            return request;
+        }
+        yield nap (50);
+    }
+    error ("Timed out waiting for %s", method);
+}
+
 private async void check_forward_drop (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 200 && window.chat_store.get_n_items () != 3; i++)
@@ -283,7 +297,25 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         local = null;
         assert (!FileUtils.test (path, FileTest.EXISTS));
         view.set_contact_request (false);
-        yield check_photo_mosaics (view, Environment.get_variable ("PARLA_TEST_IMAGE"));
+
+        // Let autosave reach the RPC server before sending a captionless photo.
+        string image = Environment.get_variable ("PARLA_TEST_IMAGE");
+        uint next = calls.get_length ();
+        editor.buffer.text = "";
+        view.attach_dropped_file_path (image);
+        var draft = yield wait_for_attachment_call (app.rpc, next++, "misc_set_draft");
+        args = draft.get_array_member ("params");
+        assert (args.get_element (2).is_null () && args.get_string_element (3) == image);
+        assert (args.get_string_element (4) == Path.get_basename (image));
+        assert (args.get_string_element (6) == "Image");
+        var send = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), "Send message");
+        send.clicked ();
+        sent = yield wait_for_attachment_call (app.rpc, next, "send_msg");
+        data = sent.get_array_member ("params").get_object_element (2);
+        assert (data.get_string_member ("file") == image && data.get_string_member ("viewtype") == "Image");
+        for (int i = 0; i < 60 && find_message (view.messages, 100) == null; i++) yield nap (50);
+        assert (find_message (view.messages, 100) != null);
+        yield check_photo_mosaics (view, image);
     } catch (Error e) {
         error ("Forward drop: %s", e.message);
     }
@@ -302,6 +334,6 @@ public int run_forward_drop_ui_test () {
     var loop = new MainLoop ();
     check_forward_drop.begin (app, window, () => { loop.quit (); });
     loop.run ();
-    stdout.printf ("Forward drops and photo mosaic layout passed.\n");
+    stdout.printf ("Forward drops, photo draft autosave, sending and mosaic layout passed.\n");
     return 0;
 }

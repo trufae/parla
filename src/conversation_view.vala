@@ -2873,16 +2873,18 @@ namespace Dc {
                 if (!has_text && !has_file && !has_quote) {
                     yield rpc.remove_draft (chat_id);
                 } else {
+                    // Own the inferred type through the call. With a nested
+                    // conditional valac frees it before set_draft copies it.
+                    string? view_type = null;
+                    if (has_file) {
+                        if (voice) view_type = "Voice";
+                        else view_type = AttachmentTypes.infer_outgoing_view_type (file_path, file_name);
+                    }
                     yield rpc.set_draft (chat_id,
                         has_text ? text : null,
                         has_file ? file_path : null,
                         has_file ? file_name : null,
-                        quote_msg_id,
-                        has_file
-                            ? (voice ? "Voice"
-                                : AttachmentTypes.infer_outgoing_view_type (
-                                    file_path, file_name))
-                            : null);
+                        quote_msg_id, view_type);
                 }
                 return DraftSaveResult.SAVED;
             } catch (Error e) {

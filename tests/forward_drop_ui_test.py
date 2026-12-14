@@ -15,13 +15,14 @@ import zlib
 def fake_core():
     calls = []
     fail = False
-    for line in sys.stdin:
+    for line in sys.stdin.buffer:
         request = json.loads(line)
         method, params = request["method"], request["params"]
         result = None
         if method == "get_next_event":
             continue
-        if method in ("forward_messages", "get_message", "send_msg"):
+        if method in ("forward_messages", "get_message", "send_msg") or (
+                method == "misc_set_draft" and params[3] is not None):
             calls.append(request)
         if method == "forward_messages" and fail:
             fail = False
@@ -54,7 +55,7 @@ def fake_core():
             def message(i):
                 return dict(id=i, chatId=10, text="Picture caption",
                             timestamp=1700000000, state=16, viewType="Image",
-                            file=os.environ["PARLA_TEST_IMAGE"], fileName="picture.png",
+                            file=os.environ["PARLA_TEST_IMAGE"], fileName=Path(os.environ["PARLA_TEST_IMAGE"]).name,
                             fileMime="image/png", sender=dict(id=42, displayName="Sender"))
             result = ({str(i): message(i) for i in params[1]}
                       if method == "get_messages" else message(params[1]))
@@ -65,7 +66,7 @@ def fake_core():
         elif method == "get_config":
             result = "Forwarding test" if params[1] == "displayname" else None
         elif method not in ("get_blob_dir", "select_account", "start_io_for_all_accounts", "batch_set_config",
-                            "get_draft", "misc_set_draft", "marknoticed_chat", "markseen_msgs",
+                            "get_draft", "misc_set_draft", "remove_draft", "marknoticed_chat", "markseen_msgs",
                             "get_first_unread_message_of_chat", "forward_messages"):
             raise AssertionError(f"Unexpected RPC: {method}")
         print(json.dumps(dict(jsonrpc="2.0", id=request["id"], result=result)), flush=True)
@@ -83,7 +84,7 @@ def check_ui(binary):
             return (struct.pack(">I", len(data)) + kind + data
                     + struct.pack(">I", zlib.crc32(kind + data)))
 
-        image = root / "picture.png"
+        image = root / "Screenshot From 2026-01-02 12-34-56.png"
         image.write_bytes(b"\x89PNG\r\n\x1a\n"
                           + chunk(b"IHDR", struct.pack(">2I5B", 64, 64, 8, 2, 0, 0, 0))
                           + chunk(b"IDAT", zlib.compress((b"\0" + bytes((40, 90, 160)) * 64) * 64))

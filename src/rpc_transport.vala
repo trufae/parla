@@ -378,6 +378,13 @@ namespace Dc {
             gen.set_root (b.get_root ());
             size_t json_len;
             string json = gen.to_data (out json_len);
+            // The server reads UTF-8 lines and exits on a decoding error.
+            // Fail just this call if e.g. a native path contains invalid bytes.
+            if (!json.validate ((ssize_t) json_len)) {
+                pc.error_msg = _("RPC request contains invalid UTF-8");
+                resume_pending (pc);
+                return;
+            }
             string line = json + "\n";
 
             var request = new PendingWrite (

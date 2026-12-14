@@ -181,6 +181,16 @@ private async void serialized_writes_async () throws Error {
     var transport = new RpcTransport ();
     yield transport.start (fake_server_argv ("normal"));
 
+    // A non-UTF-8 filename must never reach the server. Subsequent
+    // requests must still succeed on this same connection.
+    bool rejected = false;
+    try {
+        yield transport.call ("invalid_path", Params.begin ().add_string ("photo-\xff.png").build ());
+    } catch (IOError.FAILED e) {
+        rejected = true;
+    }
+    assert (rejected && transport.is_connected);
+
     const int CALLS = 32;
     var state = new BatchState (CALLS);
     string payload = string.nfill (128 * 1024, 'q');
