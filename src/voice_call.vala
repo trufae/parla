@@ -2,7 +2,6 @@ namespace Dc {
 
     public class VoiceCall : Adw.Window {
         private enum State { INCOMING, PREPARING, RINGING, CONNECTING, CONNECTED, ENDED }
-        private const string NOTIFICATION_ID = "incoming-voice-call";
         internal const int RING_TIMEOUT = 125;
 
         private RpcClient rpc;
@@ -11,6 +10,9 @@ namespace Dc {
         private int msg_id;
         private bool incoming;
         private bool video;
+        private bool alerts_enabled;
+        private bool caller_loaded;
+        private CallRingtone? ringtone;
         private State state = State.PREPARING;
         private CallMedia? media;
         private Cancellable setup = new Cancellable ();
@@ -112,13 +114,8 @@ namespace Dc {
             timer = Timeout.add (100, tick);
             if (incoming) {
                 update (State.INCOMING, _("Ringing"), RING_TIMEOUT);
+                set_alerts_enabled (notify_incoming);
                 load_peer.begin ();
-                if (notify_incoming) {
-                    var notification = new Notification (incoming_title);
-                    notification.set_priority (NotificationPriority.URGENT);
-                    notification.set_default_action ("app.show-voice-call");
-                    app.send_notification (NOTIFICATION_ID, notification);
-                }
             } else {
                 prepare.begin ();
             }
@@ -130,11 +127,52 @@ namespace Dc {
                 if (chat != null && active)
                     peer.label = json_str (chat, "name") ?? peer.label;
             } catch (Error e) {}
+            caller_loaded = true;
+            if (state == State.INCOMING && alerts_enabled) notify_incoming_call ();
+        }
+
+        private string notification_id () {
+            return "incoming-call-%d-%d".printf (account_id, msg_id);
+        }
+
+        private void notify_incoming_call () {
+            var notification = new Notification (video ? _("Incoming video call") : _("Incoming voice call"));
+            notification.set_priority (NotificationPriority.URGENT);
+            notification.set_icon (new ThemedIcon (video ? "camera-video-symbolic" : "call-start-symbolic"));
+            notification.set_body (peer.label);
+            var target = new Variant ("(ii)", account_id, msg_id);
+            notification.set_default_action_and_target_value ("app.show-call", target);
+            notification.add_button_with_target_value (_("Answer"), "app.answer-call", target);
+            notification.add_button_with_target_value (_("Decline"), "app.decline-call", target);
+            application?.send_notification (notification_id (), notification);
+        }
+
+        internal void set_alerts_enabled (bool enabled) {
+            if (state != State.INCOMING || enabled == alerts_enabled) return;
+            alerts_enabled = enabled;
+            if (enabled) {
+                ringtone = new CallRingtone (get_display ());
+                if (caller_loaded) notify_incoming_call ();
+            } else {
+                ringtone?.stop ();
+                ringtone = null;
+                application?.withdraw_notification (notification_id ());
+            }
+        }
+
+        internal void activate_notification (int account, int id, string action) {
+            if (state != State.INCOMING || account != account_id || id != msg_id) return;
+            if (action == "decline-call") {
+                close ();
+                return;
+            }
+            present ();
+            if (action == "answer-call") answer_incoming (account, id);
         }
 
         private void update (State next, string message, int seconds = 0) {
             if (state == State.INCOMING && next != State.INCOMING)
-                application?.withdraw_notification (NOTIFICATION_ID);
+                set_alerts_enabled (false);
             state = next;
             deadline = seconds == 0 ? 0 : get_monotonic_time () + seconds * TimeSpan.SECOND;
             status.label = message;
@@ -385,6 +423,73 @@ namespace Dc {
                 yield;
             }
             destroy ();
+        }
+    }
+
+    private class CallRingtone : Object {
+        private Gdk.Display display;
+        private File? audio_file;
+        private void* player;
+        private uint repeat;
+
+        public CallRingtone (Gdk.Display display) {
+            this.display = display;
+            if (Platform.audio_backend_supported ()) {
+                try {
+                    var audio = resources_lookup_data ("/io/github/trufae/Parla/incoming-call.wav",
+                        ResourceLookupFlags.NONE);
+                    FileIOStream stream;
+                    audio_file = File.new_tmp ("parla-call-XXXXXX.wav", out stream);
+                    size_t written;
+                    stream.output_stream.write_all (audio.get_data (), out written);
+                    stream.close ();
+                } catch (Error e) {
+                    remove_audio_file ();
+                }
+            }
+            play ();
+            repeat = Timeout.add_seconds (3, () => {
+                play ();
+                return Source.CONTINUE;
+            });
+        }
+
+        private void play () {
+            if (player != null) return;
+            if (audio_file != null) {
+                player = Platform.audio_backend_new (audio_file.get_path (), playback_finished, this);
+                if (player != null && Platform.audio_backend_play (player)) return;
+                release_player ();
+                remove_audio_file ();
+            }
+            display.beep ();
+        }
+
+        private static void playback_finished (bool completed, void* data) {
+            unowned CallRingtone self = (CallRingtone) data;
+            self.release_player ();
+            if (!completed) {
+                self.remove_audio_file ();
+                self.display.beep ();
+            }
+        }
+
+        private void release_player () {
+            if (player == null) return;
+            Platform.audio_backend_free (player);
+            player = null;
+        }
+
+        private void remove_audio_file () {
+            if (audio_file == null) return;
+            try { audio_file.delete (); } catch (Error e) {}
+            audio_file = null;
+        }
+
+        public void stop () {
+            Source.remove (repeat);
+            release_player ();
+            remove_audio_file ();
         }
     }
 }

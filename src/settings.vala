@@ -77,6 +77,7 @@ namespace Dc {
            it off in Settings → Links. */
         public bool link_previews { get; set; default = true; }
         public bool notifications_enabled { get; set; default = true; }
+        public bool call_notifications_enabled { get; set; default = true; }
         public bool show_notification_contents { get; set; default = true; }
         public bool minimize_to_tray { get; set; default = false; }
         public bool system_audio_player { get; set; default = false; }
@@ -248,6 +249,7 @@ namespace Dc {
             apply_tracking_filter ();
             link_previews = kf_bool (kf, "link_previews", true);
             notifications_enabled = kf_bool (kf, "notifications_enabled", true);
+            call_notifications_enabled = kf_bool (kf, "call_notifications_enabled", true);
             show_notification_contents =
                 kf_bool (kf, "show_notification_contents", true);
             minimize_to_tray = kf_bool (kf, "minimize_to_tray", false);
@@ -436,6 +438,11 @@ namespace Dc {
         public void save_notifications_enabled (bool v) {
             notifications_enabled = v;
             save_bool ("notifications_enabled", v);
+        }
+
+        public void save_call_notifications_enabled (bool v) {
+            call_notifications_enabled = v;
+            save_bool ("call_notifications_enabled", v);
         }
 
         public void save_show_notification_contents (bool v) {

@@ -169,7 +169,7 @@ namespace Dc {
             switch (id) {
             case ID_SHOW:
                 return window_visible ? _("Minimize to tray") : _("Show Parla");
-            case ID_NOTIFY: return _("Notifications");
+            case ID_NOTIFY: return _("Message Notifications");
             case ID_OFFLINE: return offline ? _("Go Online") : _("Go Offline");
             default: return _("Quit");
             }

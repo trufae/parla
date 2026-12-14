@@ -272,7 +272,7 @@ namespace Dc {
             if (voice_call == null || !voice_call.active) {
                 voice_call?.destroy ();
                 var call = new VoiceCall (application, rpc, account, chat_id, name, msg_id,
-                    !answer_now && settings.notifications_enabled && !is_active, video);
+                    !answer_now && settings.call_notifications_enabled, video);
                 voice_call = call;
                 call.close_request.connect (() => {
                     voice_call = null;
@@ -293,8 +293,8 @@ namespace Dc {
             show_voice_call (account, chat_id, null, msg_id, true, video);
         }
 
-        public void present_voice_call () {
-            if (voice_call != null && voice_call.active) voice_call.present ();
+        public void activate_call_notification (int account, int id, string action) {
+            voice_call?.activate_notification (account, id, action);
         }
 
         private void on_call_event (int account, Json.Object event) {
@@ -829,6 +829,11 @@ namespace Dc {
             if (!enabled && events != null) {
                 events.reconcile_desktop_notifications.begin ();
             }
+        }
+
+        public void set_call_notifications_enabled (bool enabled) {
+            settings.save_call_notifications_enabled (enabled);
+            voice_call?.set_alerts_enabled (enabled);
         }
 
         private void build_ui () {

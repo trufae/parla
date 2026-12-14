@@ -82,6 +82,13 @@ Mentions (`check_mention`, independent)
 Settings: `notifications_enabled` (S1, tray-toggleable),
 `show_notification_contents` (C2/C4).
 
+## Incoming calls
+
+The **Call Notifications** switch controls the ringtone and urgent desktop
+notification independently of message alerts. The notification identifies the
+caller and offers Answer and Decline. The ringtone and notification stop
+when the call leaves the ringing state.
+
 ## Accepted quirks
 
 - **Q2** X2 checks `is_active` but not `visible` (unlike `is_chat_visible`).

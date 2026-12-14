@@ -305,7 +305,7 @@ parla_macos_tray_show (void)
 	[tray.toggle_menu_item setTarget:tray.controller];
 
 	tray.notifications_menu_item =
-		[menu addItemWithTitle:[NSString stringWithUTF8String:_("Notifications")]
+		[menu addItemWithTitle:[NSString stringWithUTF8String:_("Message Notifications")]
 		                action:@selector (toggleNotifications:)
 		         keyEquivalent:@""];
 	[tray.notifications_menu_item setTarget:tray.controller];

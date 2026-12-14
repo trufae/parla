@@ -64,11 +64,11 @@ install_gstreamer_plugins() {
     scanner_dir="$(pkg-config --variable=pluginscannerdir gstreamer-1.0)"
 
     for plugin in coreelements autodetect audioconvert audioresample volume \
-        opus rtp rtpmanager webrtc nice dtls srtp sctp pulseaudio; do
+        opus rtp rtpmanager webrtc nice dtls srtp sctp pulseaudio playback wavparse; do
         install -Dm755 "$plugins_dir/libgst$plugin.so" \
             "$APPDIR/usr/lib/gstreamer-1.0/libgst$plugin.so"
     done
-    for plugin in app jpeg playback video4linux2 videoconvert videoconvertscale videorate videoscale vpx; do
+    for plugin in app jpeg video4linux2 videoconvert videoconvertscale videorate videoscale vpx; do
         if [ -f "$plugins_dir/libgst$plugin.so" ]; then
             install -Dm755 "$plugins_dir/libgst$plugin.so" \
                 "$APPDIR/usr/lib/gstreamer-1.0/libgst$plugin.so"
@@ -76,6 +76,9 @@ install_gstreamer_plugins() {
     done
     install -Dm755 "$scanner_dir/gst-plugin-scanner" \
         "$APPDIR/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
+    local play_libdir
+    play_libdir="$(pkg-config --variable=libdir gstreamer-play-1.0)"
+    install -Dm755 "$play_libdir/libgstplay-1.0.so.0" "$APPDIR/usr/lib/libgstplay-1.0.so.0"
 }
 
 write_apprun() {
@@ -140,6 +143,7 @@ main() {
         --desktop-file "$APPDIR/io.github.trufae.Parla.desktop" \
         --icon-file "$APPDIR/io.github.trufae.Parla.svg" \
         --deploy-deps-only "$APPDIR/usr/lib/gstreamer-1.0" \
+        --deploy-deps-only "$APPDIR/usr/lib/libgstplay-1.0.so.0" \
         --deploy-deps-only "$APPDIR/usr/libexec/gstreamer-1.0/gst-plugin-scanner" \
         "${plugin_args[@]}"
 

@@ -412,10 +412,18 @@ namespace Dc {
         private void build_notifications_section (Adw.PreferencesPage page) {
             var notifications_group = settings_group (page, _("Notifications"));
             add_switch_row (notifications_group,
-                _("Desktop Notifications"),
+                _("Message Notifications"),
                 _("Show notifications for new messages when Parla is not the active window"),
                 app_window.settings.notifications_enabled,
                 (v) => app_window.set_notifications_enabled (v));
+
+            if (VoiceCall.supported ()) {
+                add_switch_row (notifications_group,
+                    _("Call Notifications"),
+                    _("Play a ringtone and show a desktop notification for incoming calls"),
+                    app_window.settings.call_notifications_enabled,
+                    (v) => app_window.set_call_notifications_enabled (v));
+            }
 
             add_switch_row (notifications_group,
                 _("Show Message Content"),

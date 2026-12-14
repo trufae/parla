@@ -289,6 +289,8 @@ resources = gnome.compile_resources(
   source_dir: 'data/icons/hicolor',
 )
 resources += poll_resources
+resources += gnome.compile_resources('call-ringtone', 'data/call-ringtone.gresource.xml',
+  source_dir: 'data')
 if get_option('bundle_icons')
   resources += gnome.compile_resources(
     'parla-fallback-icons',

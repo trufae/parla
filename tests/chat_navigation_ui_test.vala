@@ -241,6 +241,14 @@ public int run_chat_navigation_window_test () {
     Adw.init ();
     Gtk.Settings.get_default ().gtk_enable_animations = false;
     var settings = new SettingsManager ();
+    settings.save_notifications_enabled (false);
+    var reloaded = new SettingsManager ();
+    reloaded.load ();
+    assert (!reloaded.notifications_enabled && reloaded.call_notifications_enabled);
+    settings.save_call_notifications_enabled (false);
+    settings.save_notifications_enabled (true);
+    reloaded.load ();
+    assert (reloaded.notifications_enabled && !reloaded.call_notifications_enabled);
     settings.save_sidebar_mode (SidebarMode.COMPACT);
     settings.save_message_style (MessageStyle.BUBBLES);
     var app = new Dc.Application ();

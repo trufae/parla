@@ -528,9 +528,21 @@ namespace Dc {
                 window.open_chat_from_notification.begin (acct_id, chat_id);
             });
             add_action (open_chat);
-            var show_call = new SimpleAction ("show-voice-call", null);
-            show_call.activate.connect (() => { get_or_create_window ().present_voice_call (); });
-            add_action (show_call);
+            foreach (string name in new string[] { "show-call", "answer-call", "decline-call" }) {
+                var call_action = new SimpleAction (name, new VariantType ("(ii)"));
+                call_action.activate.connect ((param) => {
+                    if (param == null) return;
+                    int account = 0, id = 0;
+                    param.get ("(ii)", out account, out id);
+                    foreach (var window in get_windows ()) {
+                        if (window is Dc.Window) {
+                            ((Dc.Window) window).activate_call_notification (account, id, name);
+                            break;
+                        }
+                    }
+                });
+                add_action (call_action);
+            }
 
             var primary = Platform.primary_accelerator_prefix ();
             set_action_accels (this, "win.new-chat", { primary + "n" });
