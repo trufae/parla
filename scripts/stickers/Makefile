@@ -1,6 +1,7 @@
 RLOTTIE_REPOSITORY ?= https://github.com/Samsung/rlottie.git
 RLOTTIE_REF ?= master
 TOOLS_DIR ?= $(CURDIR)/.tools
+TVG_BUILD_DIR := $(TOOLS_DIR)/build/parla
 SOURCE_DIR := $(TOOLS_DIR)/src/rlottie
 BUILD_DIR := $(TOOLS_DIR)/build/rlottie
 BIN_DIR := $(TOOLS_DIR)/bin
@@ -11,13 +12,20 @@ ANIMATED_FPS ?= 30
 ANIMATED_SCALE ?= 1
 WEBM_CRF ?= 32
 
-.PHONY: all lottie2gif path install macos-deps convert packs clean
+.PHONY: all tgs-render lottie2gif path install macos-deps convert packs clean
 
 all: packs
 
-# Package the local downloads in their current formats.
+# Package the local downloads or converted packs in their current formats.
 packs:
 	python3 package.py
+
+tgs-render: $(TVG_BUILD_DIR)/build.ninja
+	meson compile -C "$(TVG_BUILD_DIR)" tgs-render
+
+$(TVG_BUILD_DIR)/build.ninja:
+	meson setup "$(TVG_BUILD_DIR)" ../.. --buildtype=release \
+		-Dgui=false -Dcli=false -Dsticker_tools=true
 
 lottie2gif: $(LOTTIE2GIF)
 
@@ -56,11 +64,11 @@ install: $(LOTTIE2GIF)
 
 macos-deps:
 	command -v brew >/dev/null || { echo "error: install Homebrew from https://brew.sh" >&2; exit 1; }
-	brew install meson ninja ffmpeg jq webp
+	brew install meson ninja vala glib json-glib pkgconf ffmpeg jq webp
 
-convert: $(LOTTIE2GIF)
+convert:
 	@test -n "$(INPUT)" || { echo "usage: make convert INPUT=pack.zip [OUTPUT=converted.zip]" >&2; exit 2; }
-	RLOTTIE_CONVERTER="$(LOTTIE2GIF)" \
+	TOOLS_DIR="$(TOOLS_DIR)" \
 		ANIMATED_FORMAT="$(ANIMATED_FORMAT)" \
 		ANIMATED_FPS="$(ANIMATED_FPS)" \
 		ANIMATED_SCALE="$(ANIMATED_SCALE)" \

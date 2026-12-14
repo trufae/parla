@@ -67,9 +67,8 @@ locally. The output defaults to `<input-name>-parla.zip`.
 python3 scripts/stickers/package.py --pack hotcherry.zip
 ```
 
-Some TGS stickers use features that libtvg cannot render, including text
-layers and expressions. You can use the optional conversion workflow for
-those stickers or for clients that require GIF or WebM.
+Use the conversion workflow below to make GIFs or WebMs for other clients,
+or to convert TGS stickers that use features such as text layers or expressions.
 
 ## Download a Signal pack
 
@@ -88,31 +87,37 @@ different destination. More public Signal packs can be found at
 ## Convert a pack for other clients
 
 Use `download.sh --raw` to save a Telegram archive with its metadata for
-`convert.sh`. The converter exports GIF or WebM animations and WebP or PNG
-still images. It uses FFmpeg's `libvpx-vp9` decoder for transparent WebM input.
+`convert.sh`. The Vala renderer uses the same pinned libtvg as Parla GTK and
+streams transparent frames to FFmpeg. Animated stickers become looping GIFs
+by default, or VP9 WebM with `ANIMATED_FORMAT=webm`. Static TGS stickers become
+lossless WebP when `cwebp` is installed and PNG otherwise. Telegram WebM input
+is decoded with FFmpeg's `libvpx-vp9` decoder to preserve transparency.
 
 ```bash
 scripts/stickers/download.sh --raw 'https://t.me/addstickers/HotCherry' hotcherry.zip
-ANIMATED_SCALE=0.3 ANIMATED_FPS=20 ANIMATED_FORMAT=gif \
-  scripts/stickers/convert.sh hotcherry.zip hotcherry-gif.zip
+make -C scripts/stickers convert INPUT="$PWD/hotcherry.zip" \
+  OUTPUT="$PWD/hotcherry-gif.zip" ANIMATED_SCALE=0.3 ANIMATED_FPS=20
 python3 scripts/stickers/package.py --pack hotcherry-gif.zip
 ```
 
-For TGS conversion on macOS, install the optional tools with these targets.
+You can also run `scripts/stickers/convert.sh INPUT.zip [OUTPUT.zip]` directly
+and set `ANIMATED_SCALE`, `ANIMATED_FPS` and `ANIMATED_FORMAT` in the environment.
+The converter builds the Vala renderer on demand for TGS input, without GTK.
+To build it ahead of time, run `make -C scripts/stickers tgs-render`. On macOS,
+`make -C scripts/stickers macos-deps` installs the build tools and encoders.
+
+When libtvg reports an unsupported feature, the converter tries `lottie2gif`
+from `PATH` or the local tools directory. Some packs, including HotCherry,
+contain stickers that need this fallback. Build it with:
 
 ```sh
-make -C scripts/stickers macos-deps
 make -C scripts/stickers lottie2gif
 ```
 
-The second command clones Samsung's
-[official rlottie repository](https://github.com/Samsung/rlottie), builds only
-the `lottie2gif` target with Meson, and puts a stable copy at
-`scripts/stickers/.tools/bin/lottie2gif`. `convert.sh` finds that copy
-automatically. The local build also renames upstream's `format` maintenance
-script to prevent it from shadowing the C++ `<format>` header in recent Xcode
-SDKs, and disables rlottie's broken 32-bit NEON assembly path on Apple Silicon.
-To put the resulting program on your normal `PATH` instead, use:
+This builds Samsung's [rlottie renderer](https://github.com/Samsung/rlottie)
+at `scripts/stickers/.tools/bin/lottie2gif`. Set `RLOTTIE_CONVERTER` to the
+path of a `lottie2gif` executable to use it for all TGS stickers. To install
+the fallback on your `PATH`, run:
 
 ```sh
 make -C scripts/stickers install PREFIX="$HOME/.local"

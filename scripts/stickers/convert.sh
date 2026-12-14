@@ -10,7 +10,8 @@ Animated stickers become transparent GIF or VP9 WebM files; static TGS
 stickers become WebP/PNG images. The input archive is never modified.
 
 Environment:
-  RLOTTIE_CONVERTER  lottie2gif path for TGS input (default: PATH or .tools)
+  TVG_CONVERTER      Prebuilt Vala tgs-render path (default: build with Meson)
+  RLOTTIE_CONVERTER  lottie2gif path to force the rlottie renderer for TGS
   ANIMATED_FORMAT    Animated output: gif or webm (default: gif)
   ANIMATED_FPS       Maximum animated output FPS, 1-60 (default: 30)
   ANIMATED_SCALE     Animated dimensions multiplier, >0 through 1 (default: 1)
@@ -63,12 +64,53 @@ render_background () {
         || die "rlottie did not create the expected GIF for $(basename "$json")"
 }
 
+resolve_rlottie_converter () {
+    local command="${RLOTTIE_CONVERTER:-lottie2gif}"
+    if rlottie_converter="$(command -v "$command")"; then
+        rlottie_converter="$(absolute_file "$rlottie_converter")"
+    elif [ -z "${RLOTTIE_CONVERTER:-}" ] && [ -x "$tools_dir/bin/lottie2gif" ]; then
+        rlottie_converter="$tools_dir/bin/lottie2gif"
+    else
+        die "$command not found; build the fallback with: make -C $script_dir lottie2gif"
+    fi
+}
+
+encode_tgs () {
+    local filter="$1"
+    local target_format="$2"
+    local encoded="$3"
+    shift 3
+
+    case "$target_format" in
+        webm)
+            "$@" -filter_complex "$filter,format=yuva420p[out]" -map "[out]" \
+                -an -c:v libvpx-vp9 -pix_fmt yuva420p -crf "$webm_crf" -b:v 0 \
+                -deadline good -cpu-used 2 -row-mt 1 -auto-alt-ref 0 \
+                -metadata:s:v:0 alpha_mode=1 "$encoded"
+            ;;
+        gif)
+            "$@" -filter_complex \
+                "$filter,format=rgba,split[gif][palette_input]; \
+                    [palette_input]palettegen=stats_mode=diff:reserve_transparent=1:transparency_color=000000[palette]; \
+                    [gif][palette]paletteuse=diff_mode=rectangle:alpha_threshold=128:dither=sierra2_4a[out]" \
+                -map "[out]" -an -loop 0 "$encoded"
+            ;;
+        *)
+            "$@" -filter_complex "$filter,format=rgba[out]" -map "[out]" \
+                -frames:v 1 -c:v png "$encoded"
+            ;;
+    esac
+}
+
 convert_tgs () {
     local source="$1"
     local destination_stem="$2"
     local render_dir="$3"
     local json="$render_dir/animation.json"
     local render_json="$json"
+    local render_fps=0
+    local encoded
+    local render_status
     local black_gif
     local white_gif
     local width
@@ -91,8 +133,8 @@ convert_tgs () {
 
     jq -e '
         type == "object"
-        and (.w | type == "number" and . > 0 and . <= 1024)
-        and (.h | type == "number" and . > 0 and . <= 1024)
+        and (.w | type == "number" and . >= 1 and . <= 1024)
+        and (.h | type == "number" and . >= 1 and . <= 1024)
         and (.fr | type == "number" and . > 0 and . <= 120)
         and (.ip | type == "number")
         and (.op | type == "number")
@@ -120,6 +162,8 @@ convert_tgs () {
         converted_extension="$animated_format"
         converted_target_format="$animated_format"
         destination="$destination_stem.$animated_format"
+        encoded="$destination"
+        render_fps="$target_fps"
         target_width="$(jq -nr \
             --argjson size "$width" \
             --argjson scale "$animated_scale" \
@@ -137,69 +181,58 @@ convert_tgs () {
         converted_extension="$static_format"
         converted_target_format="$static_format"
         destination="$destination_stem.$static_format"
+        encoded="$render_dir/static.png"
         target_width="$width"
         target_height="$height"
-        render_json="$render_dir/static.json"
-        jq '.op = (.ip + 1)' "$json" > "$render_json"
     fi
 
-    render_background "$render_json" "$render_dir/black" \
-        "${target_width}x${target_height}" "000000"
-    black_gif="$rendered_gif"
-    render_background "$render_json" "$render_dir/white" \
-        "${target_width}x${target_height}" "ffffff"
-    white_gif="$rendered_gif"
-
-    alpha_filter="[0:v]format=rgb24,split=2[black_diff][black_color]; \
-        [1:v]format=rgb24[white]; \
-        [white][black_diff]blend=all_mode=difference,format=gray,negate[alpha]; \
-        [black_color][alpha]alphamerge[premultiplied]; \
-        [premultiplied]unpremultiply=inplace=1:planes=7"
-
-    if [ "$animated" = "true" ] && [ "$animated_format" = "webm" ]; then
-        ffmpeg -hide_banner -loglevel error -y \
-            -r "$source_fps" -i "$black_gif" \
-            -r "$source_fps" -i "$white_gif" \
-            -filter_complex \
-            "$alpha_filter,fps=$target_fps,format=yuva420p[out]" \
-            -map "[out]" \
-            -an \
-            -c:v libvpx-vp9 \
-            -pix_fmt yuva420p \
-            -crf "$webm_crf" \
-            -b:v 0 \
-            -deadline good \
-            -cpu-used 2 \
-            -row-mt 1 \
-            -auto-alt-ref 0 \
-            -metadata:s:v:0 alpha_mode=1 \
-            "$destination"
-    elif [ "$animated" = "true" ]; then
-        ffmpeg -hide_banner -loglevel error -y \
-            -r "$source_fps" -i "$black_gif" \
-            -r "$source_fps" -i "$white_gif" \
-            -filter_complex \
-            "$alpha_filter,fps=$target_fps,format=rgba,split[gif][palette_input]; \
-                [palette_input]palettegen=stats_mode=diff:reserve_transparent=1:transparency_color=000000[palette]; \
-                [gif][palette]paletteuse=diff_mode=rectangle:alpha_threshold=128:dither=sierra2_4a[out]" \
-            -map "[out]" \
-            -an \
-            -loop 0 \
-            "$destination"
+    converted_renderer="libtvg"
+    if [ -n "${RLOTTIE_CONVERTER:-}" ]; then
+        converted_renderer="rlottie/lottie2gif"
+    elif encode_tgs "[0:v]null" "$converted_target_format" "$encoded" \
+            "$tvg_converter" "$json" "$target_width" "$target_height" "$render_fps" \
+            ffmpeg -hide_banner -loglevel error -y -f rawvideo -pixel_format rgba \
+            -video_size "${target_width}x${target_height}" -framerate "$target_fps" -i pipe:0; then
+        :
     else
-        static_png="$render_dir/static.png"
-        ffmpeg -hide_banner -loglevel error -y \
-            -i "$black_gif" \
-            -i "$white_gif" \
-            -filter_complex "$alpha_filter,format=rgba[out]" \
-            -map "[out]" \
-            -frames:v 1 \
-            -c:v png \
-            "$static_png"
+        render_status=$?
+        # tgs-render reserves status 3 for unsupported Lottie features.
+        [ "$render_status" -eq 3 ] || die "libtvg conversion failed for $(basename "$source")"
+        echo "Trying rlottie for $(basename "$source")" >&2
+        converted_renderer="rlottie/lottie2gif"
+    fi
+
+    if [ "$converted_renderer" = "rlottie/lottie2gif" ]; then
+        resolve_rlottie_converter
+        if [ "$animated" = "false" ]; then
+            render_json="$render_dir/static.json"
+            jq '.op = (.ip + 1)' "$json" > "$render_json"
+        fi
+        render_background "$render_json" "$render_dir/black" \
+            "${target_width}x${target_height}" "000000"
+        black_gif="$rendered_gif"
+        render_background "$render_json" "$render_dir/white" \
+            "${target_width}x${target_height}" "ffffff"
+        white_gif="$rendered_gif"
+
+        local alpha_filter="[0:v]format=rgb24,split=2[black_diff][black_color]; \
+            [1:v]format=rgb24[white]; \
+            [white][black_diff]blend=all_mode=difference,format=gray,negate[alpha]; \
+            [black_color][alpha]alphamerge[premultiplied]; \
+            [premultiplied]unpremultiply=inplace=1:planes=7"
+        if [ "$animated" = "true" ]; then
+            alpha_filter="$alpha_filter,fps=$target_fps"
+        fi
+        encode_tgs "$alpha_filter" "$converted_target_format" "$encoded" \
+            ffmpeg -hide_banner -loglevel error -y \
+            -r "$source_fps" -i "$black_gif" -r "$source_fps" -i "$white_gif"
+    fi
+
+    if [ "$animated" = "false" ]; then
         if [ "$static_format" = "webp" ]; then
-            cwebp -quiet -lossless -exact -z 9 "$static_png" -o "$destination"
+            cwebp -quiet -lossless -exact -z 9 "$encoded" -o "$destination"
         else
-            mv "$static_png" "$destination"
+            mv "$encoded" "$destination"
         fi
     fi
 
@@ -215,7 +248,6 @@ convert_tgs () {
     converted_target_width="$target_width"
     converted_target_height="$target_height"
     converted_source_format="tgs"
-    converted_renderer="rlottie/lottie2gif"
 }
 
 convert_webm () {
@@ -344,6 +376,8 @@ require_command ffmpeg
 require_command find
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+tools_dir="${TOOLS_DIR:-$script_dir/.tools}"
+case "$tools_dir" in /*) ;; *) tools_dir="$PWD/$tools_dir" ;; esac
 animated_format="${ANIMATED_FORMAT:-gif}"
 case "$animated_format" in
     gif|webm) ;;
@@ -422,25 +456,15 @@ jq -e '.sticker_set.stickers | type == "array"' "$metadata" >/dev/null \
 
 if [ -n "$(find "$pack_dir" -type f -iname '*.tgs' -print -quit)" ]; then
     require_command gzip
-    if [ -n "${RLOTTIE_CONVERTER:-}" ]; then
-        rlottie_converter="$RLOTTIE_CONVERTER"
-    elif command -v lottie2gif >/dev/null 2>&1; then
-        rlottie_converter="lottie2gif"
-    elif [ -x "$script_dir/.tools/bin/lottie2gif" ]; then
-        rlottie_converter="$script_dir/.tools/bin/lottie2gif"
-    else
-        die "lottie2gif not found; run: make -C $script_dir lottie2gif"
+    if [ -z "${RLOTTIE_CONVERTER:-}" ]; then
+        if [ -n "${TVG_CONVERTER:-}" ]; then
+            tvg_converter="$TVG_CONVERTER"
+        else
+            make -C "$script_dir" TOOLS_DIR="$tools_dir" tgs-render >&2
+            tvg_converter="$tools_dir/build/parla/tgs-render"
+        fi
+        require_command "$tvg_converter"
     fi
-    require_command "$rlottie_converter"
-    case "$rlottie_converter" in
-        */*)
-            rlottie_converter="$(absolute_file "$rlottie_converter")" \
-                || die "could not resolve RLOTTIE_CONVERTER"
-            ;;
-        *)
-            rlottie_converter="$(command -v "$rlottie_converter")"
-            ;;
-    esac
 fi
 
 if [ -n "$(find "$pack_dir" -type f -iname '*.webm' -print -quit)" ]; then
@@ -454,6 +478,7 @@ fi
 converted_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 converted_count=0
 tgs_source_count=0
+tgs_renderer=""
 webm_source_count=0
 gif_count=0
 webm_count=0
@@ -471,6 +496,11 @@ while IFS= read -r -d '' source_file <&3; do
         *.[Tt][Gg][Ss])
             convert_tgs "$source_file" "$destination_stem" "$render_dir"
             tgs_source_count=$((tgs_source_count + 1))
+            if [ -z "$tgs_renderer" ]; then
+                tgs_renderer="$converted_renderer"
+            elif [ "$tgs_renderer" != "$converted_renderer" ]; then
+                tgs_renderer="mixed"
+            fi
             ;;
         *.[Ww][Ee][Bb][Mm])
             convert_webm "$source_file" "$destination_stem" "$render_dir"
@@ -558,7 +588,7 @@ elif [ "$webm_source_count" -gt 0 ]; then
     summary_renderer="ffmpeg/libvpx-vp9"
 else
     summary_source_format="tgs"
-    summary_renderer="rlottie/lottie2gif"
+    summary_renderer="$tgs_renderer"
 fi
 
 jq \

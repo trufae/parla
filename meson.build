@@ -243,16 +243,24 @@ if not android
   test('rpc-transport', rpc_transport_test, timeout: 30)
 endif
 
+if get_option('gui') or get_option('sticker_tools')
+  # libtvg compiles its own Vala-generated C with its own warning settings.
+  libtvg = subproject('libtvg', default_options: [
+    'default_library=static', 'warning_level=0', 'werror=false',
+  ])
+  tvg_dep = declare_dependency(
+    link_with: libtvg.get_variable('libtvg'),
+    include_directories: libtvg.get_variable('tvg_inc'),
+    dependencies: libtvg.get_variable('tvg_deps'),
+  )
+endif
+
+if get_option('sticker_tools')
+  executable('tgs-render', 'scripts/stickers/tgs_render.vala',
+    dependencies: [tvg_dep, dependency('gio-2.0')], install: false)
+endif
+
 if get_option('gui')
-# libtvg compiles its own Vala-generated C with its own warning settings.
-libtvg = subproject('libtvg', default_options: [
-  'default_library=static', 'warning_level=0', 'werror=false',
-])
-tvg_dep = declare_dependency(
-  link_with: libtvg.get_variable('libtvg'),
-  include_directories: libtvg.get_variable('tvg_inc'),
-  dependencies: libtvg.get_variable('tvg_deps'),
-)
 install_data('data/libtvg-LICENSE.txt',
   install_dir: get_option('datadir') / 'licenses' / 'parla',
 )

@@ -1,5 +1,6 @@
 option('gui', type: 'boolean', value: true, description: 'Build the GTK frontend')
 option('cli', type: 'boolean', value: true, description: 'Build the command-line REPL and POSIX terminal UI (desktop targets)')
+option('sticker_tools', type: 'boolean', value: false, description: 'Build the libtvg renderer for the sticker pack converter')
 option('webxdc',
   type: 'boolean',
   value: true,
