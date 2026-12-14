@@ -183,6 +183,17 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (!call.visible);
     assert (!video_call.visible);
     yield nap (100);
+    var compare = yield find_profile_action (window, group, _("Compare Message Keys"));
+    assert (compare != null);
+    var profile = window.visible_dialog;
+    compare.activated ();
+    var keys = window.visible_dialog as Adw.AlertDialog;
+    assert (keys != null && keys.heading == _("Compare Message Keys"));
+    for (int i = 0; i < 100 && keys.extra_child == null; i++) yield nap (20);
+    assert (search_widget (keys, typeof (Gtk.Label), "🐵 ⚽ 🎸 🚁 🐧\n🐼 🐙 🌵 🐻 🐭") != null);
+    keys.close ();
+    profile.close ();
+
     var open = yield find_profile_action (window, group, _("Open Chat"));
     assert (open != null);
     open.activated ();

@@ -285,6 +285,13 @@ backend gathers ICE candidates before each offer or answer and uses the relay's 
 configuration. Calling is available in encrypted one-to-one chats. Incoming
 events apply to the originating profile, including when another profile is open.
 
+**Compare Message Keys** is available from the contact details and during a
+call. Parla reads the two OpenPGP fingerprints from Core's
+`get_contact_encryption_info` and displays both the full fingerprints and an
+order-independent emoji code. Compare them in person or over a separate
+trusted channel. The comparison covers the messaging keys. WebRTC negotiates
+its media keys separately.
+
 Linux can also negotiate VP8 video with Opus audio through the same signaling
 flow. The call window shows remote video and a local preview. Turning off the
 camera releases the V4L2 device without ending the call. The Meson

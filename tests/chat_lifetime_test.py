@@ -59,8 +59,14 @@ def fake_core():
                 result.update(name="Sender", chatType="Single", contactIds=[42], isEncrypted=True)
         elif method == "get_contact":
             assert params == [1, 42], params
-            result = dict(displayName="Sender", address="sender@example.org",
+            result = dict(displayName="Sender", address="sender@example.org", e2eeAvail=True,
                           profileImage=os.environ["PARLA_TEST_AVATAR"])
+        elif method == "get_contact_encryption_info":
+            assert params == [1, 42], params
+            result = ("Fingerprints:\n\nMe (me@example.org):\n"
+                      "2E6F A2CB 23B5 32D7 2863\n4B58 64B0 8F61 A9ED 9443\n\n"
+                      "Sender (sender@example.org):\n"
+                      "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487")
         elif method == "get_chat_id_by_contact_id":
             assert params == [1, 42], params
             result = direct_chat

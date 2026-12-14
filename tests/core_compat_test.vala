@@ -2,6 +2,29 @@ using Dc;
 
 private string test_executable;
 
+private void test_message_key_comparison () {
+    string alice = "2E6F A2CB 23B5 32D7 2863\n4B58 64B0 8F61 A9ED 9443";
+    string bob = "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487";
+    string v6 = "0123 4567 89AB CDEF 0123\n4567 89AB CDEF 0123 4567\n"
+        + "89AB CDEF 0123 4567 89AB\nCDEF";
+    string first = "\n\nAlice (alice@example.org):\n" + alice;
+    string second = "\n\nBob (bob@example.org):\n" + bob;
+    string peer_v6 = "\n\nBob (bob@example.org):\n" + v6.down ();
+    var fingerprints = MessageKeyComparison.read_fingerprints ("Informations" + first + second);
+    assert (fingerprints.length == 2 && fingerprints[0] == alice && fingerprints[1] == bob);
+    string code = MessageKeyComparison.emoji_code (fingerprints[0], fingerprints[1]);
+    assert (code == "🐵 ⚽ 🎸 🚁 🐧\n🐼 🐙 🌵 🐻 🐭");
+    assert (MessageKeyComparison.emoji_code (bob, alice) == code);
+
+    fingerprints = MessageKeyComparison.read_fingerprints ("Information" + peer_v6 + first
+        + "\n\nRelays:\nbob@example.org");
+    assert (fingerprints.length == 2 && fingerprints[0] == v6 && fingerprints[1] == alice);
+    assert (MessageKeyComparison.emoji_code (alice, v6) != code);
+    assert (MessageKeyComparison.read_fingerprints ("No encryption." + first).length == 0);
+    assert (MessageKeyComparison.read_fingerprints (first + second + peer_v6).length == 0);
+    assert (MessageKeyComparison.read_fingerprints (first + first).length == 0);
+}
+
 private void test_update_versions () {
     assert (RpcInstaller.is_newer_version ("v0.10.0", "0.9.9"));
     assert (RpcInstaller.is_newer_version ("v0.10.3", "0.10.2"));
@@ -769,6 +792,7 @@ public int main (string[] args) {
     test_executable = File.new_for_path (args[0]).get_path ();
     Test.init (ref args);
     Test.add_func ("/core-compat/vcard", test_vcard_metadata);
+    Test.add_func ("/core-compat/message-key-comparison", test_message_key_comparison);
     Test.add_func ("/storage/cleanup", test_storage_cleanup);
     Test.add_func ("/updates/versions", test_update_versions);
     register_account_backup_tests ();

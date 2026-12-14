@@ -325,6 +325,7 @@ sources = files(
   'src/whisper.vala',
   'src/audio_recorder.vala',
   'src/voice_call.vala',
+  'src/message_key_comparison.vala',
   'src/call_media.vapi',
   'src/conversation_media_bar.vala',
   'src/compose_bar.vala',

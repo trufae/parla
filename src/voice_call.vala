@@ -8,6 +8,7 @@ namespace Dc {
         private int account_id;
         private int chat_id;
         private int msg_id;
+        private int contact_id;
         private bool incoming;
         private bool video;
         private bool alerts_enabled;
@@ -31,6 +32,7 @@ namespace Dc {
         private Gtk.ToggleButton mute;
         private Gtk.ToggleButton camera_off;
         private Gtk.Button hangup;
+        private Gtk.Button compare_keys;
         private Gtk.Overlay video_view;
         private Gtk.Picture remote_picture;
         private Gtk.Picture preview;
@@ -115,6 +117,13 @@ namespace Dc {
             hangup.clicked.connect (() => { close (); });
             controls.append (hangup);
             body.append (controls);
+            compare_keys = new Gtk.Button.with_label (_("Compare Message Keys"));
+            compare_keys.add_css_class ("flat");
+            compare_keys.halign = Gtk.Align.CENTER;
+            compare_keys.clicked.connect (() => {
+                MessageKeyComparison.show.begin (this, rpc, account_id, contact_id);
+            });
+            body.append (compare_keys);
             layout.append (body);
             content = layout;
 
@@ -214,6 +223,7 @@ namespace Dc {
             answer.visible = next == State.INCOMING;
             mute.visible = next == State.CONNECTING || next == State.CONNECTED;
             camera_off.visible = next == State.CONNECTED && media != null && media.has_video ();
+            compare_keys.visible = next == State.CONNECTED && contact_id > 0;
             hangup.label = next == State.INCOMING ? _("Decline")
                 : next == State.ENDED ? _("Close") : _("Hang up");
             if (next == State.ENDED) hangup.remove_css_class ("destructive-action");
@@ -298,6 +308,11 @@ namespace Dc {
                     RpcParsers.parse_chat_kind (chat) != ChatKind.DIRECT) {
                     finish (_("Calls require an encrypted one-to-one chat"), false);
                     return;
+                }
+                if (chat.has_member ("contactIds")) {
+                    var contacts = chat.get_array_member ("contactIds");
+                    if (contacts.get_length () == 1)
+                        contact_id = (int) contacts.get_int_element (0);
                 }
                 string? offer = incoming ? (yield ringing_offer ()) : null;
                 if (!active || (incoming && offer == null)) return;

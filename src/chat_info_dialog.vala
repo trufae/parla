@@ -304,6 +304,13 @@ namespace Dc {
                 content.append (type_lbl);
                 if (is_dm_chat && dm_contact_id > 0) {
                     var contact_list = boxed_list ();
+                    if (encrypted) {
+                        add_action_row (contact_list, _("Compare Message Keys"),
+                            _("Compare emojis or full fingerprints with this contact"),
+                            "object-select-symbolic", () => {
+                                MessageKeyComparison.show.begin (this, rpc, account_id, dm_contact_id);
+                            });
+                    }
                     add_action_row (contact_list, _("Share Contact"),
                         _("View, share or save this contact as a vCard"),
                         "avatar-default-symbolic", () => {

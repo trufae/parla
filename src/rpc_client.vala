@@ -994,9 +994,16 @@ namespace Dc {
             return chat != null && MessageDeletion.can_delete_in_chat (chat);
         }
 
-        public async Json.Object? get_contact_for (int acct_id, int contact_id) throws Error {
+        public async Json.Object? get_contact_for (int acct_id, int contact_id,
+                                                   Cancellable? cancel = null) throws Error {
             return yield call_object ("get_contact",
-                Params.begin ().add_int (acct_id).add_int (contact_id).build ());
+                Params.begin ().add_int (acct_id).add_int (contact_id).build (), cancel);
+        }
+
+        public async string? get_contact_encryption_info (int acct_id, int contact_id,
+                                                           Cancellable cancel) throws Error {
+            return yield call_string_opt ("get_contact_encryption_info",
+                Params.begin ().add_int (acct_id).add_int (contact_id).build (), cancel);
         }
 
         public async void add_contact_to_chat (int chat_id, int contact_id) throws Error {
