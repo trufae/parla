@@ -40,6 +40,6 @@ builddir-gtk4-accesskit/
 .pixiewood/
 .buildconfig
 subprojects/*
-!subprojects/libtvg.wrap
+!subprojects/glottie.wrap
 dist/android/*.apk
 b/

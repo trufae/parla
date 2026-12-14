@@ -10,7 +10,7 @@ Animated stickers become transparent GIF or VP9 WebM files; static TGS
 stickers become WebP/PNG images. The input archive is never modified.
 
 Environment:
-  TVG_CONVERTER      Prebuilt Vala tgs-render path (default: build with Meson)
+  GLOTTIE_CONVERTER  Prebuilt Vala tgs-render path (default: build with Meson)
   RLOTTIE_CONVERTER  lottie2gif path to force the rlottie renderer for TGS
   ANIMATED_FORMAT    Animated output: gif or webm (default: gif)
   ANIMATED_FPS       Maximum animated output FPS, 1-60 (default: 30)
@@ -186,18 +186,18 @@ convert_tgs () {
         target_height="$height"
     fi
 
-    converted_renderer="libtvg"
+    converted_renderer="glottie"
     if [ -n "${RLOTTIE_CONVERTER:-}" ]; then
         converted_renderer="rlottie/lottie2gif"
     elif encode_tgs "[0:v]null" "$converted_target_format" "$encoded" \
-            "$tvg_converter" "$json" "$target_width" "$target_height" "$render_fps" \
+            "$glottie_converter" "$json" "$target_width" "$target_height" "$render_fps" \
             ffmpeg -hide_banner -loglevel error -y -f rawvideo -pixel_format rgba \
             -video_size "${target_width}x${target_height}" -framerate "$target_fps" -i pipe:0; then
         :
     else
         render_status=$?
         # tgs-render reserves status 3 for unsupported Lottie features.
-        [ "$render_status" -eq 3 ] || die "libtvg conversion failed for $(basename "$source")"
+        [ "$render_status" -eq 3 ] || die "glottie conversion failed for $(basename "$source")"
         echo "Trying rlottie for $(basename "$source")" >&2
         converted_renderer="rlottie/lottie2gif"
     fi
@@ -457,13 +457,12 @@ jq -e '.sticker_set.stickers | type == "array"' "$metadata" >/dev/null \
 if [ -n "$(find "$pack_dir" -type f -iname '*.tgs' -print -quit)" ]; then
     require_command gzip
     if [ -z "${RLOTTIE_CONVERTER:-}" ]; then
-        if [ -n "${TVG_CONVERTER:-}" ]; then
-            tvg_converter="$TVG_CONVERTER"
-        else
+        glottie_converter="${GLOTTIE_CONVERTER:-${TVG_CONVERTER:-}}"
+        if [ -z "$glottie_converter" ]; then
             make -C "$script_dir" TOOLS_DIR="$tools_dir" tgs-render >&2
-            tvg_converter="$tools_dir/build/parla/tgs-render"
+            glottie_converter="$tools_dir/build/parla/tgs-render"
         fi
-        require_command "$tvg_converter"
+        require_command "$glottie_converter"
     fi
 fi
 

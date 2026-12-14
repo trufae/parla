@@ -244,28 +244,28 @@ if not android
 endif
 
 if get_option('gui') or get_option('sticker_tools')
-  # libtvg compiles its own Vala-generated C with its own warning settings.
-  libtvg = subproject('libtvg', default_options: [
+  # glottie compiles its own Vala-generated C with its own warning settings.
+  glottie = subproject('glottie', default_options: [
     'default_library=static', 'warning_level=0', 'werror=false',
   ])
-  tvg_dep = declare_dependency(
-    link_with: libtvg.get_variable('libtvg'),
-    include_directories: libtvg.get_variable('tvg_inc'),
-    dependencies: libtvg.get_variable('tvg_deps'),
+  glottie_dep = declare_dependency(
+    link_with: glottie.get_variable('glottie'),
+    include_directories: glottie.get_variable('glottie_inc'),
+    dependencies: glottie.get_variable('glottie_deps'),
   )
 endif
 
 if get_option('sticker_tools')
   executable('tgs-render', 'scripts/stickers/tgs_render.vala',
-    dependencies: [tvg_dep, dependency('gio-2.0')], install: false)
+    dependencies: [glottie_dep, dependency('gio-2.0')], install: false)
 endif
 
 if get_option('gui')
-install_data('data/libtvg-LICENSE.txt',
+install_data('data/glottie-LICENSE.txt',
   install_dir: get_option('datadir') / 'licenses' / 'parla',
 )
 deps = [parla_core_dep, dependency('gmodule-2.0'), dependency('gtk4'),
-        dependency('libadwaita-1', version: '>= 1.5'), tvg_dep]
+        dependency('libadwaita-1', version: '>= 1.5'), glottie_dep]
 appdata_xml = files('data/io.github.trufae.Parla.appdata.xml')
 appdata_vala = custom_target(
   'appdata-vala',
@@ -783,7 +783,7 @@ core_compat_test = executable(
 )
 test('core-compat', core_compat_test)
 test('tgs-fixtures', core_compat_test,
-  args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/libtvg/tests/fixtures'])
+  args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/glottie/tests/fixtures'])
 test('startup-updates', python, args: [
   files('tests/startup_updates_test.py'), core_compat_test,
   get_option('update_checks').to_string(),

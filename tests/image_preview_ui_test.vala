@@ -224,7 +224,7 @@ public int run_tgs_fixture_test (string fixtures) {
         try {
             new TgsSticker (Path.build_filename (fixtures, "repeater.tgs"), 128);
             assert_not_reached ();
-        } catch (Tvg.TvgError e) {
+        } catch (Glottie.GlottieError e) {
             assert (e.message.contains ("repeater"));
         }
         stdout.printf ("Rendered %d TGS fixtures and checked repeater rejection.\n",

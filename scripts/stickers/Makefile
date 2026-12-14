@@ -1,7 +1,7 @@
 RLOTTIE_REPOSITORY ?= https://github.com/Samsung/rlottie.git
 RLOTTIE_REF ?= master
 TOOLS_DIR ?= $(CURDIR)/.tools
-TVG_BUILD_DIR := $(TOOLS_DIR)/build/parla
+GLOTTIE_BUILD_DIR := $(TOOLS_DIR)/build/parla
 SOURCE_DIR := $(TOOLS_DIR)/src/rlottie
 BUILD_DIR := $(TOOLS_DIR)/build/rlottie
 BIN_DIR := $(TOOLS_DIR)/bin
@@ -20,11 +20,11 @@ all: packs
 packs:
 	python3 package.py
 
-tgs-render: $(TVG_BUILD_DIR)/build.ninja
-	meson compile -C "$(TVG_BUILD_DIR)" tgs-render
+tgs-render: $(GLOTTIE_BUILD_DIR)/build.ninja
+	meson compile -C "$(GLOTTIE_BUILD_DIR)" tgs-render
 
-$(TVG_BUILD_DIR)/build.ninja:
-	meson setup "$(TVG_BUILD_DIR)" ../.. --buildtype=release \
+$(GLOTTIE_BUILD_DIR)/build.ninja:
+	meson setup "$(GLOTTIE_BUILD_DIR)" ../.. --buildtype=release \
 		-Dgui=false -Dcli=false -Dsticker_tools=true
 
 lottie2gif: $(LOTTIE2GIF)

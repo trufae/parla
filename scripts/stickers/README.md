@@ -47,7 +47,7 @@ as cleared for distribution.
 ## Download a Telegram pack
 
 Create a Telegram bot with [@BotFather](https://t.me/BotFather) and use its
-token with Python 3. Parla GTK plays TGS stickers through libtvg, so the script
+token with Python 3. Parla GTK plays TGS stickers through glottie, so the script
 packages the TGS, WebP, or WebM files as downloaded.
 
 ```sh
@@ -87,7 +87,7 @@ different destination. More public Signal packs can be found at
 ## Convert a pack for other clients
 
 Use `download.sh --raw` to save a Telegram archive with its metadata for
-`convert.sh`. The Vala renderer uses the same pinned libtvg as Parla GTK and
+`convert.sh`. The Vala renderer uses the same pinned glottie as Parla GTK and
 streams transparent frames to FFmpeg. Animated stickers become looping GIFs
 by default, or VP9 WebM with `ANIMATED_FORMAT=webm`. Static TGS stickers become
 lossless WebP when `cwebp` is installed and PNG otherwise. Telegram WebM input
@@ -103,10 +103,11 @@ python3 scripts/stickers/package.py --pack hotcherry-gif.zip
 You can also run `scripts/stickers/convert.sh INPUT.zip [OUTPUT.zip]` directly
 and set `ANIMATED_SCALE`, `ANIMATED_FPS` and `ANIMATED_FORMAT` in the environment.
 The converter builds the Vala renderer on demand for TGS input, without GTK.
-To build it ahead of time, run `make -C scripts/stickers tgs-render`. On macOS,
+To build it ahead of time, run `make -C scripts/stickers tgs-render`. Set
+`GLOTTIE_CONVERTER` to use an existing `tgs-render` executable. On macOS,
 `make -C scripts/stickers macos-deps` installs the build tools and encoders.
 
-When libtvg reports an unsupported feature, the converter tries `lottie2gif`
+When glottie reports an unsupported feature, the converter tries `lottie2gif`
 from `PATH` or the local tools directory. Some packs, including HotCherry,
 contain stickers that need this fallback. Build it with:
 

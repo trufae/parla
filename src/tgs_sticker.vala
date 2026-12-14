@@ -2,15 +2,15 @@ namespace Dc {
 
     internal class TgsSticker : Object {
         private static Mutex parser_mutex;
-        private Tvg.Animation animation;
-        private Tvg.Renderer renderer;
+        private Glottie.Animation animation;
+        private Glottie.Renderer renderer;
 
         public double framerate {
             get { return animation.framerate; }
         }
 
         public TgsSticker (string path, int max_px) throws Error {
-            var limits = new Tvg.LottieLimits ();
+            var limits = new Glottie.LottieLimits ();
             var input = File.new_for_path (path).read ();
             var data = new uint8[limits.max_file_bytes + 1];
             size_t length;
@@ -20,10 +20,10 @@ namespace Dc {
                 throw new IOError.INVALID_DATA (_("Invalid TGS sticker"));
             }
 
-            // libtvg lazily initializes shared DEFLATE tables when parsing.
+            // glottie lazily initializes shared DEFLATE tables when parsing.
             parser_mutex.lock ();
             try {
-                animation = Tvg.Lottie.from_bytes (data[:(int) length], limits);
+                animation = Glottie.Lottie.from_bytes (data[:(int) length], limits);
             } finally {
                 parser_mutex.unlock ();
             }
@@ -35,17 +35,17 @@ namespace Dc {
                 throw new IOError.INVALID_DATA (_("Invalid TGS sticker"));
             }
             int side = (int) Math.ceil (double.max (animation.width, animation.height));
-            renderer = new Tvg.Renderer (animation, int.min (side, max_px));
+            renderer = new Glottie.Renderer (animation, int.min (side, max_px));
         }
 
         /* Precomps can refer to each other. Bound the depth and the total
            expanded layers before handing the composition to the renderer. */
-        private bool check_comp (Tvg.Comp comp, int depth, ref int layers_left) {
+        private bool check_comp (Glottie.Comp comp, int depth, ref int layers_left) {
             if (depth < 0) return false;
-            foreach (unowned Tvg.Layer layer in comp.layers) {
+            foreach (unowned Glottie.Layer layer in comp.layers) {
                 if (--layers_left < 0) return false;
                 if (layer.type != 0) continue;
-                unowned Tvg.Comp? nested = animation.comp (layer.ref_id);
+                unowned Glottie.Comp? nested = animation.comp (layer.ref_id);
                 if (nested != null && !check_comp (nested, depth - 1, ref layers_left))
                     return false;
             }

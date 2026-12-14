@@ -1,11 +1,11 @@
 // Stream straight RGBA frames to FFmpeg without staging frame images.
-private static bool check_comp (Tvg.Animation animation, Tvg.Comp comp,
+private static bool check_comp (Glottie.Animation animation, Glottie.Comp comp,
                                 int depth, ref int layers_left) {
     if (depth < 0) return false;
-    foreach (unowned Tvg.Layer layer in comp.layers) {
+    foreach (unowned Glottie.Layer layer in comp.layers) {
         if (--layers_left < 0) return false;
         if (layer.type != 0) continue;
-        unowned Tvg.Comp? nested = animation.comp (layer.ref_id);
+        unowned Glottie.Comp? nested = animation.comp (layer.ref_id);
         if (nested != null && !check_comp (animation, nested, depth - 1, ref layers_left))
             return false;
     }
@@ -17,11 +17,11 @@ private static void render (string path, int width, int height, double fps,
     // The converter unpacks and size-checks the JSON before calling the renderer.
     string json;
     FileUtils.get_contents (path, out json);
-    var limits = new Tvg.LottieLimits ();
+    var limits = new Glottie.LottieLimits ();
     limits.max_framerate = 120;
     limits.max_side = 1024;
     limits.max_duration = double.MAX;
-    var animation = Tvg.Lottie.from_json_text (json, limits);
+    var animation = Glottie.Lottie.from_json_text (json, limits);
     int layers_left = limits.max_layers;
     if (!animation.width.is_finite () || !animation.height.is_finite ()
         || !animation.framerate.is_finite () || !animation.in_point.is_finite ()
@@ -31,8 +31,8 @@ private static void render (string path, int width, int height, double fps,
     }
 
     int side = int.max (width, height);
-    var renderer = new Tvg.Renderer (animation, side);
-    // libtvg centers the original canvas in a square. Strip the margins for
+    var renderer = new Glottie.Renderer (animation, side);
+    // glottie centers the original canvas in a square. Strip the margins for
     // rectangular stickers so the byte stream matches the encoder dimensions.
     int left = (side - width) / 2;
     int top = (side - height) / 2;
@@ -77,7 +77,7 @@ int main (string[] args) {
         render (args[1], width, height, fps, args[5:args.length]);
     } catch (Error error) {
         stderr.printf ("tgs-render: %s\n", error.message);
-        if (error is Tvg.TvgError.LOTTIE && error.message.has_suffix (" are not supported"))
+        if (error is Glottie.GlottieError.LOTTIE && error.message.has_suffix (" are not supported"))
             return 3;
         return 1;
     }

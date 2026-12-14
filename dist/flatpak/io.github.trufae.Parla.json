@@ -71,9 +71,9 @@
                 },
                 {
                     "type": "git",
-                    "url": "https://github.com/trufae/libtvg.git",
-                    "commit": "4045ae5294f0afbc6b440f3a28592343397d3b2a",
-                    "dest": "subprojects/libtvg"
+                    "url": "https://github.com/trufae/glottie.git",
+                    "commit": "64c6f9ee2001b0a7b2fdd83fb061c7357b3dc268",
+                    "dest": "subprojects/glottie"
                 }
             ]
         }
