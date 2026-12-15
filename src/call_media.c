@@ -437,20 +437,21 @@ parla_call_media_set_muted (ParlaCallMedia *call, gboolean muted)
 }
 
 static void
-disable_other_video_tracks (ParlaCallMedia *call)
+disable_other_video_tracks (GstSDPMessage *sdp, guint video_index)
 {
-	g_autoptr(GArray) transceivers = NULL;
-	g_signal_emit_by_name (call->rtc, "get-transceivers", &transceivers);
-	for (guint i = 0; i < transceivers->len; i++) {
-		GstWebRTCRTPTransceiver *transceiver =
-			g_array_index (transceivers, GstWebRTCRTPTransceiver *, i);
-		GstWebRTCKind kind;
-		guint index;
-		g_object_get (transceiver, "kind", &kind, "mlineindex", &index, NULL);
-		if (kind == GST_WEBRTC_KIND_VIDEO &&
-		    (call->video_index == G_MAXUINT || index != call->video_index))
-			g_object_set (transceiver, "direction",
-				GST_WEBRTC_RTP_TRANSCEIVER_DIRECTION_INACTIVE, NULL);
+	/* webrtcbin can create receive-only transceivers during create-answer. */
+	for (guint i = 0; i < gst_sdp_message_medias_len (sdp); i++) {
+		GstSDPMedia *media = &g_array_index (sdp->medias, GstSDPMedia, i);
+		if (i == video_index || g_strcmp0 (gst_sdp_media_get_media (media), "video") != 0 ||
+		    gst_sdp_media_get_port (media) == 0)
+			continue;
+		for (guint j = gst_sdp_media_attributes_len (media); j > 0; j--) {
+			const gchar *key = gst_sdp_media_get_attribute (media, j - 1)->key;
+			if (g_str_equal (key, "sendrecv") || g_str_equal (key, "sendonly") ||
+			    g_str_equal (key, "recvonly") || g_str_equal (key, "inactive"))
+				gst_sdp_media_remove_attribute (media, j - 1);
+		}
+		gst_sdp_media_add_attribute (media, "inactive", "");
 	}
 }
 
@@ -484,7 +485,6 @@ advance_negotiation (ParlaCallMedia *call)
 
 	switch (call->step) {
 	case REMOTE_OFFER:
-		disable_other_video_tracks (call);
 		negotiate (call, CREATE_ANSWER, "create-answer", NULL);
 		break;
 	case CREATE_OFFER:
@@ -494,6 +494,8 @@ advance_negotiation (ParlaCallMedia *call)
 		    call->step == CREATE_OFFER ? "offer" : "answer",
 		    GST_TYPE_WEBRTC_SESSION_DESCRIPTION, &local, NULL))
 			return FALSE;
+		if (call->step == CREATE_ANSWER)
+			disable_other_video_tracks (local->sdp, call->video_index);
 		negotiate (call, SET_LOCAL, "set-local-description", local);
 		break;
 	}

@@ -78,6 +78,11 @@ run_loopback (gboolean offer_video, gboolean answer_video)
 					g_assert_nonnull (peers[1]);
 				} else {
 					answer = g_steal_pointer (&data);
+					if (offer_video && !answer_video) {
+						const gchar *video = strstr (answer, "\r\nm=video ");
+						g_assert_nonnull (video);
+						g_assert_nonnull (strstr (video, "\r\na=inactive\r\n"));
+					}
 					g_assert_true (parla_call_media_set_answer (peers[0], answer));
 				}
 			} else if (event == PARLA_CALL_MEDIA_CONNECTED) {
