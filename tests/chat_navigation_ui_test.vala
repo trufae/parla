@@ -243,16 +243,29 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (!call.visible);
     assert (!video_call.visible);
     yield nap (100);
-    var compare = yield find_profile_action (window, group, _("Compare Message Keys"));
-    assert (compare != null);
-    var profile = window.visible_dialog;
-    compare.activated ();
-    var keys = window.visible_dialog as Adw.AlertDialog;
-    assert (keys != null && keys.heading == _("Compare Message Keys"));
-    for (int i = 0; i < 100 && keys.extra_child == null; i++) yield nap (20);
-    assert (search_widget (keys, typeof (Gtk.Label), "🐵 ⚽ 🎸 🚁 🐧\n🐼 🐙 🌵 🐻 🐭") != null);
-    keys.close ();
-    profile.close ();
+    foreach (string format in new string[] { "legacy", "2.71", "unavailable" }) {
+        try { yield app.rpc.call ("test_key_format", Params.begin ().add_string (format).build ()); }
+        catch (Error e) { error ("Switch key format: %s", e.message); }
+        var compare = yield find_profile_action (window, group, _("Compare Message Keys"));
+        assert (compare != null);
+        var profile = window.visible_dialog;
+        compare.activated ();
+        var keys = window.visible_dialog as Adw.AlertDialog;
+        assert (keys != null && keys.heading == _("Compare Message Keys"));
+        for (int i = 0; i < 100 && keys.body == _("Loading encryption keys…"); i++) yield nap (20);
+        if (format == "unavailable") {
+            assert (keys.extra_child == null);
+            assert (keys.body == _("Parla could not load both message key fingerprints for this chat."));
+        } else {
+            assert (search_widget (keys, typeof (Gtk.Label), "🐵 ⚽ 🎸 🚁 🐧\n🐼 🐙 🌵 🐻 🐭") != null);
+            var full = search_widget (keys, typeof (Gtk.Expander)) as Gtk.Expander;
+            assert (full != null && ((Gtk.Label) full.child).label ==
+                "2E6F A2CB 23B5 32D7 2863\n4B58 64B0 8F61 A9ED 9443\n\n"
+                + "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487");
+        }
+        keys.close ();
+        profile.close ();
+    }
 
     var open = yield find_profile_action (window, group, _("Open Chat"));
     assert (open != null);

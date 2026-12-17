@@ -304,7 +304,9 @@ namespace Dc {
                 content.append (type_lbl);
                 if (is_dm_chat && dm_contact_id > 0) {
                     var contact_list = boxed_list ();
-                    if (encrypted) {
+                    // Core 2.71 omits isEncrypted. The comparison still
+                    // requires both fingerprints for this contact.
+                    if (encrypted || !chat.has_member ("isEncrypted")) {
                         add_action_row (contact_list, _("Compare Message Keys"),
                             _("Compare emojis or full fingerprints with this contact"),
                             "object-select-symbolic", () => {

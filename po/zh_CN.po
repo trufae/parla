@@ -697,6 +697,32 @@ msgstr "私聊"
 msgid " · End-to-end encrypted"
 msgstr " · 端到端加密"
 
+#: src/chat_info_dialog.vala:310 src/message_key_comparison.vala:39 src/voice_call.vala:145
+msgid "Compare Message Keys"
+msgstr "比对消息密钥"
+
+#: src/chat_info_dialog.vala:311
+msgid "Compare emojis or full fingerprints with this contact"
+msgstr "与此联系人比对表情符号或完整指纹"
+
+#: src/message_key_comparison.vala:39
+msgid "Loading encryption keys…"
+msgstr "正在加载加密密钥…"
+
+#: src/message_key_comparison.vala:59
+msgid "Parla could not load both message key fingerprints for this chat."
+msgstr "Parla 无法加载此聊天中双方的消息密钥指纹。"
+
+#: src/message_key_comparison.vala:63
+msgid ""
+"Ask your contact to open Compare Message Keys for this chat. In person or "
+"over a separate trusted channel, check that all ten emojis match in order."
+msgstr "请对方在此聊天中打开“比对消息密钥”。请当面或通过其他可信渠道核对，确保十个表情符号及其顺序完全一致。"
+
+#: src/message_key_comparison.vala:72
+msgid "Full fingerprints"
+msgstr "完整指纹"
+
 #: src/chat_info_dialog.vala:307 src/compose_bar.vala:1660
 msgid "Share Contact"
 msgstr "分享联系人"

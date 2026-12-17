@@ -629,6 +629,37 @@ msgstr "Xat directe"
 msgid " · End-to-end encrypted"
 msgstr " · Xifrat d'extrem a extrem"
 
+#: src/chat_info_dialog.vala:310 src/message_key_comparison.vala:39 src/voice_call.vala:145
+msgid "Compare Message Keys"
+msgstr "Compara les claus dels missatges"
+
+#: src/chat_info_dialog.vala:311
+msgid "Compare emojis or full fingerprints with this contact"
+msgstr "Compara els emojis o les empremtes completes amb aquest contacte"
+
+#: src/message_key_comparison.vala:39
+msgid "Loading encryption keys…"
+msgstr "S'estan carregant les claus de xifratge…"
+
+#: src/message_key_comparison.vala:59
+msgid "Parla could not load both message key fingerprints for this chat."
+msgstr ""
+"Parla no ha pogut carregar les empremtes de les dues claus dels missatges "
+"d'aquest xat."
+
+#: src/message_key_comparison.vala:63
+msgid ""
+"Ask your contact to open Compare Message Keys for this chat. In person or "
+"over a separate trusted channel, check that all ten emojis match in order."
+msgstr ""
+"Demana al contacte que obri «Compara les claus dels missatges» en aquest "
+"xat. Comproveu en persona o per un altre canal de confiança que els deu "
+"emojis coincideixin i surtin en el mateix ordre."
+
+#: src/message_key_comparison.vala:72
+msgid "Full fingerprints"
+msgstr "Empremtes completes"
+
 #: src/chat_info_dialog.vala:300 src/profile_dialog.vala:1075
 msgid "Invite Link"
 msgstr "Enllaç d'invitació"

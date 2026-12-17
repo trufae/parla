@@ -694,6 +694,37 @@ msgstr "Discussion directe"
 msgid " · End-to-end encrypted"
 msgstr " · Chiffré de bout en bout"
 
+#: src/chat_info_dialog.vala:310 src/message_key_comparison.vala:39 src/voice_call.vala:145
+msgid "Compare Message Keys"
+msgstr "Comparer les clés des messages"
+
+#: src/chat_info_dialog.vala:311
+msgid "Compare emojis or full fingerprints with this contact"
+msgstr "Comparez les emojis ou les empreintes complètes avec ce contact"
+
+#: src/message_key_comparison.vala:39
+msgid "Loading encryption keys…"
+msgstr "Chargement des clés de chiffrement…"
+
+#: src/message_key_comparison.vala:59
+msgid "Parla could not load both message key fingerprints for this chat."
+msgstr ""
+"Parla n’a pas pu charger les empreintes des deux clés de chiffrement des "
+"messages de cette discussion."
+
+#: src/message_key_comparison.vala:63
+msgid ""
+"Ask your contact to open Compare Message Keys for this chat. In person or "
+"over a separate trusted channel, check that all ten emojis match in order."
+msgstr ""
+"Demandez à votre contact d’ouvrir « Comparer les clés des messages » dans "
+"cette discussion. En personne ou par un autre canal de confiance, vérifiez "
+"que les dix emojis sont identiques et dans le même ordre."
+
+#: src/message_key_comparison.vala:72
+msgid "Full fingerprints"
+msgstr "Empreintes complètes"
+
 #: src/chat_info_dialog.vala:307 src/compose_bar.vala:1660
 msgid "Share Contact"
 msgstr "Partager le contact"

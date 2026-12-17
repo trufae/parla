@@ -24,6 +24,7 @@ import zlib
 def fake_core():
     revision = 0
     direct_chat = None
+    key_format = "legacy"
     call_ringing = True
     event_request = None
     for line in sys.stdin:
@@ -51,22 +52,30 @@ def fake_core():
                       for i in params[1]}
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
+        elif method == "test_key_format":
+            key_format, = params
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Group", contactIds=[])
             if params == [2, 23]:
                 result.update(name="Background caller", chatType="Single", contactIds=[52], isEncrypted=True)
             elif params[1] == direct_chat:
-                result.update(name="Sender", chatType="Single", contactIds=[42], isEncrypted=True)
+                result.update(name="Sender", chatType="Single", contactIds=[42])
+                if key_format != "2.71":
+                    result["isEncrypted"] = True
         elif method == "get_contact":
             assert params == [1, 42], params
-            result = dict(displayName="Sender", address="sender@example.org", e2eeAvail=True,
+            result = dict(displayName="Sender", address="sender@example.org",
                           profileImage=os.environ["PARLA_TEST_AVATAR"])
+            if key_format != "2.71":
+                result["e2eeAvail"] = key_format != "unavailable"
         elif method == "get_contact_encryption_info":
-            assert params == [1, 42], params
-            result = ("Fingerprints:\n\nMe (me@example.org):\n"
+            assert params == [1, 42] and key_format != "unavailable", params
+            me, sender = ("Me", "Sender") if key_format == "2.71" else (
+                "Me (me@example.org)", "Sender (sender@example.org)")
+            result = (f"Messages are end-to-end encrypted.\nFingerprints:\n\n{me}:\n"
                       "2E6F A2CB 23B5 32D7 2863\n4B58 64B0 8F61 A9ED 9443\n\n"
-                      "Sender (sender@example.org):\n"
-                      "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487")
+                      f"{sender}:\n"
+                      "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487\n\nRelays:\nsender@example.org")
         elif method == "get_chat_id_by_contact_id":
             assert params == [1, 42], params
             result = direct_chat

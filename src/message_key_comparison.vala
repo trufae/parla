@@ -1,12 +1,12 @@
 namespace Dc.MessageKeyComparison {
     internal string[] read_fingerprints (string info) {
         if (info.length > 65536) return {};
-        // Core renders each fingerprint after a contact header, in four-digit
-        // groups on 20-digit lines. Accept both OpenPGP v4 and v6 fingerprints.
-        // Count all blocks so fingerprint-like text in a name fails closed.
+        // Core uses both "Name (address):" and "Name:" headers. Only the
+        // colon and line break are stable. Count all complete OpenPGP v4/v6
+        // blocks so an extra fingerprint in a display name fails closed.
         string line = "[0-9A-Fa-f]{4}(?: [0-9A-Fa-f]{4}){4}";
         try {
-            var pattern = new Regex ("\\):\n(" + line + "\n" + line + "(?:\n" + line +
+            var pattern = new Regex (":\n(" + line + "\n" + line + "(?:\n" + line +
                 "\n[0-9A-Fa-f]{4})?)(?=\n\n|\n?\\z)");
             MatchInfo match;
             pattern.match (info, 0, out match);
@@ -46,18 +46,21 @@ namespace Dc.MessageKeyComparison {
         string[] fingerprints = {};
         try {
             var contact = yield rpc.get_contact_for (account, contact_id, cancel);
-            if (contact != null && json_bool (contact, "e2eeAvail")) {
+            // Core 2.71 removed e2eeAvail. Honor an explicit false from
+            // older versions and always require two distinct fingerprints.
+            if (contact != null && (!contact.has_member ("e2eeAvail")
+                    || json_bool (contact, "e2eeAvail"))) {
                 var info = yield rpc.get_contact_encryption_info (account, contact_id, cancel);
                 if (info != null) fingerprints = read_fingerprints (info);
             }
         } catch (Error e) {}
         if (cancel.is_cancelled ()) return;
         if (fingerprints.length == 0) {
-            dialog.body = _("Parla could not load both message key fingerprints. Call encryption is checked separately.");
+            dialog.body = _("Parla could not load both message key fingerprints for this chat.");
             return;
         }
 
-        dialog.body = _("Ask your contact to open Compare Message Keys. Compare the emojis in order in person or over a separate trusted channel.");
+        dialog.body = _("Ask your contact to open Compare Message Keys for this chat. In person or over a separate trusted channel, check that all ten emojis match in order.");
         var code = new Gtk.Label (emoji_code (fingerprints[0], fingerprints[1]));
         code.add_css_class ("title-1");
         code.justify = Gtk.Justification.CENTER;

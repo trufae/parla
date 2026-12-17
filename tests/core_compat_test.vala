@@ -16,6 +16,20 @@ private void test_message_key_comparison () {
     assert (code == "🐵 ⚽ 🎸 🚁 🐧\n🐼 🐙 🌵 🐻 🐭");
     assert (MessageKeyComparison.emoji_code (bob, alice) == code);
 
+    // Recent Core versions omit the parenthesized addresses. Both ends
+    // should get the same code, regardless of labels and relay metadata.
+    string modern = "Messages are end-to-end encrypted.\nFingerprints:\n\nMe:\n" + alice
+        + "\n\nbob@example.org:\n" + bob + "\n\nRelays:\nbob@example.org";
+    fingerprints = MessageKeyComparison.read_fingerprints (modern);
+    assert (fingerprints.length == 2 && fingerprints[0] == alice && fingerprints[1] == bob);
+    assert (MessageKeyComparison.emoji_code (fingerprints[0], fingerprints[1]) == code);
+    string reverse = "Empremtes:\n\nJo:\n" + bob + "\n\nÀlice:\n" + alice;
+    fingerprints = MessageKeyComparison.read_fingerprints (reverse);
+    assert (fingerprints.length == 2);
+    assert (MessageKeyComparison.emoji_code (fingerprints[0], fingerprints[1]) == code);
+    assert (MessageKeyComparison.read_fingerprints (reverse + "\n\nExtra:\n" + v6).length == 0);
+    assert (MessageKeyComparison.read_fingerprints (reverse + "0").length == 0);
+
     fingerprints = MessageKeyComparison.read_fingerprints ("Information" + peer_v6 + first
         + "\n\nRelays:\nbob@example.org");
     assert (fingerprints.length == 2 && fingerprints[0] == v6 && fingerprints[1] == alice);
