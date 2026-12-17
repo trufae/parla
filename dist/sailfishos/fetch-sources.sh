@@ -3,7 +3,7 @@
 # Usage: dist/sailfishos/fetch-sources.sh [aarch64|armv7hl|i486 ...]
 set -eu
 cd "$(dirname "$0")/../../rpm"
-DCRPC_VERSION=2.69.0
+DCRPC_VERSION=2.71.0
 
 fetch() {
     url=$1
@@ -23,15 +23,15 @@ for arch in "$@"; do
     case "$arch" in
     aarch64)
         dcarch=aarch64
-        dcsha=206beb5ff18ed1cb2929f822dee95fed4d1793a1bbdffecb1925793d8fd4b978
+        dcsha=b0b6332e6579cdd60bd637a9b74ef4a432087edcf0f95f5fc0738d9b7e369d68
         ;;
     armv7hl)
         dcarch=armv7l
-        dcsha=fd388e10dce4d6d2bc68c3b1bc5d9a42cd72e403d36c787a81e60f96d84cdfb4
+        dcsha=5d83387e1a3cd9ef9721e9eb14219b88c82d7e7a541508e1516357a401e97bf5
         ;;
     i486)
         dcarch=i686
-        dcsha=63566028e82fe6b9ff22d15b756949c560e0329e36c74c9c2060afe175d7b441
+        dcsha=89b8b4682b715204c1a9d48a499ae318dde502a8e07623bac93b16069e09d6f2
         ;;
     *)
         echo "unknown Sailfish OS arch: $arch" >&2
