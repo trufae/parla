@@ -169,16 +169,17 @@ private async void check_profile_image_viewer (Dc.Window window) {
 }
 
 private async void check_contact_profile (Dc.Application app, Dc.Window window) {
+    // Exercise the switch without presenting Settings. On libadwaita 1.5,
+    // closing it before the first frame leaves it behind the contact profile.
     var preferences = new SettingsDialog (window, app.rpc);
-    preferences.present (window);
-    var row = retry_widget (preferences, _("Open images in full screen")) as Adw.ActionRow;
+    var row = retry_widget (preferences.child, _("Open images in full screen")) as Adw.ActionRow;
+    assert (row != null);
     var toggle = row.activatable_widget as Gtk.Switch;
-    assert (!toggle.active && !window.settings.fullscreen_images);
+    assert (toggle != null && !toggle.active && !window.settings.fullscreen_images);
     toggle.active = true;
     var restored = new SettingsManager ();
     restored.load ();
     assert (window.settings.fullscreen_images && restored.fullscreen_images);
-    preferences.close ();
 
     window.settings.save_bubble_avatar_display (BubbleAvatarDisplay.BOTH);
     var group = window.current_view ();
