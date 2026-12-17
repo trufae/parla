@@ -8,7 +8,6 @@ namespace Dc {
         private int account_id;
         private int chat_id;
         private int msg_id;
-        private int contact_id;
         private bool incoming;
         private bool video;
         private bool alerts_enabled;
@@ -33,11 +32,8 @@ namespace Dc {
         private Gtk.ToggleButton mute;
         private Gtk.ToggleButton camera_off;
         private Gtk.Button hangup;
-        private Gtk.Box security;
-        private Gtk.Label algorithm;
-        private Gtk.Label call_code;
-        private Gtk.Label comparison_hint;
-        private Gtk.Button compare_keys;
+        private Gtk.Label encryption;
+        private CallVerificationButton verify_call;
         private Gtk.Overlay video_view;
         private Gtk.Picture remote_picture;
         private Gtk.Picture preview;
@@ -106,25 +102,13 @@ namespace Dc {
             video_view.add_overlay (preview);
             body.append (video_view);
 
-            security = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
-            algorithm = new Gtk.Label (null);
-            algorithm.add_css_class ("heading");
-            algorithm.wrap = true;
-            algorithm.justify = Gtk.Justification.CENTER;
-            algorithm.max_width_chars = 36;
-            security.append (algorithm);
-            call_code = new Gtk.Label (null);
-            call_code.add_css_class ("title-1");
-            call_code.set_direction (Gtk.TextDirection.LTR);
-            call_code.justify = Gtk.Justification.CENTER;
-            call_code.selectable = true;
-            security.append (call_code);
-            comparison_hint = new Gtk.Label (null);
-            comparison_hint.wrap = true;
-            comparison_hint.justify = Gtk.Justification.CENTER;
-            comparison_hint.max_width_chars = 36;
-            security.append (comparison_hint);
-            body.append (security);
+            encryption = new Gtk.Label (null);
+            encryption.halign = Gtk.Align.CENTER;
+            encryption.wrap = true;
+            encryption.justify = Gtk.Justification.CENTER;
+            encryption.max_width_chars = 24;
+            encryption.visible = false;
+            body.append (encryption);
 
             var controls = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             controls.halign = Gtk.Align.CENTER;
@@ -142,13 +126,8 @@ namespace Dc {
             hangup.clicked.connect (() => { close (); });
             controls.append (hangup);
             body.append (controls);
-            compare_keys = new Gtk.Button.with_label (_("Compare Message Keys"));
-            compare_keys.add_css_class ("flat");
-            compare_keys.halign = Gtk.Align.CENTER;
-            compare_keys.clicked.connect (() => {
-                MessageKeyComparison.show.begin (this, rpc, account_id, contact_id);
-            });
-            body.append (compare_keys);
+            verify_call = new CallVerificationButton ();
+            body.append (verify_call);
             layout.append (body);
             content = layout;
 
@@ -172,11 +151,26 @@ namespace Dc {
             }
         }
 
+        private bool check_chat (Json.Object? chat) {
+            if (chat == null || RpcParsers.parse_chat_kind (chat) != ChatKind.DIRECT)
+                return false;
+            // Core 2.71 only sends encrypted messages and dropped isEncrypted.
+            // A direct chat without a usable key still has canSend = false.
+            bool legacy = chat.has_member ("isEncrypted");
+            if (!json_bool (chat, legacy ? "isEncrypted" : "canSend")) return false;
+            encryption.label = legacy
+                ? _("This call and this chat are end-to-end encrypted.")
+                : _("This call and all your chats are end-to-end encrypted.");
+            encryption.visible = true;
+            return true;
+        }
+
         private async void load_peer () {
             try {
                 var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id, setup);
                 if (chat != null && active)
                     peer.label = json_str (chat, "name") ?? peer.label;
+                if (state == State.INCOMING) check_chat (chat);
             } catch (Error e) {}
             caller_loaded = true;
             if (state == State.INCOMING && alerts_enabled) notify_incoming_call ();
@@ -248,9 +242,8 @@ namespace Dc {
             answer.visible = next == State.INCOMING;
             mute.visible = next == State.CONNECTING || next == State.CONNECTED;
             camera_off.visible = next == State.CONNECTED && media != null && media.has_video ();
-            security.visible = next == State.CONNECTED;
-            if (!security.visible) call_code.label = "";
-            compare_keys.visible = next == State.CONNECTED && contact_id > 0;
+            if (next != State.CONNECTED) verify_call.set_code (null);
+            if (next == State.ENDED) encryption.visible = false;
             hangup.label = next == State.INCOMING ? _("Decline")
                 : next == State.ENDED ? _("Close") : _("Hang up");
             if (next == State.ENDED) hangup.remove_css_class ("destructive-action");
@@ -259,20 +252,14 @@ namespace Dc {
         }
 
         private void media_connected (string data) {
-            string? cipher, code;
-            if (!verification.check (data, incoming, out cipher, out code)) {
+            string? code;
+            if (!verification.check (data, incoming, null, out code)) {
                 finish (_("Call ended because the other device’s certificate did not match."), true);
                 return;
             }
-            algorithm.label = cipher != null ? _("Call encryption · DTLS-SRTP\n%s").printf (cipher)
-                : _("Call encryption · DTLS-SRTP\nCipher unavailable");
-            call_code.label = code ?? "";
-            call_code.visible = code != null;
-            comparison_hint.label = code != null
-                ? _("Compare all eight emojis in order over a separate trusted channel. If any differ, hang up.")
-                : _("This call is encrypted, but the verification emojis are unavailable.");
             update (State.CONNECTED, video && !media.has_video ()
                 ? _("Connected with audio only") : _("Connected"));
+            verify_call.set_code (code);
         }
 
         private void sync_mute () {
@@ -348,15 +335,9 @@ namespace Dc {
             try {
                 var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id, setup);
                 if (!active) return;
-                if (chat == null || !json_bool (chat, "isEncrypted") ||
-                    RpcParsers.parse_chat_kind (chat) != ChatKind.DIRECT) {
+                if (!check_chat (chat)) {
                     finish (_("Calls require an encrypted one-to-one chat"), false);
                     return;
-                }
-                if (chat.has_member ("contactIds")) {
-                    var contacts = chat.get_array_member ("contactIds");
-                    if (contacts.get_length () == 1)
-                        contact_id = (int) contacts.get_int_element (0);
                 }
                 string? offer = incoming ? (yield ringing_offer ()) : null;
                 if (!active || (incoming && offer == null)) return;
@@ -520,6 +501,37 @@ namespace Dc {
                 yield;
             }
             destroy ();
+        }
+    }
+
+    internal class CallVerificationButton : Gtk.Button {
+        private string? code;
+        private Adw.AlertDialog? dialog;
+
+        public CallVerificationButton () {
+            Object (label: _("Verify Call"), halign: Gtk.Align.CENTER, visible: false);
+            add_css_class ("flat");
+        }
+
+        public void set_code (string? code) {
+            if (this.code == code) return;
+            dialog?.close ();
+            dialog = null;
+            this.code = code;
+            visible = code != null;
+        }
+
+        public override void clicked () {
+            if (code == null || dialog != null) return;
+            dialog = new Adw.AlertDialog (_("Verify Call"),
+                _("If you both use Parla, compare these eight emojis in order over a separate trusted channel. Hang up if they don’t match."));
+            dialog.extra_child = verification_code_label (code);
+            dialog.add_response ("close", _("Close"));
+            dialog.close_response = "close";
+            dialog.closed.connect ((closed) => {
+                if (closed == dialog) dialog = null;
+            });
+            dialog.present (this);
         }
     }
 

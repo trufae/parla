@@ -95,7 +95,10 @@ namespace Dc {
             entry.is_muted = json_bool (obj, "isMuted");
             entry.is_contact_request = json_bool (obj, "isContactRequest");
             entry.chat_type = json_str (obj, "chatType") ?? "";
-            entry.is_encrypted = json_bool (obj, "isEncrypted");
+            // Core 2.71 omits isEncrypted. Calls also check canSend on the
+            // full direct chat before starting the media connection.
+            entry.is_encrypted = json_bool (obj, "isEncrypted")
+                || (entry.kind == ChatKind.DIRECT && !obj.has_member ("isEncrypted"));
             entry.can_leave_chat = ChatActions.can_leave (entry.chat_type,
                 entry.is_encrypted, json_bool (obj, "isSelfInGroup"),
                 entry.is_contact_request);

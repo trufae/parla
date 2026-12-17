@@ -285,13 +285,17 @@ backend gathers ICE candidates before each offer or answer and uses the relay's 
 configuration. Calling is available in encrypted one-to-one chats. Incoming
 events apply to the originating profile, including when another profile is open.
 
-**Call verification** appears in the connected call window. GStreamer reads
+The call window shows a short encryption notice after checking the direct
+chat. Core 2.71 omits `isEncrypted`, so Parla checks `canSend` on the full
+chat before starting media. Older versions must report `isEncrypted` as true.
+
+**Verify Call** opens the emoji comparison only on request. GStreamer reads
 the active SRTP encoder settings and the peer certificate from the DTLS
 decoder. WebKit and WebView2 use WebRTC transport statistics and can also
 read the certificate from the audio transport. Parla ends the call before
 unmuting if the observed SHA-256 fingerprint differs from the one in the
-remote description. Missing or ambiguous details leave the corresponding
-algorithm or comparison unavailable.
+remote description. If Parla cannot generate a code, it hides the button.
+Reconnecting or ending the call dismisses the comparison and clears the code.
 
 The eight call emojis encode 48 bits of SHA-256. The input is the string
 `Parla call verification v1`, the caller's DTLS certificate fingerprint and ICE
@@ -302,8 +306,8 @@ emoji table. The ICE fragments distinguish calls when certificates are reused.
 This compares the call endpoints without exporting private keys or SRTP keys.
 Compare all eight emojis in order over a separate trusted channel.
 
-**Compare Message Keys** is available from the contact details and during a
-call. Parla reads the two OpenPGP fingerprints from Core's
+**Compare Message Keys** is available from the contact details.
+Parla reads the two OpenPGP fingerprints from Core's
 `get_contact_encryption_info` and displays both the full fingerprints and an
 order-independent emoji code. Compare them in person or over a separate
 trusted channel. These ten emojis cover the messaging keys independently of

@@ -46,10 +46,13 @@ def fake_core():
             revision += 1
             result = {str(i): dict(id=i, name="Sender" if i == direct_chat else f"Chat {i}",
                                   chatType="Group" if i == 10 else "Single",
-                                  isEncrypted=i == direct_chat,
                                   summaryText2=f"Message {revision}",
                                   avatarPath=os.environ["PARLA_TEST_AVATAR"])
                       for i in params[1]}
+            # Core 2.71 omits isEncrypted. Keep a legacy negative case too.
+            for i in params[1]:
+                if i != direct_chat:
+                    result[str(i)]["isEncrypted"] = False
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
         elif method == "test_key_format":
@@ -57,7 +60,7 @@ def fake_core():
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Group", contactIds=[])
             if params == [2, 23]:
-                result.update(name="Background caller", chatType="Single", contactIds=[52], isEncrypted=True)
+                result.update(name="Background caller", chatType="Single", contactIds=[52], canSend=True)
             elif params[1] == direct_chat:
                 result.update(name="Sender", chatType="Single", contactIds=[42])
                 if key_format != "2.71":

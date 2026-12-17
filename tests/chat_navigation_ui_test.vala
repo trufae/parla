@@ -273,6 +273,15 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (window.current_chat_id == 22);
 }
 
+private Adw.AlertDialog? call_dialog (VoiceCall call) {
+    // libadwaita can use a separate window for a fixed-size voice call.
+    foreach (var top in Gtk.Window.list_toplevels ()) {
+        if (top.transient_for == call && top.visible)
+            return search_widget (top, typeof (Adw.AlertDialog)) as Adw.AlertDialog;
+    }
+    return call.visible_dialog as Adw.AlertDialog;
+}
+
 private async void check_background_call (Dc.Application app, Dc.Window window) {
     if (!VoiceCall.supported ()) return;
     assert (!window.settings.call_notifications_enabled);
@@ -291,16 +300,43 @@ private async void check_background_call (Dc.Application app, Dc.Window window) 
     assert (incoming != null && incoming.active && incoming.get_mapped ());
     assert (incoming.modal && incoming.transient_for == window);
     assert (search_widget (incoming, typeof (Gtk.Label), "Background caller") != null);
+    var encryption = search_widget (incoming, typeof (Gtk.Label),
+        _("This call and all your chats are end-to-end encrypted."));
+    assert (encryption != null && encryption.visible);
+    var verify = search_widget (incoming, typeof (CallVerificationButton)) as CallVerificationButton;
+    assert (verify != null && !verify.visible && call_dialog (incoming) == null);
+    assert (search_widget (incoming, typeof (Gtk.Button), _("Compare Message Keys")) == null);
     assert (search_widget (incoming, typeof (Gtk.Label),
         _("For profile %s").printf ("Secondary profile")) != null);
     assert (app.rpc.account_id == 1 && window.current_chat_id == 22);
 
     app.activate_action ("decline-call", new Variant ("(ii)", 1, 2329));
     assert (incoming.active);
+
+    // Supply a comparison code without a live microphone or a network call.
+    string code = "🐸 🐰 🎾 🍎\n🦋 🍒 🐵 💡";
+    verify.set_code (code);
+    assert (verify.visible && verify.label == _("Verify Call"));
+    assert (search_widget (incoming, typeof (Gtk.Label), code) == null);
+    verify.clicked ();
+    var dialog = call_dialog (incoming);
+    assert (dialog != null && dialog.heading == _("Verify Call"));
+    var emojis = dialog.extra_child as Gtk.Label;
+    assert (emojis.label == code && emojis.selectable && emojis.get_direction () == Gtk.TextDirection.LTR);
+    dialog.close ();
+    assert (verify.visible && call_dialog (incoming) == null);
+    verify.clicked ();
+    verify.set_code (null);
+    assert (!verify.visible && call_dialog (incoming) == null);
+    verify.set_code (code);
+    verify.clicked ();
+    assert (call_dialog (incoming) != null);
+
     try { yield app.rpc.call ("test_background_call_answered", Params.begin ().build ()); }
     catch (Error e) { error ("Resolve background call: %s", e.message); }
     for (int i = 0; i < 100 && incoming.active; i++) yield nap (20);
     assert (!incoming.active && !incoming.modal);
+    assert (!encryption.visible && !verify.visible && call_dialog (incoming) == null);
     assert (search_widget (incoming, typeof (Gtk.Label), _("Answered on another device")) != null);
     incoming.close ();
 }

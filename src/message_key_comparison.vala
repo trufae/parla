@@ -61,10 +61,6 @@ namespace Dc.MessageKeyComparison {
         }
 
         dialog.body = _("Ask your contact to open Compare Message Keys for this chat. In person or over a separate trusted channel, check that all ten emojis match in order.");
-        var code = new Gtk.Label (emoji_code (fingerprints[0], fingerprints[1]));
-        code.add_css_class ("title-1");
-        code.justify = Gtk.Justification.CENTER;
-        code.selectable = true;
         var full = new Gtk.Label (string.joinv ("\n\n", fingerprints));
         full.add_css_class ("monospace");
         full.selectable = true;
@@ -72,7 +68,7 @@ namespace Dc.MessageKeyComparison {
         var expander = new Gtk.Expander (_("Full fingerprints"));
         expander.child = full;
         var details = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
-        details.append (code);
+        details.append (verification_code_label (emoji_code (fingerprints[0], fingerprints[1])));
         details.append (expander);
         dialog.extra_child = details;
     }

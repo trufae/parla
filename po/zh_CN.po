@@ -697,7 +697,25 @@ msgstr "私聊"
 msgid " · End-to-end encrypted"
 msgstr " · 端到端加密"
 
-#: src/chat_info_dialog.vala:310 src/message_key_comparison.vala:39 src/voice_call.vala:145
+#: src/voice_call.vala:162
+msgid "This call and this chat are end-to-end encrypted."
+msgstr "本次通话和当前聊天均已端到端加密。"
+
+#: src/voice_call.vala:163
+msgid "This call and all your chats are end-to-end encrypted."
+msgstr "本次通话和所有聊天均已端到端加密。"
+
+#: src/voice_call.vala:512 src/voice_call.vala:526
+msgid "Verify Call"
+msgstr "验证通话"
+
+#: src/voice_call.vala:527
+msgid ""
+"If you both use Parla, compare these eight emojis in order over a "
+"separate trusted channel. Hang up if they don’t match."
+msgstr "如果双方都使用 Parla，请通过其他可信渠道依次核对这八个表情符号。如有不符，请挂断。"
+
+#: src/chat_info_dialog.vala:310 src/message_key_comparison.vala:39
 msgid "Compare Message Keys"
 msgstr "比对消息密钥"
 
@@ -719,7 +737,7 @@ msgid ""
 "over a separate trusted channel, check that all ten emojis match in order."
 msgstr "请对方在此聊天中打开“比对消息密钥”。请当面或通过其他可信渠道核对，确保十个表情符号及其顺序完全一致。"
 
-#: src/message_key_comparison.vala:72
+#: src/message_key_comparison.vala:68
 msgid "Full fingerprints"
 msgstr "完整指纹"
 

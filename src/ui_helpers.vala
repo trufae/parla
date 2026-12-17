@@ -75,6 +75,15 @@ namespace Dc {
         d.present (parent);
     }
 
+    internal static Gtk.Label verification_code_label (string code) {
+        var label = new Gtk.Label (code);
+        label.add_css_class ("title-1");
+        label.set_direction (Gtk.TextDirection.LTR);
+        label.justify = Gtk.Justification.CENTER;
+        label.selectable = true;
+        return label;
+    }
+
     // Vertically-centered flat button, shared by dialogs and header bars.
     public static Gtk.Button flat_button (string label, bool error = false) {
         var button = new Gtk.Button.with_label (label);
