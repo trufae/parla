@@ -22,6 +22,7 @@ account ID                 Select a configured profile
 chats [QUERY]              List chats
 messages CHAT_ID           Show the last 50 messages
 send CHAT_ID TEXT          Send a text message
+/set notracklinks[=on|off] Remove tracking parameters from outgoing links
 poll CHAT_ID [--public] [--multi|--quiz=N] QUESTION | OPTION | OPTION
 vote MSG_ID N[,N...]       Vote by option number
 unvote MSG_ID              Retract a vote
@@ -32,6 +33,27 @@ rpc METHOD [JSON_ARRAY]    Call the core directly (explicit account parameters)
 help                       Show commands
 quit                       Stop the core and exit
 """;
+
+private const string LINK_SETTING = "notracklinks";
+
+private string[] setting_parts (string arg) {
+    return arg.contains ("=") ? arg.split ("=", 2) : arg.split (" ", 2);
+}
+
+/* Both CLI modes use the same switch as Settings → Links in the GUI. */
+private string link_setting (SettingsManager settings, string[] parts) throws Error {
+    if (parts.length > 1) {
+        string value = parts[1].strip ();
+        if (value != "on" && value != "off")
+            throw new IOError.INVALID_ARGUMENT ("Expected notracklinks=on or notracklinks=off");
+        settings.save_clean_pasted_links (value == "on");
+    }
+    return LINK_SETTING + " = " + (settings.clean_pasted_links ? "on" : "off");
+}
+
+private string outgoing_text (CoreSession core, string text) {
+    return core.settings.clean_pasted_links ? Link.clean_text (text) : text;
+}
 
 private int positive_id (string value) throws Error {
     int id;
@@ -57,6 +79,12 @@ private async void command (CoreSession core, string line) throws Error {
     string arg = words.length > 1 ? words[1].strip () : "";
     switch (words[0]) {
     case "help": stdout.puts (HELP); return;
+    case "/set":
+        string[] parts = setting_parts (arg);
+        if (arg != "" && parts[0].strip ().down () != LINK_SETTING)
+            throw new IOError.INVALID_ARGUMENT ("Unknown setting: " + parts[0]);
+        stdout.printf ("%s\n", link_setting (core.settings, parts));
+        return;
     case "settings":
         stdout.printf ("Settings: %s\nAccounts: %s\nCore: %s\nAccount: %d\nDownload limit: %d\nStartup updates: %s\n",
             SettingsManager.get_config_path (), core.settings.effective_accounts_path (),
@@ -152,7 +180,7 @@ private async void command (CoreSession core, string line) throws Error {
         string[] parts = arg.split (" ", 2);
         if (parts.length < 2 || parts[1].strip () == "")
             throw new IOError.INVALID_ARGUMENT ("Usage: send CHAT_ID TEXT");
-        int id = yield rpc.send_msg (positive_id (parts[0]), parts[1]);
+        int id = yield rpc.send_msg (positive_id (parts[0]), outgoing_text (core, parts[1]));
         stdout.printf ("Sent %d\n", id);
         return;
     default: throw new IOError.INVALID_ARGUMENT ("Unknown command; type help");

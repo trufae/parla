@@ -331,6 +331,29 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/me waves **hello**")
         assert requests("send_msg")[-1]["params"][2]["text"] == "/me waves **hello**"
 
+        # A paste visibly loses the share token before Enter. Typed commands
+        # also clean their message bodies, while account links stay intact.
+        reel = "https://www.instagram.com/reel/Example-88-/"
+        tracked = reel + "?gwpx=c2hhcmU"
+        terminal.send("/set notr\t")
+        assert terminal.lines[-1].strip() == f"{chat_prompt} /set notracklinks"
+        terminal.send("on\r")
+        terminal.send(f"See \x1b[200~{tracked}\x1b[201~")
+        assert terminal.lines[-1].rstrip() == f"{chat_prompt} See {reel}"
+        terminal.send("\r")
+        assert requests("send_msg")[-1]["params"][2]["text"] == f"See {reel}"
+        terminal.command(f"/msg 10 {tracked}&img_index=2#comments")
+        assert requests("send_msg")[-1]["params"][2]["text"] == reel + "?img_index=2#comments"
+        terminal.command(f"/reply #42 {tracked}")
+        assert requests("send_msg")[-1]["params"][2]["text"] == reel
+        terminal.send(f"/account accept \x1b[200~{tracked}\x1b[201~")
+        assert terminal.lines[-1].rstrip() == f"{chat_prompt} /account accept {tracked}"
+        terminal.command("/set notracklinks=off")
+        terminal.send(f"\x1b[200~{tracked}\x1b[201~")
+        assert terminal.lines[-1].rstrip() == f"{chat_prompt} {tracked}"
+        terminal.send("\r")
+        assert requests("send_msg")[-1]["params"][2]["text"] == tracked
+
         # Pick an editable message, then update it with literal slashes/newlines.
         sent = len(requests("send_msg"))
         terminal.send("/ed\t")

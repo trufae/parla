@@ -140,6 +140,7 @@ Use "" to clear the name or status. Paste the text encoded in a QR code as LINK.
 /window next|prev|CHAT      Switch tabs or open a conversation
 /close, /part               Close this tab, preserving its draft
 /set [OPTION[=VALUE]]       Show or save terminal preferences
+/set notracklinks=on|off    Remove link trackers from messages (shared with GUI)
 /theme [NAME|reset]         List or save a theme; reset restores shipped colors
 /color [ROLE[=FG[:BG]]]     Show or save overrides; ROLE=inherit clears one
 /info                       Show current chat information
@@ -221,7 +222,7 @@ Image/file links use terminal hyperlinks.
         state.view.quit_requested.connect (() => terminal.close ());
         state.view.submitted.connect ((buffer, text) => submit.begin (state, buffer, text));
         state.view.private_submission.connect ((buffer, text) => private_account_input (text));
-        state.view.pasted.connect ((buffer, text) => attach_files (state, buffer, text));
+        state.view.pasted.connect ((buffer, text) => paste (state, buffer, text));
         state.view.contact_activated.connect ((contact) => open_chat (state, contact.id, contact.name));
         state.view.contact_pin_requested.connect ((contact, pinned) => pin_chat.begin (state, contact, pinned));
         state.view.account_activated.connect ((id) => select_account.begin (state, id));
@@ -1568,7 +1569,7 @@ Image/file links use terminal hyperlinks.
         edit.saving = true;
         update_status (state);
         try {
-            yield core.rpc.send_edit_request_for (state.id, edit.id, text);
+            yield core.rpc.send_edit_request_for (state.id, edit.id, outgoing_text (core, text));
             history.edit = null;
             if (!running) return;
             if (history.buffer.selected_message_count == 1 && history.buffer.selected_message_id == edit.id.to_string ())
@@ -1624,7 +1625,8 @@ Image/file links use terminal hyperlinks.
         if (!running) return;
         if (command == "/reply") {
             if (text == "") throw new IOError.INVALID_ARGUMENT ("Usage: /reply [@USER|#ID] TEXT");
-            yield core.rpc.send_msg_for (state.id, int.parse (buffer.id), text, null, null, message.id);
+            yield core.rpc.send_msg_for (state.id, int.parse (buffer.id), outgoing_text (core, text),
+                                         null, null, message.id);
             if (!running) return;
             if (buffer.selected_message_count == 1 && buffer.selected_message_id == message.id.to_string ())
                 buffer.select_message ("");
@@ -1797,10 +1799,13 @@ Image/file links use terminal hyperlinks.
         string[] result = {};
         if (words.length == 1) foreach (var command in COMMANDS) result += "/" + command;
         else if (words[0] == "/set") {
-            if (words.length == 2) foreach (var name in CliOptions.NAMES) result += "/set " + name;
-            else {
+            if (words.length == 2) {
+                foreach (var name in CliOptions.NAMES) result += "/set " + name;
+                result += "/set " + LINK_SETTING;
+            } else {
                 string[] values = {};
                 switch (words[1]) {
+                case LINK_SETTING:
                 case "chat_info": case "timestamps": case "markdown": case "nick_colors": case "contacts_grouped": values = { "on", "off" }; break;
                 case "contacts_sort": values = { "recent", "alphabetical" }; break;
                 case "time_format": values = { "%H:%M", "%H:%M:%S" }; break;
@@ -1875,14 +1880,19 @@ Image/file links use terminal hyperlinks.
     }
 
     private void setting (AccountState state, Buffer buffer, string arg) throws Error {
-        string[] parts = arg.contains ("=") ? arg.split ("=", 2) : arg.split (" ", 2);
+        string[] parts = setting_parts (arg);
         if (arg == "") {
             var text = new StringBuilder ("Terminal settings:\n");
             foreach (var name in CliOptions.NAMES) text.append_printf ("%s = %s\n", name, options.value (name));
+            text.append (link_setting (core.settings, parts));
             reply (state, text.str);
             return;
         }
         string name = parts[0].strip ().down ();
+        if (name == LINK_SETTING) {
+            reply (state, link_setting (core.settings, parts));
+            return;
+        }
         if (options.value (name) == "") throw new IOError.INVALID_ARGUMENT ("Unknown setting: " + name);
         if (parts.length == 1) { reply (state, name + " = " + options.value (name)); return; }
         options.change (name, parts[1].strip ());
@@ -1919,7 +1929,7 @@ Image/file links use terminal hyperlinks.
             reply (state, text.str);
             return;
         }
-        string[] parts = arg.contains ("=") ? arg.split ("=", 2) : arg.split (" ", 2);
+        string[] parts = setting_parts (arg);
         string role = parts[0].strip ().down ();
         string name = role == "theme" ? "theme" : "color_" + role;
         if (options.value (name) == "") throw new IOError.INVALID_ARGUMENT ("Unknown color role: " + role);
@@ -1959,6 +1969,20 @@ Image/file links use terminal hyperlinks.
             attachments += attachment;
         }
         return attachments;
+    }
+
+    private bool paste (AccountState state, Buffer buffer, string text) {
+        if (attach_files (state, buffer, text)) return true;
+        if (!core.settings.clean_pasted_links || !text.contains ("http")) return false;
+        // Show the cleaned URL in the draft. Leave non-message commands alone.
+        string prefix = buffer.editor.text.substring (0, buffer.editor.cursor) + text;
+        if (prefix.has_prefix ("/") && !prefix.has_prefix ("//") &&
+            !prefix.has_prefix ("/me ") && !prefix.has_prefix ("/msg ") &&
+            !prefix.has_prefix ("/reply ")) return false;
+        string cleaned = Link.clean_text (text);
+        if (cleaned == text) return false;
+        buffer.editor.insert (cleaned);
+        return true;
     }
 
     private bool attach_files (AccountState state, Buffer buffer, string text) {
@@ -2167,7 +2191,7 @@ Image/file links use terminal hyperlinks.
                     string[] args = arg.split (" ", 2);
                     if (args.length != 2 || args[1] == "") throw new IOError.INVALID_ARGUMENT ("Usage: /msg CHAT_ID TEXT");
                     var target = yield find_chat (state, args[0]);
-                    int sent = yield core.rpc.send_msg_for (state.id, target.id, args[1]);
+                    int sent = yield core.rpc.send_msg_for (state.id, target.id, outgoing_text (core, args[1]));
                     reply (state, "Sent %d to %s".printf (sent, target.name));
                     schedule_refresh ();
                     return;
@@ -2177,6 +2201,7 @@ Image/file links use terminal hyperlinks.
             string message = text.has_prefix ("//") ? text.substring (1) : text;
             if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation with /query or select a contact");
             if (history.sending_attachments) throw new IOError.PENDING ("An attachment send is still in progress");
+            message = outgoing_text (core, message);
             if (history.attachments.length > 0) {
                 yield send_attachments (state, history, message);
                 return;

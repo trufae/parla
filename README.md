@@ -247,6 +247,12 @@ Use `/copy` to pick messages, confirm with Enter, then run `/paste` in the
 destination chat. `/forward` opens the message picker and prompts for
 a destination chat. Use `/forward CHAT` or `/forward ACCOUNT_ID:CHAT` to send
 the current selection directly.
+
+Use `/set notracklinks=on` to remove known tracking parameters from
+outgoing links or `/set notracklinks=off` to keep them. Both the TUI and
+the plain REPL share this preference with **Remove Link Tracking** in the GUI.
+Run `/set notracklinks` to check the current value.
+
 `/theme` lists `default`, `ocean`, `forest`, `ember`, `ansi`, and `mono`;
 `/theme ocean` selects one. `/color ROLE=COLOR` saves an override, and
 `/color ROLE=inherit` clears it. `/theme reset` removes saved colors and restores

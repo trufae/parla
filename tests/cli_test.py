@@ -58,6 +58,24 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
     assert [params[2]["text"] for params in sent] == [text, "/me waves back"], sent
     assert settings.read_text(encoding="utf-8") == original  # Reading never rewrites GUI preferences.
 
+    # The REPL and GUI share both the switch and the cached filter list.
+    reel = "https://www.instagram.com/reel/Example-88-/"
+    tracked = reel + "?gwpx=c2hhcmU"
+    output = run(f"/set\nsend 10 {tracked}\n/set notracklinks=on\nsend 10 See {tracked}!\n")
+    assert "notracklinks = off" in output and "notracklinks = on" in output
+    calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()[1:-1]]
+    assert [c["params"][2]["text"] for c in calls if c["method"] == "send_msg"] == [tracked, f"See {reel}!"]
+    assert "future_setting=preserved" in settings.read_text(encoding="utf-8")
+    assert "notracklinks = on" in run("/set notracklinks\n")
+    settings.write_text(original + "clean_pasted_links=true\ntracking_filter_enabled=true\n"
+                        "tracking_filter_url=https://example.org/filter.txt\n", encoding="utf-8")
+    settings.with_name("tracking_filter.txt").write_text("||instagram.com^$removeparam=custom\n", encoding="utf-8")
+    output = run(f"send 10 {tracked}&custom=test\n/set notracklinks off\nsend 10 {tracked}&custom=test\n")
+    assert "notracklinks = off" in output
+    calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()[1:-1]]
+    assert [c["params"][2]["text"] for c in calls if c["method"] == "send_msg"] == [tracked, tracked + "&custom=test"]
+    settings.write_text(original, encoding="utf-8")
+
     output = run("/offline\naccount 1\nchats\n/online\nquit\n")
     assert "Mail sync paused for all accounts." in output, output
     assert "Mail sync enabled for all accounts." in output, output

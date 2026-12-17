@@ -168,6 +168,7 @@ core_sources = files(
   'src/message_search.vala',
   'src/message_deletion.vala',
   'src/chat_actions.vala',
+  'src/link.vala',
   'src/removeparam_filter.vala',
   'src/webxdc_security.vala',
   'src/account_backup.vala',
@@ -235,6 +236,10 @@ if get_option('cli') and not android
 endif
 
 if not android
+  link_cleaner_test = executable('link-cleaner-test', 'tests/link_cleaner_test.vala',
+    dependencies: parla_core_dep, install: false)
+  test('link-cleaner', link_cleaner_test)
+
   rpc_transport_test = executable(
     'rpc-transport-test', 'tests/rpc_transport_test.vala',
     dependencies: parla_core_dep,
@@ -338,7 +343,6 @@ sources = files(
   'src/call_media.vapi',
   'src/conversation_media_bar.vala',
   'src/compose_bar.vala',
-  'src/link.vala',
   'src/link_fetch.vala',
   'src/emoji.vala',
   'src/file_drop.vala',
@@ -618,17 +622,6 @@ save_folder_test = executable(
 )
 
 test('save-folder', save_folder_test)
-
-link_cleaner_test = executable(
-  'link-cleaner-test',
-  files('tests/link_cleaner_test.vala', 'src/link.vala',
-        'src/removeparam_filter.vala'),
-  dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'),
-                 dependency('gio-2.0')],
-  install: false,
-)
-
-test('link-cleaner', link_cleaner_test)
 
 link_preview_test = executable(
   'link-preview-test',

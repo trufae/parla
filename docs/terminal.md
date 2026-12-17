@@ -166,6 +166,7 @@ and shared with the GUI. Existing saved choices take precedence over defaults.
 /set message_layout=compact
 /set markdown=on
 /set nick_colors=on
+/set notracklinks=on
 /theme ocean
 /color status=white:blue
 /color selected_contact=white:blue
@@ -177,9 +178,19 @@ and shared with the GUI. Existing saved choices take precedence over defaults.
 /theme reset
 ```
 
-`/set` lists layout/printing options; `/set NAME` shows one value. Assignments
-accept either `NAME=VALUE` or `NAME VALUE`. Ctrl-G selects Contacts. While
-navigating the list, `g` toggles private/group sections, `a` toggles alphabetical
+`/set` lists preferences and `/set NAME` shows one value. Assignments
+accept either `NAME=VALUE` or `NAME VALUE`.
+
+`/set notracklinks=on` strips known tracking parameters when you paste
+links into a draft and when you send messages, replies, edits or captions.
+It also applies to `/msg` and the plain REPL's `send` command. Use
+`/set notracklinks=off` to keep links as entered. This switch defaults to
+off and shares the GUI's **Remove Link Tracking** setting in `settings.ini`.
+If you enabled a custom filter list in the GUI, the CLI uses the cached list
+in place of the built-in rules.
+
+Ctrl-G selects Contacts. While navigating the list, `g` toggles private/group
+sections, `a` toggles alphabetical
 and recent-message ordering, and `p` pins/unpins the selected conversation.
 `?` toggles a key guide above the list. Escape also dismisses the guide.
 Pinned chats stay first in either order. Press `/` to filter by name as
