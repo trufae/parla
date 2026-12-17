@@ -117,7 +117,7 @@ namespace Dc {
             scroll.child = content;
             box.append (scroll);
 
-            /* Same fullscreen viewer the conversation uses, overlaid on the
+            /* Same image viewer the conversation uses, overlaid on the
                dialog (the window-level one would be hidden behind it). */
             viewer = new ImageViewer ();
             viewer.set_window (window);
@@ -132,7 +132,7 @@ namespace Dc {
             var kc = new Gtk.EventControllerKey ();
             kc.propagation_phase = Gtk.PropagationPhase.CAPTURE;
             kc.key_pressed.connect ((kv, code, state) => {
-                if (viewer.visible) return viewer.handle_key (kv);
+                if (viewer.visible) return viewer.handle_key (kv, state);
                 return false;
             });
             ((Gtk.Widget) this).add_controller (kc);

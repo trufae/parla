@@ -81,6 +81,7 @@ namespace Dc {
         public bool show_notification_contents { get; set; default = true; }
         public bool minimize_to_tray { get; set; default = false; }
         public bool system_audio_player { get; set; default = false; }
+        public bool fullscreen_images { get; set; default = false; }
         public bool animate_stickers { get; set; default = true; }
         /* Only honored in builds with -Dwebxdc=true (Webxdc.AVAILABLE). */
         public bool webxdc_apps { get; set; default = true; }
@@ -258,6 +259,7 @@ namespace Dc {
             notifications_enabled = false;
 #endif
             system_audio_player = kf_bool (kf, "system_audio_player", false);
+            fullscreen_images = kf_bool (kf, "fullscreen_images", false);
             animate_stickers = kf_bool (kf, "animate_stickers", true);
             webxdc_apps = kf_bool (kf, "webxdc_apps", true);
             webxdc_realtime = kf_bool (kf, "webxdc_realtime", true);
@@ -458,6 +460,11 @@ namespace Dc {
         public void save_system_audio_player (bool v) {
             system_audio_player = v;
             save_bool ("system_audio_player", v);
+        }
+
+        public void save_fullscreen_images (bool v) {
+            fullscreen_images = v;
+            save_bool ("fullscreen_images", v);
         }
 
         public void save_animate_stickers (bool v) {

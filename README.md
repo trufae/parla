@@ -64,7 +64,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Emoji reactions** — quick-pick 👍 ❤️ 😂 😮 😢 👎 shown as badges on the message. Select your emoji again or choose **Remove reaction** in the message menu to un-react.
 - **Pinned messages** — pin any message in a chat; a pinned-messages bar at the top of the conversation lets you jump back to them.
 - **Reply previews** — quoted sender and text preview (capped at 3 lines) above the compose entry and inside bubbles.
-- **Inline image previews** with a full-screen viewer (click to open, right-click to save, Escape to close).
+- **Inline image previews** open in the window by default. For fullscreen viewing, enable **Settings → General → Chats → Open images in full screen**. Browse with the arrow keys or `h`, `j`, `k`, `l`. Right-click to save and press `Esc` or `q` to close.
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs. Packs accept regular image files.
 - **Voice calls on Linux, macOS and Windows** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
 - **Call verification** — once connected, the call window shows the negotiated encryption algorithm and eight emojis when your device provides the necessary details. Both callers using Parla can compare the emojis in order over a separate trusted channel. Hang up if any differ. **Compare Message Keys** checks the chat keys separately.

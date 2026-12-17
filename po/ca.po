@@ -3909,6 +3909,14 @@ msgstr ""
 "Si tanques la finestra, Parla continuarà en execució a la barra d'estat; les "
 "notificacions seguiran apareixent"
 
+#: src/settings_dialog.vala:410
+msgid "Open images in full screen"
+msgstr "Obre les imatges a pantalla completa"
+
+#: src/settings_dialog.vala:411
+msgid "Press Esc or q to close the image viewer"
+msgstr "Prem Esc o q per tancar el visor d'imatges"
+
 #: src/settings_dialog.vala:1115
 msgid "Animate Stickers"
 msgstr "Anima els adhesius"

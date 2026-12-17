@@ -1190,7 +1190,7 @@ namespace Dc {
             }
             apply_sidebar_mode (true);
 
-            /* Fullscreen image viewer overlay */
+            /* In-window image and video viewers */
             var image_overlay = new Gtk.Overlay ();
             image_overlay.child = toast_overlay;
             image_overlay.add_overlay (image_viewer.widget);
@@ -2493,19 +2493,20 @@ namespace Dc {
             }
         }
 
-        public async void save_attachment (string src_path, string? name) {
+        public async void save_attachment (string src_path, string? name,
+                                           Gtk.Window? parent = null) {
             var dialog = new Gtk.FileDialog ();
             dialog.initial_name = SaveFolder.attachment_name (name ?? src_path);
             try {
-                var dest = yield dialog.save (this, null);
+                var dest = yield dialog.save (parent ?? this, null);
                 if (dest == null) return;
                 var src_file = File.new_for_path (src_path);
                 yield src_file.copy_async (dest, FileCopyFlags.OVERWRITE,
                                            Priority.DEFAULT, null, null);
-                show_toast (_("File saved"));
+                show_toast (_("File saved"), parent);
             } catch (Error e) {
                 if (is_dialog_dismissal (e)) return;
-                show_toast (_("Save failed: ") + e.message);
+                show_toast (_("Save failed: ") + e.message, parent);
             }
         }
 
@@ -4143,10 +4144,9 @@ namespace Dc {
 
         private bool on_window_key_pressed (uint keyval, uint keycode,
                                             Gdk.ModifierType state) {
-            /* Image viewer handles its own keys (nav keys move; any
-             * other key closes). */
+            /* Keep viewer keys out of the chat and its shortcuts. */
             if (image_viewer.visible) {
-                return image_viewer.handle_key (keyval);
+                return image_viewer.handle_key (keyval, state);
             }
             if (video_player.visible) {
                 return video_player.handle_key (keyval);
@@ -4606,7 +4606,7 @@ namespace Dc {
             return toast;
         }
 
-        public void show_toast (string message) {
+        public void show_toast (string message, Gtk.Window? parent = null) {
             var toast = new Adw.Toast (message);
             toast.timeout = 4;
             /* The main overlay is invisible under a modal dialog; route
@@ -4616,7 +4616,8 @@ namespace Dc {
             var dialog = get_visible_dialog ();
             var modal_toasts = dialog != null
                 ? dialog.child as Adw.ToastOverlay : null;
-            (modal_toasts ?? toast_overlay).add_toast (toast);
+            var parent_toasts = parent != null ? parent.child as Adw.ToastOverlay : null;
+            (parent_toasts ?? modal_toasts ?? toast_overlay).add_toast (toast);
         }
 
         private Gtk.Box build_status_pill (Gtk.Button action, string css_class,

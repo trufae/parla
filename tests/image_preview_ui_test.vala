@@ -56,8 +56,28 @@ private void check_image_preview (string path) {
     assert (viewer.current_path == path);
     var picture = search_widget (viewer.widget, typeof (Gtk.Picture)) as Gtk.Picture;
     assert (picture != null && picture.paintable != null);
-    viewer.hide ();
+    foreach (uint key in new uint[] { Gdk.Key.a, Gdk.Key.Q, Gdk.Key.space,
+            Gdk.Key.Return, Gdk.Key.Tab, Gdk.Key.Shift_L, Gdk.Key.F1 }) {
+        assert (viewer.handle_key (key));
+        assert (viewer.current_path == path);
+    }
+    assert (viewer.handle_key (Gdk.Key.q, Gdk.ModifierType.CONTROL_MASK));
+    assert (viewer.visible);
+    assert (viewer.handle_key (Gdk.Key.Escape));
+    assert (!viewer.visible);
     assert (picture.paintable == null);
+}
+
+private void check_image_navigation (string first, string second) {
+    var viewer = new ImageViewer ();
+    viewer.show_list ({ first }, 0);
+    viewer.replace_list ({ first, second });
+    assert (viewer.handle_key (Gdk.Key.Right));
+    assert (viewer.current_path == second);
+    assert (viewer.handle_key (Gdk.Key.h));
+    assert (viewer.current_path == first);
+    assert (viewer.handle_key (Gdk.Key.q));
+    assert (!viewer.visible && viewer.current_path == null);
 }
 
 private Bytes preview_pixels (Gdk.Paintable paintable) {
@@ -183,6 +203,7 @@ public int run_image_preview_ui_test (string? attachment = null) {
         frame.save (png, "png");
         check_image_preview (gif);
         check_image_preview (png);
+        check_image_navigation (gif, png);
         if (attachment != null) {
             check_image_preview (attachment);
             if (AttachmentTypes.is_tgs (attachment)) {

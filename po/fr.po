@@ -3770,6 +3770,14 @@ msgid "Closing the window keeps Parla running in the status bar; notifications"
 msgstr "La fermeture de la fenêtre permet à Parla de fonctionner dans la barre"
 " d'état ; les notifications apparaissent toujours"
 
+#: src/settings_dialog.vala:410
+msgid "Open images in full screen"
+msgstr "Ouvrir les images en plein écran"
+
+#: src/settings_dialog.vala:411
+msgid "Press Esc or q to close the image viewer"
+msgstr "Appuyez sur Échap ou q pour fermer la visionneuse"
+
 #: src/settings_dialog.vala:373
 msgid "Animate Stickers"
 msgstr "Animer les autocollants"

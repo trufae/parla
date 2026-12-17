@@ -347,7 +347,7 @@ namespace Dc {
             var kc = new Gtk.EventControllerKey ();
             kc.propagation_phase = Gtk.PropagationPhase.CAPTURE;
             kc.key_pressed.connect ((kv, code, state) => {
-                if (viewer.visible) return viewer.handle_key (kv);
+                if (viewer.visible) return viewer.handle_key (kv, state);
                 if (player.visible) return player.handle_key (kv);
                 return false;
             });

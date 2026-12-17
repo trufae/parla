@@ -3748,6 +3748,14 @@ msgid ""
 "still appear"
 msgstr "关闭窗口后，Parla 会继续在状态栏中运行，通知也照常显示"
 
+#: src/settings_dialog.vala:410
+msgid "Open images in full screen"
+msgstr "全屏打开图片"
+
+#: src/settings_dialog.vala:411
+msgid "Press Esc or q to close the image viewer"
+msgstr "按 Esc 或 q 关闭图片查看器"
+
 #: src/settings_dialog.vala:373
 msgid "Animate Stickers"
 msgstr "自动播放贴纸动画"

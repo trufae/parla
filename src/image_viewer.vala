@@ -1,16 +1,17 @@
 namespace Dc {
 
     /**
-     * Fullscreen image overlay shown on top of the conversation.
-     * Supports navigating prev/next image in the current conversation
-     * via arrow keys, hjkl, or the floating circular buttons.
-     * Any other key or click closes the viewer.
+     * Image viewer shared by conversations, the gallery and chat info.
+     * Arrow keys, hjkl and the floating buttons navigate. Escape, q or
+     * a click outside the buttons closes the viewer.
      */
     public class ImageViewer : Object {
 
         public Gtk.Widget widget { get; private set; }
 
         private unowned Window? window = null;
+        private Gtk.Window? fullscreen_window;
+        private Gtk.Overlay? inline_parent;
         private Gtk.Picture picture;
         private Gtk.Button prev_btn;
         private Gtk.Button next_btn;
@@ -83,7 +84,7 @@ namespace Dc {
         }
 
         private void toast (string text) {
-            if (window != null) window.show_toast (text);
+            if (window != null) window.show_toast (text, fullscreen_window);
         }
 
         public void show_list (string[] image_paths, int start_index,
@@ -94,8 +95,40 @@ namespace Dc {
             this.index = start_index;
             tgs_path = selected_is_tgs ? paths[index] : null;
             if (!load_current ()) return;
+            if (!visible && window != null && window.settings.fullscreen_images)
+                open_fullscreen ();
             widget.visible = true;
+            if (fullscreen_window != null) fullscreen_window.present ();
             widget.grab_focus ();
+        }
+
+        /* A dialog constrains its overlay even if the main window fills
+           the screen. Move the same viewer into a temporary toplevel so
+           the original window and dialog keep their size and state. */
+        private void open_fullscreen () {
+            inline_parent = widget.get_parent () as Gtk.Overlay;
+            if (inline_parent != null) inline_parent.remove_overlay (widget);
+
+            fullscreen_window = new Gtk.Window ();
+            fullscreen_window.title = _("View image");
+            fullscreen_window.transient_for = window;
+            fullscreen_window.destroy_with_parent = true;
+            fullscreen_window.modal = true;
+            fullscreen_window.decorated = false;
+            fullscreen_window.child = new Adw.ToastOverlay () { child = widget };
+            fullscreen_window.close_request.connect (() => {
+                hide ();
+                return true;
+            });
+            var keys = new Gtk.EventControllerKey ();
+            keys.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+            keys.key_pressed.connect ((keyval, code, state) => handle_key (keyval, state));
+            ((Gtk.Widget) fullscreen_window).add_controller (keys);
+            var surface = window.get_surface ();
+            var monitor = surface != null
+                ? window.get_display ().get_monitor_at_surface (surface) : null;
+            if (monitor != null) fullscreen_window.fullscreen_on_monitor (monitor);
+            else fullscreen_window.fullscreen ();
         }
 
         /**
@@ -126,8 +159,39 @@ namespace Dc {
             }
         }
 
+        private static void close_fullscreen (Gtk.Window viewer) {
+#if MACOS
+            /* AppKit can ignore an exit request during the entry animation.
+               Hide immediately and retry for up to a second so it can
+               restore the native frame before we destroy the GDK surface. */
+            viewer.unfullscreen ();
+            if (viewer.is_fullscreen ()) {
+                viewer.modal = false;
+                MacosTray.set_native_window_alpha (viewer, 0);
+                int retries = 10;
+                Timeout.add (100, () => {
+                    if (!viewer.get_mapped ()) return Source.REMOVE;
+                    if (viewer.is_fullscreen ()) viewer.unfullscreen ();
+                    if (viewer.is_fullscreen () && --retries > 0) return Source.CONTINUE;
+                    viewer.destroy ();
+                    return Source.REMOVE;
+                });
+                return;
+            }
+#endif
+            viewer.destroy ();
+        }
+
         public void hide () {
             widget.visible = false;
+            if (fullscreen_window != null) {
+                ((Adw.ToastOverlay) fullscreen_window.child).child = null;
+                fullscreen_window.child = null;
+                close_fullscreen (fullscreen_window);
+                fullscreen_window = null;
+                if (inline_parent != null) inline_parent.add_overlay (widget);
+                inline_parent = null;
+            }
             picture.paintable = null;
             paths = {};
             index = -1;
@@ -135,13 +199,14 @@ namespace Dc {
             update_nav_buttons ();
         }
 
-        /**
-         * Called by Window's key handler while the viewer is visible.
-         * Returns true if the event was handled by the viewer (either
-         * navigation or closing). Any non-navigation key closes.
-         */
-        public bool handle_key (uint keyval) {
+        /* Consume unrelated keys too, so they cannot reach the composer. */
+        public bool handle_key (uint keyval, Gdk.ModifierType state = 0) {
             switch (keyval) {
+            case Gdk.Key.Escape:
+            case Gdk.Key.q:
+                if ((state & Gtk.accelerator_get_default_mod_mask ()) == 0)
+                    hide ();
+                break;
             case Gdk.Key.Left:
             case Gdk.Key.h:
             case Gdk.Key.H:
@@ -149,7 +214,7 @@ namespace Dc {
             case Gdk.Key.K:
             case Gdk.Key.Up:
                 go_prev ();
-                return true;
+                break;
             case Gdk.Key.Right:
             case Gdk.Key.l:
             case Gdk.Key.L:
@@ -157,9 +222,8 @@ namespace Dc {
             case Gdk.Key.J:
             case Gdk.Key.Down:
                 go_next ();
-                return true;
+                break;
             }
-            hide ();
             return true;
         }
 
@@ -212,7 +276,7 @@ namespace Dc {
             var save_btn = new PopoverButton (popover, _("Save image"));
             save_btn.selected.connect (() => {
                 if (window != null) window.save_attachment.begin (
-                    path, Path.get_basename (path));
+                    path, Path.get_basename (path), fullscreen_window);
             });
             vbox.append (save_btn);
 

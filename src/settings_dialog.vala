@@ -406,6 +406,11 @@ namespace Dc {
 
             behavior_group.add (audio_row);
             behavior_group.add (transcription_row);
+            add_switch_row (behavior_group,
+                _("Open images in full screen"),
+                _("Press Esc or q to close the image viewer"),
+                app_window.settings.fullscreen_images,
+                app_window.settings.save_fullscreen_images);
             behavior_group.add (sticker_row);
         }
 

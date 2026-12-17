@@ -3903,6 +3903,14 @@ msgstr ""
 "Draai Parla op de achtergrond en toon een pictogram op de statusbalk, "
 "evenals meldingen"
 
+#: src/settings_dialog.vala:410
+msgid "Open images in full screen"
+msgstr "Afbeeldingen op volledig scherm openen"
+
+#: src/settings_dialog.vala:411
+msgid "Press Esc or q to close the image viewer"
+msgstr "Druk op Esc of q om de afbeeldingsviewer te sluiten"
+
 #: src/settings_dialog.vala:1115
 msgid "Animate Stickers"
 msgstr "Stickers voorzien van animaties"

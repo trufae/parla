@@ -121,7 +121,65 @@ private async Adw.ActionRow? find_profile_action (Dc.Window window, Conversation
     return null;
 }
 
+private async void check_profile_image_viewer (Dc.Window window) {
+    var profile = window.visible_dialog as ChatInfoDialog;
+    var avatar = search_widget (profile, typeof (Gtk.Button), _("View image")) as Gtk.Button;
+    var viewer = profile.child.get_last_child ();
+    assert (avatar != null && viewer.has_css_class ("image-viewer-overlay"));
+    var parent = viewer.get_parent ();
+    avatar.clicked ();
+    var fullscreen = viewer.get_root () as Gtk.Window;
+    assert (fullscreen != null && fullscreen.transient_for == window && fullscreen.modal);
+    // Bare Xvfb has no window manager to honor fullscreen requests.
+    // On macOS, also check the actual transition and the dialog bounds.
+    if (Platform.is_macos ()) {
+        for (int i = 0; i < 100 && (!fullscreen.is_fullscreen ()
+                || viewer.get_width () <= profile.get_width ()); i++) yield nap (20);
+        assert (fullscreen.is_fullscreen () && viewer.get_width () > profile.get_width ());
+    }
+    assert (viewer.get_mapped () && !profile.can_close);
+    var controllers = fullscreen.observe_controllers ();
+    Gtk.EventControllerKey? keys = null;
+    for (uint i = 0; i < controllers.get_n_items (); i++) {
+        keys = controllers.get_item (i) as Gtk.EventControllerKey;
+        if (keys != null && keys.propagation_phase == Gtk.PropagationPhase.CAPTURE) break;
+    }
+    assert (keys != null && keys.key_pressed (Gdk.Key.x, 0, 0));
+    assert (viewer.visible && !profile.can_close);
+    assert (keys.key_pressed (Gdk.Key.q, 0, 0));
+    for (int i = 0; i < 100 && fullscreen.get_mapped (); i++) yield nap (20);
+    assert (!fullscreen.get_mapped ());
+    assert (!viewer.visible && viewer.get_parent () == parent);
+    assert (profile.can_close && window.visible_dialog == profile);
+
+    // A window manager close during startup must also restore the overlay.
+    avatar.clicked ();
+    var reopened = viewer.get_root () as Gtk.Window;
+    assert (reopened != window && reopened != fullscreen);
+    reopened.close ();
+    for (int i = 0; i < 100 && reopened.get_mapped (); i++) yield nap (20);
+    assert (!reopened.get_mapped ());
+    assert (!viewer.visible && viewer.get_parent () == parent && profile.can_close);
+
+    window.settings.save_fullscreen_images (false);
+    avatar.clicked ();
+    assert (viewer.get_root () == window && viewer.visible && !profile.can_close);
+    profile.close ();
+    assert (!viewer.visible && profile.can_close && window.visible_dialog == profile);
+}
+
 private async void check_contact_profile (Dc.Application app, Dc.Window window) {
+    var preferences = new SettingsDialog (window, app.rpc);
+    preferences.present (window);
+    var row = retry_widget (preferences, _("Open images in full screen")) as Adw.ActionRow;
+    var toggle = row.activatable_widget as Gtk.Switch;
+    assert (!toggle.active && !window.settings.fullscreen_images);
+    toggle.active = true;
+    var restored = new SettingsManager ();
+    restored.load ();
+    assert (window.settings.fullscreen_images && restored.fullscreen_images);
+    preferences.close ();
+
     window.settings.save_bubble_avatar_display (BubbleAvatarDisplay.BOTH);
     var group = window.current_view ();
     string tooltip = _("View profile for %s").printf ("Sender");
@@ -130,6 +188,7 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     var start = yield find_profile_action (window, group, _("Start Chat"));
     assert (start != null);
     assert (search_widget (window.visible_dialog, typeof (Gtk.Label), "sender@example.org") != null);
+    yield check_profile_image_viewer (window);
     assert (window.current_chat_id == 10 && window.chat_store.get_n_items () == 12);
     start.activated ();
     for (int i = 0; i < 100 && window.current_chat_id != 22; i++) yield nap (20);
@@ -304,6 +363,6 @@ public int run_chat_navigation_window_test () {
     var loop = new MainLoop ();
     check_chat_navigation_window.begin (app, window, () => { loop.quit (); });
     loop.run ();
-    stdout.printf ("Chat window: navigation, draft/focus, compact preference and contact profile passed.\n");
+    stdout.printf ("Chat navigation, drafts, contact profiles and fullscreen images passed.\n");
     return 0;
 }
