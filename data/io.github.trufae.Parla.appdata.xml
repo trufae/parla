@@ -55,6 +55,22 @@
     <name translate="no">pancake</name>
   </developer>
   <releases>
+    <release version="0.13.0" date="2026-12-18">
+      <description>
+        <ul>
+          <li>Voice/Video calls</li>
+          <li>Compare keys with emojis</li>
+          <li>Add native polls baked by polls.webxdc</li>
+          <li>Support Lottie sitckers</li>
+          <li>Open images in full screen</li>
+          <li>Improved chat scroll</li>
+          <li>Improved notrack links filters</li>
+          <li>Fix @mention suggestions</li>
+          <li>Fix disconnects when saving drafts with images</li>
+          <li>Update Chatmail Core to 2.71.0 and fix invites, device transfers and disappearing messages</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.12.0" date="2026-12-10">
       <description>
         <ul>

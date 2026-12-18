@@ -4,7 +4,7 @@
 project(
   'parla',
   ['vala', 'c'],
-version : '0.12.0',
+version : '0.13.0',
   meson_version : '>= 0.59.0',
   default_options : ['werror=true', 'cpp_std=c++17']
 )
