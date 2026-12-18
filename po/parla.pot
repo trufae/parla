@@ -1428,6 +1428,10 @@ msgstr ""
 msgid "Attach File…"
 msgstr ""
 
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr ""
+
 #: src/compose_bar.vala:1653
 msgid "Share Contact…"
 msgstr ""
@@ -4652,6 +4656,10 @@ msgstr ""
 
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
+msgstr ""
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
 msgstr ""
 
 #: src/webxdc_manager_dialog.vala:545

@@ -412,10 +412,14 @@ voting ID for each poll.
 ## Webxdc apps (experimental)
 
 [Webxdc](https://webxdc.org/) apps are small offline web apps attached to
-Delta Chat messages. Support is experimental and enabled at build time by
-default. Embedding a browser engine adds a large dependency and a significant
-attack surface, so it can be disabled at runtime under
-**Settings → Advanced → In-Chat Apps**.
+Delta Chat messages. To share one, click the paperclip in a chat and choose
+**Attach App…**. This opens the same list as **Menu → Apps**. Select an app
+and click **Post to Current Chat** to send a fresh copy without launching
+it. Your draft stays in the composer.
+
+Support is experimental and enabled at build time by default. Embedding a
+browser engine adds a large dependency and a significant attack surface,
+so it can be disabled at runtime under **Settings → Advanced → In-Chat Apps**.
 
 That settings section also controls Internet access, WebAssembly, WebGL,
 web developer tools, and WebKitGTK hardware acceleration for mini-apps. These

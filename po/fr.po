@@ -1479,6 +1479,10 @@ msgstr "Message"
 msgid "Attach File…"
 msgstr "Joindre un fichier…"
 
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr "Joindre une application…"
+
 #: src/compose_bar.vala:1653
 msgid "Share Contact…"
 msgstr "Partager le contact…"
@@ -4747,6 +4751,10 @@ msgstr "Vu pour la première fois %s"
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
 msgstr "Demande un accès à Internet"
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
+msgstr "Publier dans la discussion en cours"
 
 #: src/webxdc_manager_dialog.vala:545
 msgid "Run"

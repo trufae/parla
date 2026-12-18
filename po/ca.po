@@ -1388,6 +1388,10 @@ msgstr "Edita el missatge…"
 msgid "Message"
 msgstr "Missatge"
 
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr "Adjunta una aplicació…"
+
 #: src/compose_bar.vala:1621
 msgid "Select files to attach"
 msgstr "Selecciona els fitxers que vols adjuntar"
@@ -4897,6 +4901,10 @@ msgstr "Vista per primera vegada el %s"
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
 msgstr "Sol·licita accés a internet"
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
+msgstr "Publica al xat actual"
 
 #: src/webxdc_manager_dialog.vala:545
 msgid "Run"

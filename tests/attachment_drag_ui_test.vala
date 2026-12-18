@@ -212,6 +212,64 @@ private async Json.Object wait_for_attachment_call (RpcClient rpc, uint index,
     error ("Timed out waiting for %s", method);
 }
 
+private async WebxdcManagerDialog open_test_app (Dc.Window window) {
+    for (int i = 0; i < 100 && window.visible_dialog == null; i++) yield nap (20);
+    var apps = window.visible_dialog as WebxdcManagerDialog;
+    assert (apps != null);
+    for (int i = 0; i < 100; i++) {
+        var title = search_widget (apps, typeof (Gtk.Label), "Test app");
+        if (title != null && title.get_mapped ()) {
+            ((Adw.ActionRow) title.get_ancestor (typeof (Adw.ActionRow))).activated ();
+            return apps;
+        }
+        yield nap (20);
+    }
+    error ("Test app missing from Apps");
+}
+
+private async void check_post_app (RpcClient rpc, Dc.Window window) throws Error {
+    var view = window.current_view ();
+    var composer = search_widget (view, typeof (ComposeBar));
+    var editor = (Gtk.TextView) search_widget (composer, typeof (Gtk.TextView));
+    editor.buffer.text = "Keep this draft";
+    uint next = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ().get_length ();
+    var clip = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), _("Attach file"));
+    clip.clicked ();
+    var attach = (Gtk.Button) search_widget (clip, typeof (PopoverButton), _("Attach App…"));
+    assert (attach != null && attach.sensitive);
+    attach.clicked ();
+    var apps = yield open_test_app (window);
+    var post = (Gtk.Button) search_widget (apps, typeof (Gtk.Button), _("Post to Current Chat"));
+    assert (post != null && post.sensitive);
+    post.clicked ();
+
+    // Send a fresh copy from chat 11 to chat 10, without consuming the draft.
+    var sent = yield wait_for_attachment_call (rpc, next++, "send_msg");
+    var args = sent.get_array_member ("params");
+    assert (args.get_int_element (0) == 1 && args.get_int_element (1) == 10);
+    var data = args.get_object_element (2);
+    assert (data.get_string_member ("file") == Environment.get_variable ("PARLA_TEST_APP"));
+    assert (data.get_string_member ("filename") == "test.xdc");
+    assert (data.get_string_member ("viewtype") == "Webxdc" && data.get_null_member ("text"));
+    yield wait_for_attachment_call (rpc, next++, "get_message");
+    for (int i = 0; i < 100 && (window.visible_dialog != null ||
+            find_message (view.messages, 200) == null); i++) yield nap (20);
+    assert (window.visible_dialog == null && window.current_view () == view);
+    assert (find_message (view.messages, 200).is_webxdc ());
+    assert (editor.buffer.text == "Keep this draft");
+
+    // Opening Apps from the main menu must also respect the original target.
+    window.activate_action_variant ("win.webxdc-apps", null);
+    apps = yield open_test_app (window);
+    post = (Gtk.Button) search_widget (apps, typeof (Gtk.Button), _("Post to Current Chat"));
+    assert (post != null);
+    window.clear_chat_view ();
+    post.clicked ();
+    assert (window.visible_dialog is Adw.AlertDialog);
+    var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+    assert (calls.get_length () == next);
+}
+
 private async void check_forward_drop (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 200 && window.chat_store.get_n_items () != 3; i++)
@@ -310,12 +368,14 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (args.get_string_element (6) == "Image");
         var send = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), "Send message");
         send.clicked ();
+        yield wait_for_attachment_call (app.rpc, next++, "remove_draft");
         sent = yield wait_for_attachment_call (app.rpc, next, "send_msg");
         data = sent.get_array_member ("params").get_object_element (2);
         assert (data.get_string_member ("file") == image && data.get_string_member ("viewtype") == "Image");
         for (int i = 0; i < 60 && find_message (view.messages, 100) == null; i++) yield nap (50);
         assert (find_message (view.messages, 100) != null);
         yield check_photo_mosaics (view, image);
+        yield check_post_app (app.rpc, window);
     } catch (Error e) {
         error ("Forward drop: %s", e.message);
     }
@@ -334,6 +394,6 @@ public int run_forward_drop_ui_test () {
     var loop = new MainLoop ();
     check_forward_drop.begin (app, window, () => { loop.quit (); });
     loop.run ();
-    stdout.printf ("Forward drops, photo draft autosave, sending and mosaic layout passed.\n");
+    stdout.printf ("Forward drops, photo drafts, mosaic layout and posting apps passed.\n");
     return 0;
 }

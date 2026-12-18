@@ -1465,6 +1465,10 @@ msgstr "消息"
 msgid "Attach File…"
 msgstr "添加附件…"
 
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr "附加应用…"
+
 #: src/compose_bar.vala:1653
 msgid "Share Contact…"
 msgstr "分享联系人…"
@@ -4718,6 +4722,10 @@ msgstr "首次出现于 %s"
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
 msgstr "请求访问互联网"
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
+msgstr "发送到当前聊天"
 
 #: src/webxdc_manager_dialog.vala:545
 msgid "Run"

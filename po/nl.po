@@ -1393,6 +1393,10 @@ msgstr "Bericht bewerken…"
 msgid "Message"
 msgstr "Bericht"
 
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr "App toevoegen…"
+
 #: src/compose_bar.vala:1621
 msgid "Select files to attach"
 msgstr "Kies bijlagen om toe te voegen"
@@ -4878,6 +4882,10 @@ msgstr "Voor het eerst gezien op %s"
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
 msgstr "Internettoegang vereist"
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
+msgstr "Plaatsen in huidig gesprek"
 
 #: src/webxdc_manager_dialog.vala:545
 msgid "Run"

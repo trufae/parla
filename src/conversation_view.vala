@@ -2693,7 +2693,7 @@ namespace Dc {
         private void on_send_message (string text, string? file_path,
                                       string? file_name, int quote_msg_id,
                                       string? view_type, bool temporary) {
-            queue_send (new PendingSend (
+            queue_composed_message (new PendingSend (
                 text, file_path, file_name, quote_msg_id, view_type, temporary));
         }
 
@@ -2701,8 +2701,19 @@ namespace Dc {
            the recording; the message still goes out as a Voice message. */
         private void on_send_voice_message (string file_path, string text,
                                             int quote_msg_id, bool temporary) {
-            queue_send (new PendingSend (text, file_path,
+            queue_composed_message (new PendingSend (text, file_path,
                 ComposeBar.VOICE_FILE_NAME, quote_msg_id, "Voice", temporary));
+        }
+
+        /* Polls and apps are sent separately and leave the draft intact. */
+        private void queue_composed_message (PendingSend job) {
+            discard_pending_draft_save ();
+            remove_draft.begin ();
+            queue_send (job);
+        }
+
+        internal void post_webxdc (Message app) {
+            queue_send (new PendingSend ("", app.file_path, app.file_name, 0, "Webxdc"));
         }
 
         private void on_send_poll (PollDraft draft, int quote_msg_id) {
@@ -2713,11 +2724,6 @@ namespace Dc {
 
         private void queue_send (PendingSend job) {
             job.account_id = rpc.account_id;
-            /* A poll is sent separately and leaves any draft in the composer. */
-            if (job.poll == null) {
-                discard_pending_draft_save ();
-                remove_draft.begin ();
-            }
             send_queue.push_tail (job);
             process_send_queue.begin ();
         }
@@ -2914,8 +2920,8 @@ namespace Dc {
                 || "unknown method" in msg;
         }
 
-        private bool can_accept_file_attachment () {
-            return !selection_mode && !is_contact_request &&
+        internal bool can_accept_file_attachment () {
+            return !closed && !selection_mode && !is_contact_request &&
                 compose_bar.can_accept_attachment ();
         }
 

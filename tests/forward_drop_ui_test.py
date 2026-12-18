@@ -21,7 +21,7 @@ def fake_core():
         result = None
         if method == "get_next_event":
             continue
-        if method in ("forward_messages", "get_message", "send_msg") or (
+        if method in ("forward_messages", "get_message", "send_msg", "remove_draft") or (
                 method == "misc_set_draft" and params[3] is not None):
             calls.append(request)
         if method == "forward_messages" and fail:
@@ -36,7 +36,7 @@ def fake_core():
         elif method == "get_system_info":
             result = {}
         elif method == "get_all_accounts":
-            result = [dict(id=1)]
+            result = [dict(id=1, kind="Configured")]
         elif method == "is_configured":
             result = True
         elif method == "get_chatlist_entries":
@@ -51,8 +51,18 @@ def fake_core():
                           chatType="Single", contactIds=[])
         elif method == "get_message_ids":
             result = [42] if params[1] == 10 else []
+        elif method == "get_chat_media":
+            assert params == [1, None, "Webxdc", None, None], params
+            result = [80]
+        elif method == "get_webxdc_info":
+            result = dict(name="Test app")
         elif method in ("get_messages", "get_message"):
             def message(i):
+                if i in (80, 200):
+                    return dict(kind="message", id=i, chatId=11 if i == 80 else 10,
+                                text="Original caption" if i == 80 else None,
+                                timestamp=1700000200, state=16, viewType="Webxdc",
+                                file=os.environ["PARLA_TEST_APP"], fileName="test.xdc")
                 return dict(id=i, chatId=10, text="Picture caption",
                             timestamp=1700000000, state=16, viewType="Image",
                             file=os.environ["PARLA_TEST_IMAGE"], fileName=Path(os.environ["PARLA_TEST_IMAGE"]).name,
@@ -60,7 +70,7 @@ def fake_core():
             result = ({str(i): message(i) for i in params[1]}
                       if method == "get_messages" else message(params[1]))
         elif method == "send_msg":
-            result = 100
+            result = 200 if params[2]["viewtype"] == "Webxdc" else 100
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":
@@ -89,8 +99,10 @@ def check_ui(binary):
                           + chunk(b"IHDR", struct.pack(">2I5B", 64, 64, 8, 2, 0, 0, 0))
                           + chunk(b"IDAT", zlib.compress((b"\0" + bytes((40, 90, 160)) * 64) * 64))
                           + chunk(b"IEND", b""))
+        app = root / "blob.xdc"
+        app.write_bytes(b"test app")
         env = dict(os.environ, PARLA_RPC_SERVER=str(wrapper), GTK_A11Y="none",
-                   PARLA_TEST_IMAGE=str(image))
+                   PARLA_TEST_IMAGE=str(image), PARLA_TEST_APP=str(app))
         for name in ("CONFIG", "DATA", "CACHE", "STATE"):
             env[f"XDG_{name}_HOME"] = str(root / name.lower())
         subprocess.run([str(Path(binary).resolve()), "--forward-drop-ui"],

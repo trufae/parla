@@ -6,8 +6,8 @@ namespace Dc {
      * the people who used it and a favorite star; activating an app pushes
      * an appstore-like detail page with the icon, description, author,
      * first-seen date, the users' avatars and the chats it ran in. From
-     * there the app can be started ("Run" continues an existing chat or
-     * shares it into a fresh one via the contact list) or saved to disk.
+     * there the app can be posted to the current chat, started in an
+     * existing or new chat, or saved to disk.
      * Favorites persist in a keyfile next to settings.ini and sort first.
      */
     public class WebxdcManagerDialog : Adw.Dialog {
@@ -44,6 +44,8 @@ namespace Dc {
 
         private unowned Window app_window;
         private RpcClient rpc;
+        private int target_account_id;
+        private int target_chat_id;
 
         private Adw.NavigationView nav;
         private Gtk.SearchEntry search_entry;
@@ -57,6 +59,8 @@ namespace Dc {
         public WebxdcManagerDialog (Window window, RpcClient rpc) {
             this.app_window = window;
             this.rpc = rpc;
+            target_account_id = rpc.account_id;
+            target_chat_id = window.current_chat_id;
             this.title = _("Apps");
             this.content_width = 560;
             this.content_height = 620;
@@ -539,11 +543,19 @@ namespace Dc {
             head.append (star);
             box.append (head);
 
-            /* Actions: Run continues an existing chat or picks a contact;
-               the rest mirror the message-card options. */
+            /* Keep the chat action on its own line on narrow screens. */
+            bool can_post = post_target () != null;
+            if (can_post) {
+                var post_btn = new Gtk.Button.with_label (_("Post to Current Chat"));
+                post_btn.add_css_class ("suggested-action");
+                post_btn.add_css_class ("pill");
+                post_btn.clicked.connect (() => { post_to_chat (entry); });
+                box.append (post_btn);
+            }
+
             var actions = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             var run_btn = new Gtk.Button.with_label (_("Run"));
-            run_btn.add_css_class ("suggested-action");
+            if (!can_post) run_btn.add_css_class ("suggested-action");
             run_btn.add_css_class ("pill");
             run_btn.clicked.connect (() => { show_run_menu (run_btn, entry); });
             actions.append (run_btn);
@@ -705,7 +717,28 @@ namespace Dc {
             app_window.run_webxdc_instance.begin (inst.account_id, inst.msg);
         }
 
-        private AppInstance? local_instance (AppEntry entry) {
+        /* A notification can change the active chat while Apps is open. */
+        private ConversationView? post_target () {
+            if (rpc.account_id != target_account_id ||
+                app_window.current_chat_id != target_chat_id) return null;
+            var view = app_window.current_view ();
+            return view != null && view.get_mapped () && view.can_accept_file_attachment ()
+                ? view : null;
+        }
+
+        private void post_to_chat (AppEntry entry) {
+            var view = post_target ();
+            if (view == null) {
+                show_error (this, _("Attach failed: chat is unavailable"));
+                return;
+            }
+            var inst = require_local_instance (entry);
+            if (inst == null) return;
+            view.post_webxdc (inst.msg);
+            this.close ();
+        }
+
+        private AppInstance? require_local_instance (AppEntry entry) {
             /* Prefer the active profile: sending and running then need no
                profile switch. */
             for (uint i = 0; i < entry.instances.length; i++) {
@@ -718,27 +751,20 @@ namespace Dc {
                     return entry.instances[i];
                 }
             }
+            show_error (this, _("The app file has not been downloaded yet"));
             return null;
         }
 
         private async void save_app (AppEntry entry) {
-            var inst = local_instance (entry);
-            if (inst == null) {
-                app_window.show_toast (
-                    _("The app file has not been downloaded yet"));
-                return;
-            }
+            var inst = require_local_instance (entry);
+            if (inst == null) return;
             yield app_window.save_attachment (inst.msg.file_path,
                                               inst.msg.file_name);
         }
 
         private void pick_contact_and_send (AppEntry entry) {
-            var inst = local_instance (entry);
-            if (inst == null) {
-                app_window.show_toast (
-                    _("The app file has not been downloaded yet"));
-                return;
-            }
+            var inst = require_local_instance (entry);
+            if (inst == null) return;
             var picker = new ContactPickerDialog (rpc, null,
                 _("Start App With…"));
             picker.contact_picked.connect ((contact_id, email) => {

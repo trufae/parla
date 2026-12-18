@@ -1653,6 +1653,10 @@ namespace Dc {
             var file = new PopoverButton (popover, _("Attach File…"));
             file.selected.connect (() => pick_attachments.begin ());
             box.append (file);
+            var app = new PopoverButton (popover, _("Attach App…"));
+            app.sensitive = can_accept_attachment ();
+            app.selected.connect (() => activate_action_variant ("win.webxdc-apps", null));
+            box.append (app);
             var contact = new PopoverButton (popover, _("Share Contact…"));
             contact.selected.connect (pick_contact);
             box.append (contact);
