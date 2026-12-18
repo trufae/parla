@@ -62,7 +62,7 @@ private async void check_ephemeral_ui (Dc.Application app, Dc.Window window) {
         details.present (window);
         yield nap (100);
         var row = retry_widget (details.child, "Disappearing messages") as Adw.ActionRow;
-        assert (row != null);
+        assert (row != null && row.sensitive);
         var combo = ephemeral_widget (row, typeof (Gtk.DropDown)) as Gtk.DropDown;
         assert (selected_timer (combo) == "90 seconds");
         assert ((yield retry_call_count (rpc, "set_chat_ephemeral_timer")) == 0);
@@ -118,6 +118,14 @@ private async void check_ephemeral_ui (Dc.Application app, Dc.Window window) {
         assert (last.get_string_member ("method") == "set_chat_ephemeral_timer");
         assert (last.get_array_member ("params").get_int_element (0) == 1);
         rpc.account_id = 1;
+        details.close ();
+        yield nap (100);
+
+        details = new ChatInfoDialog (window, rpc, 11);
+        details.present (window);
+        yield nap (100);
+        row = retry_widget (details.child, "Disappearing messages") as Adw.ActionRow;
+        assert (row != null && !row.sensitive);
         details.close ();
         yield nap (100);
 

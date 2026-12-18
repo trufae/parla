@@ -65,8 +65,10 @@ public int run_fake_retry_server () {
                 event_request = request.get_int_member ("id");
                 continue;
             case "get_full_chat_by_id":
-                var chat = object_from_json ("""{"name":"Timer chat","chatType":"Group","isEncrypted":true,"canSend":true}""");
+                var chat = object_from_json ("""{"name":"Timer chat","chatType":"Group","canSend":true}""");
                 bool main_chat = args.get_int_element (1) == 10;
+                // Core 2.71 omits this field. Keep a legacy unencrypted group too.
+                if (!main_chat) chat.set_boolean_member ("isEncrypted", false);
                 chat.set_int_member ("ephemeralTimer", main_chat ? chat_timer : 0);
                 chat.set_array_member ("contactIds", main_chat ? members : new Json.Array ());
                 result.init_object (chat);

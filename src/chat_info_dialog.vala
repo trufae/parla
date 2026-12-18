@@ -339,7 +339,7 @@ namespace Dc {
                 timer_combo.valign = Gtk.Align.CENTER;
                 timer_row.add_suffix (timer_combo);
                 timer_row.activatable_widget = timer_combo;
-                can_set_timer = encrypted && json_bool (chat, "canSend")
+                can_set_timer = supports_encryption && json_bool (chat, "canSend")
                     && chat_type != "Mailinglist" && chat_type != "InBroadcast";
                 refresh_timer ();
                 timer_combo.notify["selected"].connect (() => {
