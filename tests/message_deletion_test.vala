@@ -37,6 +37,29 @@ private void selection_scope () {
     }
 }
 
+private void selection_without_padlock () {
+    var messages = parse ("""
+        {
+          "10": {"kind":"message", "chatId":100, "sender":{"id":1}, "isInfo":false},
+          "11": {"kind":"message", "chatId":100, "sender":{"id":1}, "isInfo":false},
+          "12": {"kind":"message", "chatId":100, "sender":{"id":9}, "isInfo":false},
+          "13": {"kind":"message", "chatId":100, "sender":{"id":1}, "isInfo":true},
+          "14": {"kind":"message", "chatId":200, "sender":{"id":1}, "isInfo":false},
+          "15": {"kind":"loadingError", "chatId":100, "sender":{"id":1}, "isInfo":false},
+          "16": {"chatId":100, "sender":{"id":1}},
+          "17": {"chatId":100, "sender":null, "isInfo":false},
+          "18": {"chatId":100, "sender":{"id":1}, "isInfo":null},
+          "19": {"chatId":100, "sender":{"id":1}, "isInfo":false, "showPadlock":null},
+          "20": {"chatId":4294967396, "sender":{"id":1}, "isInfo":false},
+          "21": {"chatId":100, "sender":{"id":true}, "isInfo":false}
+        }
+        """);
+    assert (MessageDeletion.common_chat (messages, { 10, 11 }) == 100);
+    foreach (int id in new int[] { 12, 13, 14, 15, 16, 17, 18, 19, 20, 21 }) {
+        assert (MessageDeletion.common_chat (messages, { 10, id }) == 0);
+    }
+}
+
 private void chat_scope () {
     var chat = parse ("""{"canSend": true, "isEncrypted": true, "isSelfTalk": false}""");
     assert (MessageDeletion.can_delete_in_chat (chat));
@@ -49,6 +72,21 @@ private void chat_scope () {
     chat.set_boolean_member ("isSelfTalk", true);
     assert (!MessageDeletion.can_delete_in_chat (chat));
     assert (!MessageDeletion.can_delete_in_chat (new Json.Object ()));
+
+    chat.remove_member ("isEncrypted");
+    assert (!MessageDeletion.can_delete_in_chat (chat));
+    chat.set_boolean_member ("isSelfTalk", false);
+    assert (MessageDeletion.can_delete_in_chat (chat));
+    chat.set_null_member ("isEncrypted");
+    assert (!MessageDeletion.can_delete_in_chat (chat));
+    chat.remove_member ("isEncrypted");
+    chat.set_boolean_member ("canSend", false);
+    assert (!MessageDeletion.can_delete_in_chat (chat));
+    chat.set_boolean_member ("canSend", true);
+    chat.remove_member ("isSelfTalk");
+    assert (!MessageDeletion.can_delete_in_chat (chat));
+    chat.set_null_member ("isSelfTalk");
+    assert (!MessageDeletion.can_delete_in_chat (chat));
 }
 
 private void retention_dates () {
@@ -98,6 +136,7 @@ private void chat_actions () {
 int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/message-deletion/selection-scope", selection_scope);
+    Test.add_func ("/message-deletion/selection-without-padlock", selection_without_padlock);
     Test.add_func ("/message-deletion/chat-scope", chat_scope);
     Test.add_func ("/message-deletion/retention-dates", retention_dates);
     Test.add_func ("/chat-actions/permissions", chat_actions);

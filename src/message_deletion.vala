@@ -20,15 +20,24 @@ namespace Dc {
             return true;
         }
 
+        private static bool flag_is (Json.Object obj, string key, bool expected) {
+            var value = obj.get_member (key);
+            return value != null && value.get_value_type () == typeof (bool)
+                && value.get_boolean () == expected;
+        }
+
         public static bool can_delete_for_everyone (Json.Object? message) {
-            if (message == null || !message.has_member ("sender") || !message.has_member ("isInfo")
-                    || !message.has_member ("showPadlock")) return false;
+            if (message == null || !flag_is (message, "isInfo", false)) return false;
+            var kind = message.get_member ("kind");
+            if (kind != null && (kind.get_value_type () != typeof (string)
+                    || kind.get_string () != "message")) return false;
             var sender_node = message.get_member ("sender");
-            if (sender_node.get_node_type () != Json.NodeType.OBJECT) return false;
-            var sender = sender_node.get_object ();
-            return sender.has_member ("id") && sender.get_int_member ("id") == 1
-                && !message.get_boolean_member ("isInfo")
-                && message.get_boolean_member ("showPadlock");
+            if (sender_node == null || sender_node.get_node_type () != Json.NodeType.OBJECT) return false;
+            var id = sender_node.get_object ().get_member ("id");
+            // Core 2.71 omits showPadlock and isEncrypted. It still checks
+            // historical messages for encryption in delete_msgs_ext.
+            return id != null && id.get_value_type () == typeof (int64) && id.get_int () == 1
+                && (!message.has_member ("showPadlock") || flag_is (message, "showPadlock", true));
         }
 
         public static Json.Object? message_by_id (Json.Object messages, int id) {
@@ -45,19 +54,19 @@ namespace Dc {
             int chat_id = 0;
             foreach (int id in ids) {
                 var message = message_by_id (messages, id);
-                if (!can_delete_for_everyone (message)
-                        || !message.has_member ("chatId")) return 0;
-                int next_chat = (int) message.get_int_member ("chatId");
-                if (next_chat <= 0 || (chat_id != 0 && chat_id != next_chat)) return 0;
-                chat_id = next_chat;
+                if (!can_delete_for_everyone (message)) return 0;
+                var chat = message.get_member ("chatId");
+                if (chat == null || chat.get_value_type () != typeof (int64)) return 0;
+                int64 next_chat = chat.get_int ();
+                if (next_chat <= 0 || next_chat > int.MAX || (chat_id != 0 && chat_id != next_chat)) return 0;
+                chat_id = (int) next_chat;
             }
             return chat_id;
         }
 
         public static bool can_delete_in_chat (Json.Object chat) {
-            return chat.has_member ("canSend") && chat.get_boolean_member ("canSend")
-                && chat.has_member ("isEncrypted") && chat.get_boolean_member ("isEncrypted")
-                && chat.has_member ("isSelfTalk") && !chat.get_boolean_member ("isSelfTalk");
+            return flag_is (chat, "canSend", true) && flag_is (chat, "isSelfTalk", false)
+                && (!chat.has_member ("isEncrypted") || flag_is (chat, "isEncrypted", true));
         }
     }
 }
