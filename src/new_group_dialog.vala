@@ -69,9 +69,12 @@ namespace Dc {
             });
             content.append (name_entry);
 
+            bool direct_add = rpc.can_add_members_directly (is_channel);
             if (is_channel) {
-                var hint = new Gtk.Label (
-                    _("Only you can write in a channel. Members read messages without seeing each other."));
+                string text = _("Only you can write in a channel. Members read messages without seeing each other.");
+                if (!direct_add)
+                    text += "\n\n" + _("After creating the channel, open Chat Details and select Invite Link to invite subscribers.");
+                var hint = new Gtk.Label (text);
                 hint.wrap = true;
                 hint.xalign = 0;
                 hint.add_css_class ("dim-label");
@@ -79,6 +82,18 @@ namespace Dc {
                 content.append (hint);
             }
 
+            if (direct_add) append_member_picker (content);
+
+            var scroll = new Gtk.ScrolledWindow ();
+            scroll.vexpand = true;
+            scroll.hscrollbar_policy = Gtk.PolicyType.NEVER;
+            scroll.child = content;
+            box.append (scroll);
+
+            this.child = box;
+        }
+
+        private void append_member_picker (Gtk.Box content) {
             content.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
 
             /* Members */
@@ -101,14 +116,6 @@ namespace Dc {
             member_listbox.selection_mode = Gtk.SelectionMode.NONE;
             member_listbox.add_css_class ("boxed-list");
             content.append (member_listbox);
-
-            var scroll = new Gtk.ScrolledWindow ();
-            scroll.vexpand = true;
-            scroll.hscrollbar_policy = Gtk.PolicyType.NEVER;
-            scroll.child = content;
-            box.append (scroll);
-
-            this.child = box;
         }
 
         private void on_pick_member () {
@@ -119,7 +126,7 @@ namespace Dc {
         }
 
         public void add_member (int contact_id, string email) {
-            if (email.length == 0 || !email.contains ("@")) return;
+            if (member_listbox == null || email.length == 0 || !email.contains ("@")) return;
 
             // Only a manually entered address on a legacy Core lacks an ID.
             foreach (var member in members) {

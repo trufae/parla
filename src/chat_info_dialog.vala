@@ -245,6 +245,7 @@ namespace Dc {
                 is_channel = chat_type == "Broadcast" || chat_type == "OutBroadcast"
                     || chat_type == "InBroadcast";
                 is_group = chat_type == "Group" || is_channel;
+                bool direct_add = rpc.can_add_members_directly (is_channel);
                 can_edit_members = ChatActions.can_edit_members (
                     chat_type, supports_encryption, json_bool (chat, "canSend"));
                 is_unpromoted = json_bool (chat, "isUnpromoted");
@@ -402,7 +403,7 @@ namespace Dc {
                     members_lbl.hexpand = true;
                     header_box.append (members_lbl);
 
-                    if (can_edit_members) {
+                    if (can_edit_members && direct_add) {
                         var add_member_btn = flat_icon_button (
                             "list-add-symbolic", _("Add member"));
                         add_member_btn.clicked.connect (() =>
@@ -436,7 +437,7 @@ namespace Dc {
 
                 var actions_list = boxed_list ();
 
-                if (is_group && chat_type != "InBroadcast") {
+                if (is_group && chat_type != "InBroadcast" && direct_add) {
                     add_action_row (actions_list,
                         is_channel ? _("New Channel with Same Members")
                                    : _("New Group with Same Members"),

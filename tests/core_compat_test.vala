@@ -498,6 +498,24 @@ private void test_account_addresses () {
     loop.run ();
 }
 
+private async void check_channel_members () {
+    var rpc = new RpcClient ();
+    foreach (string mode in new string[] { "v2.23.0", "v2.24.0", "v2.71.0", "unknown" }) {
+        try {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            assert (rpc.can_add_members_directly (false));
+            assert (rpc.can_add_members_directly (true) == (mode == "v2.23.0"));
+        } catch (Error e) { error ("Channel members: %s", e.message); }
+        rpc.stop ();
+    }
+}
+
+private void test_channel_members () {
+    var loop = new MainLoop ();
+    check_channel_members.begin (() => loop.quit ());
+    loop.run ();
+}
+
 private async void check_contact_addresses () {
     var rpc = new RpcClient ();
     // Reconnecting to another server must replace the previous capability.
@@ -1013,6 +1031,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);
     Test.add_func ("/core-compat/channel-reactions", test_channel_reactions);
+    Test.add_func ("/core-compat/channel-members", test_channel_members);
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);
     Test.add_func ("/core-compat/contact-addresses", test_contact_addresses);
     Test.add_func ("/core-compat/pin-events", test_pin_events);

@@ -1047,6 +1047,14 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int (contact_id).build (), cancel);
         }
 
+        public bool can_add_members_directly (bool is_channel) {
+            if (!is_channel) return true;
+            // Since Core 2.24, channel subscribers must join through an invite.
+            string version = transport.core_version ?? "";
+            return RpcInstaller.is_newer_version (version, "0")
+                && RpcInstaller.is_newer_version ("2.24", version);
+        }
+
         public async void add_contact_to_chat (int chat_id, int contact_id) throws Error {
             yield call ("add_contact_to_chat",
                 Params.begin ()
