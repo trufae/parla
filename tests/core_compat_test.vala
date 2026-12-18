@@ -893,6 +893,7 @@ public int main (string[] args) {
     register_poll_tests ();
     Test.add_func ("/core-compat/presence", test_presence);
     Test.add_func ("/core-compat/chat-actions", test_chat_actions);
+    Test.add_func ("/core-compat/call-compatibility", test_call_compatibility);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);

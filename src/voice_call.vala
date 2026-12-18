@@ -21,6 +21,7 @@ namespace Dc {
         private uint frame_callback;
         private int64 deadline;
         private bool placing;
+        private bool answer_submitted;
         private bool signal_late_end;
         private bool sending_end;
         private Json.Object? early_event;
@@ -151,14 +152,20 @@ namespace Dc {
             }
         }
 
-        private bool check_chat (Json.Object? chat) {
+        internal static bool can_call (Json.Object? chat, bool incoming) {
             if (chat == null || RpcParsers.parse_chat_kind (chat) != ChatKind.DIRECT)
                 return false;
-            // Core 2.71 only sends encrypted messages and dropped isEncrypted.
-            // A direct chat without a usable key still has canSend = false.
             bool legacy = chat.has_member ("isEncrypted");
-            if (!json_bool (chat, legacy ? "isEncrypted" : "canSend")) return false;
-            encryption.label = legacy
+            if (legacy && !json_bool (chat, "isEncrypted")) return false;
+            // A request cannot send until accept_incoming_call accepts it.
+            if (json_bool (chat, "isContactRequest")) return incoming;
+            // Core 2.71 dropped isEncrypted. A missing key still prevents sending.
+            return chat.has_member ("canSend") ? json_bool (chat, "canSend") : legacy;
+        }
+
+        private bool check_chat (Json.Object? chat) {
+            if (!can_call (chat, incoming)) return false;
+            encryption.label = chat.has_member ("isEncrypted")
                 ? _("This call and this chat are end-to-end encrypted.")
                 : _("This call and all your chats are end-to-end encrypted.");
             encryption.visible = true;
@@ -396,6 +403,7 @@ namespace Dc {
                 if (incoming) {
                     if ((yield ringing_offer ()) == null || !active) return;
                     update (State.CONNECTING, _("Connecting…"), 35);
+                    answer_submitted = true;
                     yield rpc.accept_incoming_call (account_id, msg_id, sdp);
                 } else {
                     placing = true;
@@ -415,6 +423,12 @@ namespace Dc {
             }
         }
 
+        internal static bool accepted_here (Json.Object event, bool answer_submitted) {
+            // Before Core 2.46 the same event was emitted for local and linked devices.
+            return event.has_member ("from_this_device")
+                ? json_bool (event, "from_this_device") : answer_submitted;
+        }
+
         public void handle_event (int account, Json.Object event) {
             if (!active || account != account_id) return;
             string? kind = json_str (event, "kind");
@@ -431,7 +445,7 @@ namespace Dc {
 
             switch (kind) {
             case "IncomingCallAccepted":
-                if (!json_bool (event, "from_this_device"))
+                if (!accepted_here (event, answer_submitted))
                     finish (_("Answered on another device"), false);
                 break;
             case "OutgoingCallAccepted":

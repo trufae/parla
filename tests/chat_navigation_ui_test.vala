@@ -273,6 +273,36 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (window.current_chat_id == 22);
 }
 
+public void test_call_compatibility () {
+    var chat = object_from_json ("""{"chatType":"Single","canSend":false}""");
+    assert (!VoiceCall.can_call (chat, true));
+    assert (!VoiceCall.can_call (chat, false));
+    chat.set_boolean_member ("isContactRequest", true);
+    assert (VoiceCall.can_call (chat, true));
+    assert (!VoiceCall.can_call (chat, false));
+    foreach (string flag in new string[] { "isSelfTalk", "isDeviceChat", "isDeviceTalk" }) {
+        chat.set_boolean_member (flag, true);
+        assert (!VoiceCall.can_call (chat, true));
+        chat.remove_member (flag);
+    }
+    chat.set_boolean_member ("isEncrypted", false);
+    assert (!VoiceCall.can_call (chat, true));
+    chat.set_boolean_member ("isEncrypted", true);
+    assert (VoiceCall.can_call (chat, true));
+    chat.remove_member ("isContactRequest");
+    assert (!VoiceCall.can_call (chat, false));
+    chat.remove_member ("canSend");
+    assert (VoiceCall.can_call (chat, false));
+
+    var event = object_from_json ("""{"kind":"IncomingCallAccepted","chat_id":23,"msg_id":2329}""");
+    assert (!VoiceCall.accepted_here (event, false));
+    assert (VoiceCall.accepted_here (event, true));
+    event.set_boolean_member ("from_this_device", false);
+    assert (!VoiceCall.accepted_here (event, true));
+    event.set_boolean_member ("from_this_device", true);
+    assert (VoiceCall.accepted_here (event, false));
+}
+
 private Adw.AlertDialog? call_dialog (VoiceCall call) {
     // libadwaita can use a separate window for a fixed-size voice call.
     foreach (var top in Gtk.Window.list_toplevels ()) {
