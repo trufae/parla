@@ -72,11 +72,14 @@ with `*`. Use `j`/`k` or the arrows to move, Enter or click to switch, and
 Esc to close the picker. Switch directly with `/account ID`, `/account next`,
 or `/account prev`. Next and previous wrap at the ends of the list.
 Account views retain their chat tabs and drafts, and input recall is shared
-across all tabs and accounts. `/query NAME|ADDRESS|ID`
-opens an existing conversation or starts a direct chat with a contact, adding
-an unknown address to contacts when needed. Names accept an optional `@`
-prefix; `#NAME` and numeric IDs refer to existing chats. Ambiguous contact
-names require an address. `/join ID|NAME` opens existing conversations only.
+across all tabs and accounts. `/query NAME|ADDRESS|ID` opens a conversation
+or starts a direct chat with a contact. Any of your profile's relay addresses
+opens Saved Messages. With Chatmail Core 2.70 or later, a contact address
+must match a single known contact. Use `/invite self` to share your link
+with someone new. Older versions can add an unknown address.
+Names accept an optional `@` prefix. `#NAME` and numeric IDs refer to existing
+chats. Use an address to distinguish contacts with the same name.
+`/join ID|NAME` opens existing conversations only.
 New accounts are still configured in the GUI.
 
 Click a message to select it. Drag across messages, or Shift-click a second

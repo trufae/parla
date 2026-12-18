@@ -119,7 +119,9 @@ Use "" to clear the name or status. Paste the text encoded in a QR code as LINK.
 /name [NAME]                Show or change the current profile name. /name "" clears it
 /contacts                   Open or focus the Contacts tab
 /list [FILTER]              List conversations in this account
-/query [NAME|ADDRESS|ID]    Open/start a chat; no argument closes this tab
+/query [NAME|ADDRESS|ID]    Open a contact or chat. No argument closes this tab
+                            Your address opens Saved Messages. On Core 2.70+
+                            use /invite self to connect with someone new
 /join CHAT                  Open an existing conversation by ID or name
 /me ACTION                 Send an action to this conversation
 /msg CHAT_ID TEXT           Send to a conversation in this account
@@ -212,7 +214,8 @@ Image/file links use terminal hyperlinks.
   Your conversations, at home in the terminal.
 
   Press `Ctrl-G` to open Contacts, pick a chat, and say hello.
-  Start a chat with `/query NAME` or `/query ADDRESS`.
+  Use `/query NAME` or `/query ADDRESS` for a known contact.
+  Run `/invite self` to share your invite link.
   Type `/help` to see all commands and keyboard shortcuts.
 
 ##   Activity
@@ -506,7 +509,7 @@ Image/file links use terminal hyperlinks.
                 ? "You're all caught up. No unread messages."
                 : core.rpc.supports_address_contacts
                     ? "No conversations yet. Use /query ADDRESS to say hello."
-                    : "No conversations yet. Use /invite to share your invite link.");
+                    : "No conversations yet. Use /invite self to share your invite link.");
         } else {
             if (conversations > 5) details.append_printf ("\n… and %d more. Use /list or Ctrl-G to see all.", conversations - 5);
             activity (state, first || !increased ? "Unread" : "New", ("%" + int64.FORMAT + " unread message%s in %d conversation%s.%s").printf (
@@ -1368,7 +1371,7 @@ Image/file links use terminal hyperlinks.
         }
         if (contact_id <= 0) throw new IOError.NOT_FOUND (core.rpc.supports_address_contacts
             ? "Contact not found; use an address to add one"
-            : "Contact not found. Use /invite to share your invite link.");
+            : "Contact not found. Use /invite self to share your invite link.");
         var contact = yield core.rpc.get_contact_for (state.id, contact_id);
         int chat_id = yield core.rpc.get_or_create_chat_by_contact_for (state.id, contact_id);
         if (!running) return;

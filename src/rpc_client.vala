@@ -789,6 +789,10 @@ namespace Dc {
                 // Core only lists key contacts. Its query also matches partial
                 // names, and multiple identities can share one address.
                 string address = email.strip ().down ();
+                // get_contact_ids excludes every relay address of this profile.
+                foreach (var own in yield get_account_addresses (acct_id)) {
+                    if (own.strip ().down () == address) return 1; // Saved Messages
+                }
                 var ids = yield get_contact_ids_for (acct_id, address);
                 int match = 0;
                 if (ids == null) return 0;

@@ -497,6 +497,9 @@ private async void check_contact_addresses () {
                 assert ((yield rpc.get_or_create_contact_for (7, "new@example.org")) == 47);
             } else {
                 assert (!rpc.supports_address_contacts);
+                assert ((yield rpc.get_or_create_contact_for (1, "one@relay.example")) == 1);
+                assert ((yield rpc.get_or_create_contact_for (1, " TWO@RELAY.EXAMPLE ")) == 1);
+                assert ((yield rpc.lookup_contact_for (7, "two@relay.example")) == 0);
                 assert ((yield rpc.get_or_create_contact_for (7, "ALICE@example.org")) == 41);
                 assert ((yield rpc.lookup_contact_for (7, "new@example.org")) == 0);
                 try {

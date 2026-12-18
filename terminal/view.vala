@@ -1279,7 +1279,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                     row.text (2, contacts_filtering && contact_filter.text.strip () != "" ?
                         "No matching conversations" : "No conversations yet", Style.INFO | Style.BOLD);
                 } else if (contacts.length == 0 && y == help_height + 4 && !contacts_filtering) {
-                    row.text (2, "Use /query ADDRESS to start a chat.", Style.CONTACT | Style.PREVIEW);
+                    row.text (2, "Use /invite self to share your link.", Style.CONTACT | Style.PREVIEW);
                 } else if (top + y - help_height - 2 < contact_rows.length) {
                     int index = contact_rows[top + y - help_height - 2];
                     if (index < 0) {

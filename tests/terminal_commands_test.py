@@ -761,7 +761,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Welcome to Parla")
         terminal.command("/window contacts")
         terminal.until("No conversations yet")
-        assert "Use /query ADDRESS to start a chat." in terminal.screen
+        assert "Use /invite self to share your link." in terminal.screen
     finally:
         terminal.close()
 
