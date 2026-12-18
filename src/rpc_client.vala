@@ -374,11 +374,15 @@ namespace Dc {
         }
 
         public async void delete_transport (int acct_id, string addr) throws Error {
-            yield call ("delete_transport",
-                Params.begin ()
-                    .add_int (acct_id)
-                    .add_string (addr)
-                    .build ());
+            var args = Params.begin ().add_int (acct_id).add_string (addr);
+            // In Core 2.54–2.59 delete_transport is test-only. Unpublishing
+            // keeps receiving mail while contacts learn the other addresses.
+            string version = transport.core_version ?? "";
+            if (RpcInstaller.is_newer_version ("2.60", version)
+                    && !RpcInstaller.is_newer_version ("2.54", version))
+                yield call ("set_transport_unpublished", args.add_bool (true).build ());
+            else
+                yield call ("delete_transport", args.build ());
         }
 
         public async void batch_set_config (string key, string val,

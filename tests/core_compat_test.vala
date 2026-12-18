@@ -243,6 +243,16 @@ private int run_fake_server (string mode) {
             generator.set_root (node);
             result = generator.to_data (null);
             break;
+        case "delete_transport":
+        case "set_transport_unpublished":
+            if (args.get_string_element (1) == "last@relay.example") {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-1,"message":"Last relay"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
+            result = "null";
+            break;
         case "list_transports":
             result = args.get_int_element (0) == 1
                 ? "[{\"addr\":\"one@relay.example\"},{\"addr\":\"two@relay.example\"}]"
@@ -495,6 +505,38 @@ private async void check_account_addresses () {
 private void test_account_addresses () {
     var loop = new MainLoop ();
     check_account_addresses.begin (() => { loop.quit (); });
+    loop.run ();
+}
+
+private async void check_relay_removal () {
+    var rpc = new RpcClient ();
+    foreach (string mode in new string[] { "v2.53.0", "v2.54.0", "v2.59.0", "v2.60.0", "unknown" }) {
+        try {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            yield rpc.delete_transport (7, "old@relay.example");
+            try {
+                yield rpc.delete_transport (7, "last@relay.example");
+                assert_not_reached ();
+            } catch (IOError.FAILED e) { assert ("Last relay" in e.message); }
+            var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+            assert (calls.get_length () == 3); // Handshake and one request per removal
+            bool unpublish = mode == "v2.54.0" || mode == "v2.59.0";
+            for (uint i = 1; i < 3; i++) {
+                var call = calls.get_object_element (i);
+                assert (call.get_string_member ("method") == (unpublish ? "set_transport_unpublished" : "delete_transport"));
+                var args = call.get_array_member ("params");
+                assert (args.get_length () == (unpublish ? 3 : 2) && args.get_int_element (0) == 7);
+                assert (args.get_string_element (1) == (i == 1 ? "old@relay.example" : "last@relay.example"));
+                if (unpublish) assert (args.get_boolean_element (2));
+            }
+        } catch (Error e) { error ("Relay removal: %s", e.message); }
+        rpc.stop ();
+    }
+}
+
+private void test_relay_removal () {
+    var loop = new MainLoop ();
+    check_relay_removal.begin (() => loop.quit ());
     loop.run ();
 }
 
@@ -1032,6 +1074,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);
     Test.add_func ("/core-compat/channel-reactions", test_channel_reactions);
     Test.add_func ("/core-compat/channel-members", test_channel_members);
+    Test.add_func ("/core-compat/relay-removal", test_relay_removal);
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);
     Test.add_func ("/core-compat/contact-addresses", test_contact_addresses);
     Test.add_func ("/core-compat/pin-events", test_pin_events);
