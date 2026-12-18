@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 from core_unread_test import Core
-from core_retry_test import expect_no_transport
+from core_retry_test import add_offline_sender, expect_no_transport
 
 
 def check_search(binary):
@@ -13,14 +13,13 @@ def check_search(binary):
         core = Core(binary, folder)
         try:
             account = core.call("add_account")
-            chats = []
-            for name in ("First", "Archived"):
-                contact = core.call("create_contact", account, f"{name.lower()}@example.org", name)
-                chats.append(core.call("create_chat_by_contact_id", account, contact))
+            chats = [core.call("create_group_chat", account, name, False)
+                     for name in ("First", "Archived")]
             for i in range(70):
                 expect_no_transport(core, "send_msg", account, chats[0], dict(text=f"Context {i}"))
             expect_no_transport(core, "send_msg", account, chats[0], dict(text="Needle café <literal>"))
             expect_no_transport(core, "send_msg", account, chats[1], dict(text="Needle café archived"))
+            add_offline_sender(core, account)
             core.call("set_chat_visibility", account, chats[1], "Archived")
             ids = core.call("search_messages", account, "needle café", None)
             assert len(ids) == 2

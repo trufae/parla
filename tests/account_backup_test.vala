@@ -30,8 +30,14 @@ private async void backup_real_core_async (string server, bool encrypted = false
         yield rpc.call ("set_config", Dc.Params.begin ().add_int (first).add_string ("addr").add_string ("first@example.invalid").build ());
         yield rpc.call ("set_config", Dc.Params.begin ().add_int (second).add_string ("addr").add_string ("second@example.invalid").build ());
         rpc.account_id = first;
-        int contact = yield rpc.create_contact ("friend@example.invalid");
-        int chat = yield rpc.get_or_create_chat_by_contact (contact);
+        // Recent Core versions require a self address to load the draft sender.
+        try {
+            yield rpc.call ("add_pseudo_transport", Dc.Params.begin ()
+                .add_int (first).add_string ("first@example.invalid").build ());
+        } catch (IOError.NOT_SUPPORTED e) {
+            // Before 2.64 the offline test transport was unnecessary and unavailable.
+        }
+        int chat = yield rpc.create_group ("Backup", false);
         string attachment = Path.build_filename (root, "attachment.txt");
         FileUtils.set_contents (attachment, "attachment preserved through core backup");
         yield rpc.set_draft (chat, "draft preserved through core backup", attachment, "attachment.txt", 0, "File");
