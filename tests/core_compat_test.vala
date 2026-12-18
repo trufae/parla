@@ -318,6 +318,19 @@ private void test_chat_actions () {
     direct.set_boolean_member ("isEncrypted", false);
     assert (!RpcParsers.parse_chat_item (10, direct).is_encrypted);
 
+    // A cleared value from Core 2.70+ takes precedence over a legacy alias.
+    entry = RpcParsers.parse_chat_item (10, object_from_json (
+        """{"avatarPath":"old","isPinned":true,"isArchived":true}"""));
+    assert (entry.avatar_path == "old" && entry.is_pinned && entry.is_archived);
+    entry = RpcParsers.parse_chat_item (10, object_from_json (
+        """{"profileImage":"new","pinned":true,"archived":true}"""));
+    assert (entry.avatar_path == "new" && entry.is_pinned && entry.is_archived);
+    entry = RpcParsers.parse_chat_item (10, object_from_json ("""
+        {"avatarPath":"old","isPinned":true,"isArchived":true,
+         "profileImage":null,"pinned":false,"archived":false}
+        """));
+    assert (entry.avatar_path == null && !entry.is_pinned && !entry.is_archived);
+
     // Leaving must be available both in the list and after reloading the chat.
     var item = object_from_json ("""{"chatType":"Group","isSelfInGroup":true}""");
     var chat = object_from_json ("""{"chatType":"Group","contactIds":[1,2],"selfInGroup":true}""");

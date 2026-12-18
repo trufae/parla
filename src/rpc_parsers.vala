@@ -90,7 +90,7 @@ namespace Dc {
             entry.unread_count = (int) json_int (obj, "freshMessageCounter");
             // Chat-list lastUpdated is milliseconds; message timestamps are seconds.
             entry.timestamp = json_int (obj, "lastUpdated") / 1000;
-            entry.avatar_path = json_str (obj, "avatarPath");
+            entry.avatar_path = json_str (obj, obj.has_member ("profileImage") ? "profileImage" : "avatarPath");
             entry.kind = parse_chat_kind (obj);
             entry.is_muted = json_bool (obj, "isMuted");
             entry.is_contact_request = json_bool (obj, "isContactRequest");
@@ -103,8 +103,8 @@ namespace Dc {
             entry.can_leave_chat = ChatActions.can_leave (entry.chat_type,
                 entry.is_encrypted, json_bool (obj, "isSelfInGroup"),
                 entry.is_contact_request);
-            entry.is_pinned = json_bool (obj, "isPinned");
-            entry.is_archived = json_bool (obj, "isArchived");
+            entry.is_pinned = json_bool (obj, obj.has_member ("pinned") ? "pinned" : "isPinned");
+            entry.is_archived = json_bool (obj, obj.has_member ("archived") ? "archived" : "isArchived");
             entry.was_seen_recently = was_seen_recently (obj);
             if (!obj.has_member ("freshness") &&
                 !entry.was_seen_recently && obj.has_member ("contact") &&
