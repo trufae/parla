@@ -625,7 +625,7 @@ msgstr "Pendant 7 jours"
 msgid "Forever"
 msgstr "Pour toujours"
 
-#: src/chat_info_dialog.vala:92 src/chat_row.vala:451
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:451 src/window.vala:1290
 msgid "Chat Details"
 msgstr "Détails de la discussion"
 
@@ -1773,7 +1773,7 @@ msgstr "Enregistrement…"
 msgid "Edit failed: "
 msgstr "Échec de la modification : "
 
-#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217
+#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217 src/window.vala:1297
 msgid "Apps and Media"
 msgstr "Applications et médias"
 
@@ -4889,10 +4889,17 @@ msgstr "Menu principal"
 msgid "Search chats or messages…"
 msgstr "Rechercher des discussions ou des messages…"
 
-#: src/window.vala:1029
-#, c-format
-msgid "Apps and media (%s)"
-msgstr "Applications et médias (%s)"
+#: src/window.vala:1288
+msgid "Profile Details"
+msgstr "Détails du profil"
+
+#: src/window.vala:1302
+msgid "Start voice call"
+msgstr "Lancer un appel audio"
+
+#: src/window.vala:1307
+msgid "Start video call"
+msgstr "Lancer un appel vidéo"
 
 #: src/window.vala:1035
 #, c-format

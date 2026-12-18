@@ -568,7 +568,7 @@ msgstr "Durant 7 dies"
 msgid "Forever"
 msgstr "Per sempre"
 
-#: src/chat_info_dialog.vala:91 src/chat_row.vala:318
+#: src/chat_info_dialog.vala:91 src/chat_row.vala:318 src/window.vala:1290
 msgid "Chat Details"
 msgstr "Detalls del xat"
 
@@ -1678,7 +1678,7 @@ msgstr "S'està desant…"
 msgid "Edit failed: "
 msgstr "L'edició ha fallat: "
 
-#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217
+#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217 src/window.vala:1297
 msgid "Apps and Media"
 msgstr "Aplicacions i multimèdia"
 
@@ -5039,10 +5039,17 @@ msgstr "Menú principal"
 msgid "Search chats or messages…"
 msgstr "Cerca xats o missatges…"
 
-#: src/window.vala:967
-#, c-format
-msgid "Apps and media (%s)"
-msgstr "Aplicacions i multimèdia (%s)"
+#: src/window.vala:1288
+msgid "Profile Details"
+msgstr "Detalls del perfil"
+
+#: src/window.vala:1302
+msgid "Start voice call"
+msgstr "Inicia una trucada de veu"
+
+#: src/window.vala:1307
+msgid "Start video call"
+msgstr "Inicia una videotrucada"
 
 #: src/window.vala:973
 #, c-format

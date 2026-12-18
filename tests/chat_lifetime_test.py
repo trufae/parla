@@ -53,6 +53,14 @@ def fake_core():
             for i in params[1]:
                 if i != direct_chat:
                     result[str(i)]["isEncrypted"] = False
+        elif method == "get_chat_media":
+            assert params[:2] == [1, direct_chat], params
+            result = []
+        elif method == "ice_servers":
+            # Stop outgoing calls before opening the microphone or camera.
+            print(json.dumps(dict(jsonrpc="2.0", id=request["id"],
+                                  error=dict(code=-32000, message="Offline test"))), flush=True)
+            continue
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
         elif method == "test_key_format":

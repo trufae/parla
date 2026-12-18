@@ -168,6 +168,80 @@ private async void check_profile_image_viewer (Dc.Window window) {
     assert (!viewer.visible && profile.can_close && window.visible_dialog == profile);
 }
 
+private Gtk.MenuButton chat_title_menu (Dc.Window window) {
+    var search = search_widget (window, typeof (Gtk.Button),
+        _("Search in conversation (%s)").printf (Platform.primary_shortcut_text ("F")));
+    var header = (Adw.HeaderBar) search.get_ancestor (typeof (Adw.HeaderBar));
+    return (Gtk.MenuButton) search_widget (header.title_widget, typeof (Gtk.MenuButton));
+}
+
+private Gtk.Button chat_menu_action (Gtk.Popover menu, string label) {
+    var text = search_widget (menu, typeof (Gtk.Label), label);
+    assert (text != null);
+    return (Gtk.Button) text.get_ancestor (typeof (Gtk.Button));
+}
+
+private async void open_chat_menu (Gtk.MenuButton title) {
+    // Let a closing dialog return focus before GTK opens the next popup.
+    for (int i = 0; i < 100 && !title.grab_focus (); i++) yield nap (20);
+    title.popup ();
+    yield nap (100);
+    assert (title.popover.get_mapped ());
+}
+
+private async VoiceCall wait_for_ended_call (Gtk.Application app) {
+    for (int i = 0; i < 100; i++) {
+        foreach (var top in app.get_windows ()) {
+            if (top is VoiceCall && !((VoiceCall) top).active) return (VoiceCall) top;
+        }
+        yield nap (20);
+    }
+    error ("Call window did not reach the ended state");
+}
+
+private async void check_chat_menu (Dc.Window window) {
+    var title = chat_title_menu (window);
+    assert (title.get_mapped () && title.label == "Sender");
+    var menu = title.popover;
+    assert (menu.has_arrow && !menu.get_mapped ());
+    yield open_chat_menu (title);
+    assert (chat_menu_action (menu, _("Profile Details")).get_mapped ());
+    assert (!chat_menu_action (menu, _("Chat Details")).get_mapped ());
+    chat_menu_action (menu, _("Profile Details")).clicked ();
+    for (int i = 0; i < 100 && window.visible_dialog == null; i++) yield nap (20);
+    var profile = window.visible_dialog as ChatInfoDialog;
+    assert (!menu.get_mapped () && profile != null && profile.chat_id == 22);
+    for (int i = 0; i < 100 && search_widget (profile, typeof (Gtk.Label), "sender@example.org") == null; i++)
+        yield nap (20);
+    assert (search_widget (profile, typeof (Gtk.Label), "sender@example.org") != null);
+    profile.close ();
+
+    yield open_chat_menu (title);
+    chat_menu_action (menu, _("Apps and Media")).clicked ();
+    for (int i = 0; i < 100 && (window.visible_dialog == null ||
+            window.visible_dialog.get_width () == 0); i++) yield nap (20);
+    assert (!menu.get_mapped () && window.visible_dialog is GalleryDialog);
+    window.visible_dialog.close ();
+
+    foreach (bool video in new bool[] { false, true }) {
+        yield open_chat_menu (title);
+        var action = chat_menu_action (menu, video ? _("Start video call") : _("Start voice call"));
+        bool supported = video ? VoiceCall.video_supported () : VoiceCall.supported ();
+        assert (action.get_mapped () == supported);
+        if (!supported) {
+            title.popdown ();
+            continue;
+        }
+        assert (action.sensitive);
+        action.clicked ();
+        var outgoing = yield wait_for_ended_call (window.application);
+        assert (!menu.get_mapped ());
+        assert (outgoing.title == (video ? _("Video call") : _("Voice call")));
+        assert (search_widget (outgoing, typeof (Gtk.Label), "Sender") != null);
+        outgoing.close ();
+    }
+}
+
 private async void check_contact_profile (Dc.Application app, Dc.Window window) {
     // Exercise the switch without presenting Settings. On libadwaita 1.5,
     // closing it before the first frame leaves it behind the contact profile.
@@ -196,23 +270,8 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     assert (window.current_chat_id == 22);
     assert (window.visible_dialog == null);
 
-    var call = search_widget (window, typeof (Gtk.Button), _("Start voice call"));
-    assert (call != null && call.visible == VoiceCall.supported ());
-    var video_call = search_widget (window, typeof (Gtk.Button), _("Start video call"));
-    assert (video_call != null && video_call.visible == VoiceCall.video_supported ());
-    if (call.visible) {
-        var gallery = search_widget (window, typeof (Gtk.Button),
-            _("Apps and media (%s)").printf (Platform.primary_shortcut_text ("M")));
-        var search = search_widget (window, typeof (Gtk.Button),
-            _("Search in conversation (%s)").printf (Platform.primary_shortcut_text ("F")));
-        yield nap (50);
-        Graphene.Rect search_bounds, call_bounds, gallery_bounds;
-        assert (search.compute_bounds (window, out search_bounds));
-        assert (call.compute_bounds (window, out call_bounds));
-        assert (gallery.compute_bounds (window, out gallery_bounds));
-        assert (search_bounds.origin.x < call_bounds.origin.x);
-        assert (call_bounds.origin.x < gallery_bounds.origin.x);
-
+    yield check_chat_menu (window);
+    if (VoiceCall.supported ()) {
         // The fake Core supplies a ringing message without an IncomingCall event.
         var direct = window.current_view ();
         Gtk.Button? answer = null;
@@ -225,23 +284,16 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
         try { yield app.rpc.call ("test_expire_call", Params.begin ().build ()); }
         catch (Error e) { error ("Expire test call: %s", e.message); }
         answer.clicked ();
-        VoiceCall? incoming = null;
-        for (int i = 0; i < 100; i++) {
-            foreach (var app_window in app.get_windows ()) {
-                if (app_window is VoiceCall) incoming = (VoiceCall) app_window;
-            }
-            if (incoming != null && !incoming.active) break;
-            yield nap (20);
-        }
-        assert (incoming != null && !incoming.active);
+        var incoming = yield wait_for_ended_call (app);
         assert (search_widget (incoming, typeof (Gtk.Label),
             _("This call is no longer ringing")) != null);
         incoming.close ();
     }
 
+    var title = chat_title_menu (window);
+    yield open_chat_menu (title);
     assert (window.select_chat_by_id (10));
-    assert (!call.visible);
-    assert (!video_call.visible);
+    assert (!title.active && title.label == "Chat 10");
     yield nap (100);
     foreach (string format in new string[] { "legacy", "2.71", "unavailable" }) {
         try { yield app.rpc.call ("test_key_format", Params.begin ().add_string (format).build ()); }
@@ -377,6 +429,7 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     assert (window.chat_store.get_n_items () == 12);
     var split = (ChatSplitView) search_widget (window, typeof (ChatSplitView));
     assert (!split.collapsed && split.desktop.min_sidebar_width == 48);
+    assert (!chat_title_menu (window).visible);
     yield window.open_chat_from_notification (1, 10);
     yield nap (300);
     var view = window.current_view ();
@@ -406,6 +459,15 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     assert (window.current_view () == view);
     assert (draft.buffer.text == "Draft survives going back");
     assert (view.compose_entry_has_focus ());
+
+    var title = chat_title_menu (window);
+    yield open_chat_menu (title);
+    assert (title.popover.get_width () <= window.get_width ());
+    assert (chat_menu_action (title.popover, _("Chat Details")).get_mapped ());
+    assert (chat_menu_action (title.popover, _("Apps and Media")).get_mapped ());
+    assert (!chat_menu_action (title.popover, _("Start voice call")).visible);
+    assert (!chat_menu_action (title.popover, _("Start video call")).visible);
+    title.popdown ();
 
     window.set_default_size (920, 640);
     for (int i = 0; i < 100 && split.collapsed; i++) yield nap (20);

@@ -40,6 +40,20 @@ namespace Dc {
             popover_ref = WeakRef (popover);
         }
 
+        public PopoverButton.with_icon (Gtk.Popover popover, string icon_name,
+                                        string label, string? accel = null) {
+            this (popover, label, false, true, accel, true);
+            var content = child;
+            var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 12);
+            child = row;
+            row.append (new Gtk.Image.from_icon_name (icon_name));
+            row.append (content);
+            add_css_class ("text-button");
+#if A11Y
+            if (accel == null) update_property (Gtk.AccessibleProperty.LABEL, label, -1);
+#endif
+        }
+
         /* Right-aligned shortcut hint, as GtkPopoverMenu shows one. The
            custom child drops GTK's own label relation, so the accessible
            name and shortcut are restated by hand. */

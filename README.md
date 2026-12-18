@@ -46,7 +46,7 @@ instructions are in [docs/website.md](docs/website.md).
 ## Highlights
 
 - **Stickers that are yours to keep** &mdash; send stickers, collect received stickers, and organize them in local packs. [Download the starter packs](https://trufae.github.io/parla/#stickers) and follow the [installation guide](www/stickers/README.md). Animated stickers can be paused or disabled when you want to save resources.
-- **A useful media gallery** &mdash; each chat has a browsable gallery for images, stickers, files, audio, video, and shared Webxdc apps, with quick access back to the original message.
+- **A useful media gallery** &mdash; click the chat name at the top of the conversation and choose **Apps and Media** to browse images, stickers, files, audio, video, and shared Webxdc apps. The same menu opens **Profile Details** for a contact or **Chat Details** for a group.
 - **[Native polls](#polls)** &mdash; create polls and quizzes, vote in the conversation, and see live results in the desktop app and terminal.
 - **Webxdc mini-apps** &mdash; run and manage offline web apps shared in chats. This is experimental and available on supported Linux, macOS, and Windows builds; see [Webxdc apps](#webxdc-apps-experimental) for security and platform details.
 - **Choose the conversation layout** &mdash; use familiar bubbles, compact IRC-style lines, or workspace rows. The split view adapts to narrow and phone-sized windows, where the sidebar becomes a single-pane navigation view.
@@ -66,7 +66,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Reply previews** — quoted sender and text preview (capped at 3 lines) above the compose entry and inside bubbles.
 - **Inline image previews** open in the window by default. For fullscreen viewing, enable **Settings → General → Chats → Open images in full screen**. Browse with the arrow keys or `h`, `j`, `k`, `l`. Right-click to save and press `Esc` or `q` to close.
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs. Packs accept regular image files.
-- **Voice calls on Linux, macOS and Windows** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
+- **Voice calls on Linux, macOS and Windows** — open an encrypted one-to-one chat, click the contact’s name at the top and choose **Start voice call**. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
 - **Message key comparison** — in an encrypted one-to-one chat, open **Chat Details → Compare Message Keys** on both sides. Compare all ten emojis in order, in person or over a separate trusted channel. You can also expand **Full fingerprints**. The code depends on both profiles’ messaging keys and stays the same until either key changes.
 - **Call verification** — the call window confirms that the call and chat are end-to-end encrypted. Once connected, choose **Verify Call** to see eight emojis specific to this call. If you both use Parla, compare them in order over a separate trusted channel. Hang up if any differ. The button appears only when your device can generate the code.
 - **Voice-message transcription** — transcribe downloaded voice messages locally with the Whisper command-line tool when it is installed; results stay in memory and are not sent or saved with the message.
@@ -168,8 +168,9 @@ pip install deltachat-rpc-server
 make run
 ```
 
-Desktop builds enable voice calls by default. The phone button appears in
-accepted, encrypted one-to-one chats. Linux builds also show a camera button
+Desktop builds enable voice calls by default. The contact’s name opens a menu
+with **Start voice call** in accepted, encrypted one-to-one chats.
+Linux builds also offer **Start video call** in that menu
 when the GStreamer video plugins are available. Video calls use a V4L2 webcam
 and negotiate VP8 video with Opus audio.
 

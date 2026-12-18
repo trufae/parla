@@ -630,6 +630,20 @@ namespace Dc {
             .menu-item {
                 font-weight: normal;
             }
+            /* Keep the speech bubble's outline continuous around its pointer. */
+            popover.chat-actions > contents,
+            popover.chat-actions > arrow {
+                border: 2px solid alpha(@popover_fg_color, 0.8);
+            }
+            popover.chat-actions > contents {
+                border-radius: 24px;
+                padding: 8px;
+                box-shadow: 0 3px 0 alpha(@popover_fg_color, 0.18);
+            }
+            popover.chat-actions button {
+                border-radius: 16px;
+                padding: 8px 12px;
+            }
             .message-bubble {
                 padding: 8px 12px;
                 border-radius: 16px;

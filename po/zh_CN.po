@@ -628,7 +628,7 @@ msgstr "7 天"
 msgid "Forever"
 msgstr "永久"
 
-#: src/chat_info_dialog.vala:92 src/chat_row.vala:451
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:451 src/window.vala:1290
 msgid "Chat Details"
 msgstr "聊天详情"
 
@@ -1757,7 +1757,7 @@ msgstr "保存中…"
 msgid "Edit failed: "
 msgstr "编辑失败："
 
-#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217
+#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217 src/window.vala:1297
 msgid "Apps and Media"
 msgstr "应用和媒体"
 
@@ -4861,10 +4861,17 @@ msgstr "主菜单"
 msgid "Search chats or messages…"
 msgstr "搜索聊天或消息…"
 
-#: src/window.vala:1029
-#, c-format
-msgid "Apps and media (%s)"
-msgstr "应用和媒体（%s）"
+#: src/window.vala:1288
+msgid "Profile Details"
+msgstr "个人资料"
+
+#: src/window.vala:1302
+msgid "Start voice call"
+msgstr "发起语音通话"
+
+#: src/window.vala:1307
+msgid "Start video call"
+msgstr "发起视频通话"
 
 #: src/window.vala:1035
 #, c-format

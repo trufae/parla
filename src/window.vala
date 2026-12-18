@@ -76,7 +76,8 @@ namespace Dc {
         private ChatSplitView split_view;
         private Adw.HeaderBar sidebar_header;
         private Adw.HeaderBar content_header;
-        private Gtk.Label content_title_label;
+        private Gtk.Label content_status_label;
+        private Gtk.MenuButton content_title_button;
         private Gtk.Image content_mute_icon;
         private Gtk.Button content_timer_button;
         private uint header_timer_revision = 0;
@@ -88,9 +89,10 @@ namespace Dc {
         private Gtk.Box sidebar_box;
         private Gtk.Button sidebar_toggle_btn;
         private Gtk.Button message_search_btn;
-        private Gtk.Button gallery_btn;
-        private Gtk.Button voice_call_btn;
-        private Gtk.Button video_call_btn;
+        private PopoverButton profile_details_btn;
+        private PopoverButton chat_details_btn;
+        private PopoverButton voice_call_btn;
+        private PopoverButton video_call_btn;
         private VoiceCall? voice_call;
         private Gtk.MenuButton sidebar_menu_button;
         private Adw.WindowTitle sidebar_title;
@@ -172,7 +174,10 @@ namespace Dc {
         public int current_chat_id {
             get { return _current_chat_id; }
             private set {
-                if (_current_chat_id != value) pending_webxdc_info_open = null;
+                if (_current_chat_id != value) {
+                    pending_webxdc_info_open = null;
+                    content_title_button?.popdown ();
+                }
                 _current_chat_id = value;
                 if (value == 0 && content_timer_button != null) {
                     header_timer_revision++;
@@ -252,12 +257,16 @@ namespace Dc {
 
         private void update_conversation_header_actions (ChatEntry? opened_chat = null) {
             bool has_chat = current_chat_id > 0;
-            if (message_search_btn != null) message_search_btn.visible = has_chat;
-            if (gallery_btn != null) gallery_btn.visible = has_chat;
-            if (voice_call_btn == null) return;
+            if (content_title_button == null) return;
+            content_status_label.visible = !has_chat;
+            content_title_button.visible = has_chat;
+            message_search_btn.visible = has_chat;
             var entry = opened_chat ?? (has_chat ? find_chat_entry (chat_store, current_chat_id) : null);
-            voice_call_btn.visible = entry != null && entry.kind == ChatKind.DIRECT
-                && entry.is_encrypted && !entry.is_contact_request && VoiceCall.supported ();
+            bool direct = entry != null && entry.kind == ChatKind.DIRECT;
+            profile_details_btn.visible = direct;
+            chat_details_btn.visible = !direct;
+            voice_call_btn.visible = direct && entry.is_encrypted
+                && !entry.is_contact_request && VoiceCall.supported ();
             voice_call_btn.sensitive = events != null && rpc.is_connected
                 && !core.is_offline && !backup_busy;
             video_call_btn.visible = voice_call_btn.visible && VoiceCall.video_supported ();
@@ -336,7 +345,7 @@ namespace Dc {
             archived_count = 0;
             if (split_view.collapsed) split_view.show_sidebar = true;
             update_archived_toggle ();
-            content_title_label.label = _("Select a chat");
+            content_status_label.label = _("Select a chat");
             content_mute_icon.visible = false;
         }
 
@@ -345,7 +354,7 @@ namespace Dc {
                                         Gtk.Widget? child = null) {
             if (showing_profile_setup) {
                 showing_profile_setup = false;
-                content_title_label.label = _("Select a chat");
+                content_status_label.label = _("Select a chat");
                 apply_sidebar_mode (true);
             }
             empty_status.child = child;
@@ -363,7 +372,7 @@ namespace Dc {
             show_empty_status ("parla-welcome", _("Welcome to Parla"),
                 _("Create a profile or bring an existing one to this device."), clamp);
             showing_profile_setup = true;
-            content_title_label.label = _("Set Up Profile");
+            content_status_label.label = _("Set Up Profile");
             split_view.show_sidebar = false;
             set_sidebar_toggle_tooltip (true);
             list.get_row_at_index (0).grab_focus ();
@@ -1072,9 +1081,13 @@ namespace Dc {
             // The sidebar toggle is also the back button in the phone layout.
             content_header.show_back_button = false;
             configure_phone_header (content_header);
-            content_title_label = new Gtk.Label (_("Select a chat"));
-            content_title_label.add_css_class ("heading");
-            content_title_label.ellipsize = Pango.EllipsizeMode.END;
+            content_status_label = new Gtk.Label (_("Select a chat"));
+            content_status_label.add_css_class ("heading");
+            content_status_label.ellipsize = Pango.EllipsizeMode.END;
+            content_title_button = new Gtk.MenuButton ();
+            content_title_button.add_css_class ("flat");
+            content_title_button.can_shrink = true;
+            content_title_button.set ("popover", build_chat_menu ());
             content_mute_icon = new Gtk.Image.from_icon_name (
                 "notifications-disabled-symbolic");
             content_mute_icon.pixel_size = 14;
@@ -1082,7 +1095,8 @@ namespace Dc {
             content_mute_icon.tooltip_text = _("Notifications muted");
             content_mute_icon.visible = false;
             var content_title_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
-            content_title_box.append (content_title_label);
+            content_title_box.append (content_status_label);
+            content_title_box.append (content_title_button);
             content_title_box.append (content_mute_icon);
             content_timer_button = new Gtk.Button.from_icon_name ("parla-timer-symbolic");
             content_timer_button.add_css_class ("flat");
@@ -1101,29 +1115,6 @@ namespace Dc {
             sidebar_toggle_btn.add_css_class ("flat");
             sidebar_toggle_btn.clicked.connect (() => { toggle_sidebar_button (); });
             content_header.pack_start (sidebar_toggle_btn);
-
-            /* pack_end places the actions right to left in LTR layouts. */
-            gallery_btn = new Gtk.Button.from_icon_name ("view-grid-symbolic");
-            gallery_btn.tooltip_text = _("Apps and media (%s)").printf (
-                Platform.primary_shortcut_text ("M"));
-            gallery_btn.clicked.connect (() => { show_gallery_dialog (); });
-            content_header.pack_end (gallery_btn);
-
-            voice_call_btn = new Gtk.Button.from_icon_name ("call-start-symbolic");
-            voice_call_btn.tooltip_text = _("Start voice call");
-            voice_call_btn.clicked.connect (() => {
-                if (current_chat_id > 0)
-                    show_voice_call (rpc.account_id, current_chat_id, content_title_label.label);
-            });
-            content_header.pack_end (voice_call_btn);
-
-            video_call_btn = new Gtk.Button.from_icon_name ("camera-video-symbolic");
-            video_call_btn.tooltip_text = _("Start video call");
-            video_call_btn.clicked.connect (() => {
-                if (current_chat_id > 0)
-                    show_voice_call (rpc.account_id, current_chat_id, content_title_label.label, 0, false, true);
-            });
-            content_header.pack_end (video_call_btn);
 
             message_search_btn = new Gtk.Button.from_icon_name ("edit-find-symbolic");
             message_search_btn.tooltip_text = _("Search in conversation (%s)").printf (
@@ -1284,6 +1275,44 @@ namespace Dc {
                buttons waste scarce header space and have no useful meaning. */
             header.show_start_title_buttons = false;
             header.show_end_title_buttons = false;
+        }
+
+        private Gtk.Popover build_chat_menu () {
+            var popover = new Gtk.Popover ();
+            popover.has_arrow = true;
+            popover.add_css_class ("chat-actions");
+            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
+            popover.child = box;
+
+            profile_details_btn = new PopoverButton.with_icon (popover, "avatar-default-symbolic",
+                _("Profile Details"), Platform.primary_shortcut_text ("I"));
+            chat_details_btn = new PopoverButton.with_icon (popover, "dialog-information-symbolic",
+                _("Chat Details"), Platform.primary_shortcut_text ("I"));
+            profile_details_btn.selected.connect (() => { show_chat_info (current_chat_id); });
+            chat_details_btn.selected.connect (() => { show_chat_info (current_chat_id); });
+            box.append (profile_details_btn);
+            box.append (chat_details_btn);
+
+            var gallery = new PopoverButton.with_icon (popover, "view-grid-symbolic",
+                _("Apps and Media"), Platform.primary_shortcut_text ("M"));
+            gallery.selected.connect (show_gallery_dialog);
+            box.append (gallery);
+
+            voice_call_btn = new PopoverButton.with_icon (popover, "call-start-symbolic",
+                _("Start voice call"));
+            voice_call_btn.selected.connect (() => { start_chat_call (false); });
+            box.append (voice_call_btn);
+
+            video_call_btn = new PopoverButton.with_icon (popover, "camera-video-symbolic",
+                _("Start video call"));
+            video_call_btn.selected.connect (() => { start_chat_call (true); });
+            box.append (video_call_btn);
+            return popover;
+        }
+
+        private void start_chat_call (bool video) {
+            if (current_chat_id > 0 && voice_call_btn.visible)
+                show_voice_call (rpc.account_id, current_chat_id, content_title_button.label, 0, false, video);
         }
 
         private Gtk.Popover build_account_popover () {
@@ -1849,7 +1878,7 @@ namespace Dc {
         public void clear_chat_view () {
             current_chat_id = 0;
             mark_current_chat_row (null);
-            content_title_label.label = _("Select a chat");
+            content_status_label.label = _("Select a chat");
             content_mute_icon.visible = false;
             show_empty_status ("parla-welcome", Parla.AppData.NAME,
                 _("Select a chat to start messaging."));
@@ -2113,7 +2142,7 @@ namespace Dc {
                         reselect_row = row;
                         /* Refresh header state that can change while the
                            chat stays open (rename, mute toggled). */
-                        content_title_label.label = entry.name;
+                        content_title_button.label = entry.name;
                         content_mute_icon.visible = entry.is_muted;
                     }
                 }
@@ -2370,15 +2399,13 @@ namespace Dc {
             var view = get_or_create_view (
                 chat_id, entry != null ? entry.kind : ChatKind.UNKNOWN);
             current_chat_id = chat_id;
+            content_title_button.label = entry != null ? entry.name : _("Chat");
             update_conversation_header_actions (entry);
             settings.save_last_chat (active_accounts_path, rpc.account_id, chat_id);
 
             show_header_timer (0);
             load_header_timer.begin ();
 
-            if (entry != null) {
-                content_title_label.label = entry.name;
-            }
             content_mute_icon.visible = entry != null && entry.is_muted;
             /* Contact requests swap the compose box for an Accept/Block bar. */
             view.set_contact_request (entry != null && entry.is_contact_request,
