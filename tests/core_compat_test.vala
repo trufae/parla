@@ -154,7 +154,20 @@ private int run_fake_server (string mode) {
                 : id == 41 ? """{"address":"Alice@example.org"}"""
                 : """{"address":"shared@example.org"}""";
             break;
+        case "get_chat_securejoin_qr_code":
+            result = "\"https://i.delta.chat/#original\"";
+            break;
+        case "get_backup_qr_svg":
+            assert (args.get_length () == 1 && args.get_int_element (0) == 7);
+            result = "\"<backup/>\"";
+            break;
         case "create_qr_svg":
+            if (mode == "v2.44.0") {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-32601,"message":"Method not found"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
             if (args.get_length () == 2 && mode != "latest") {
                 stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":%d,"message":"%s"}}""" + "\n",
                     request.get_int_member ("id").to_string (), mode == "legacy" ? -32602 : -1,
@@ -846,7 +859,7 @@ private async void check_qr_svg () {
             yield rpc.start ({ test_executable, "--fake-core", mode });
             rpc.account_id = 1; // The invite belongs to a different profile.
             try {
-                string svg = yield rpc.create_qr_svg (text, 7);
+                string? svg = yield rpc.create_qr_svg (text, 7);
                 assert (mode != "failure" && svg == "<svg/>");
             } catch (IOError.FAILED e) {
                 assert (mode == "failure" && "Account not found" in e.message);
@@ -864,6 +877,21 @@ private async void check_qr_svg () {
         } catch (Error e) { error ("QR SVG: %s", e.message); }
         rpc.stop ();
     }
+
+    try {
+        yield rpc.start ({ test_executable, "--fake-core", "v2.44.0" });
+        string invite = yield rpc.get_chat_securejoin_qr_code (7);
+        assert ((yield rpc.create_qr_svg (invite, 7)) == null);
+        assert ((yield rpc.create_qr_svg ("DCBACKUP:example", 7, true)) == "<backup/>");
+        var result = yield rpc.call ("test_calls", Params.begin ().build ());
+        var calls = result.get_array ();
+        // Never generate a second invitation or start a second backup.
+        assert (calls.get_length () == 5);
+        assert (calls.get_object_element (2).get_array_member ("params").get_string_element (1)
+            == "https://i.delta.chat/#original");
+        assert (calls.get_object_element (4).get_string_member ("method") == "get_backup_qr_svg");
+    } catch (Error e) { error ("Legacy QR SVG: %s", e.message); }
+    rpc.stop ();
 }
 
 private void test_qr_svg () {

@@ -1397,8 +1397,8 @@ Image/file links use terminal hyperlinks.
     }
 
     private async void show_qr (AccountState state, string link, Buffer? transfer = null) throws Error {
-        string svg = yield core.rpc.create_qr_svg (link, state.id);
-        if (!running || (transfer != null && transfer_buffer != transfer)) return;
+        string? svg = yield core.rpc.create_qr_svg (link, state.id, transfer != null);
+        if (svg == null || !running || (transfer != null && transfer_buffer != transfer)) return;
         int columns, rows;
         string qr = CliQr.render (svg, out columns, out rows);
         string caption = "QR code (%d columns × %d rows; enlarge the terminal if needed):".printf (columns, rows);

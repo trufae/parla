@@ -253,13 +253,20 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).build ());
         }
 
-        public async string create_qr_svg (string text, int acct_id = 0) throws Error {
+        public async string? create_qr_svg (string text, int acct_id = 0,
+                                             bool backup = false) throws Error {
+            int account = acct_id > 0 ? acct_id : account_id;
             // Core 2.70 added the account ID to render the correct avatar.
             try {
                 return yield call_string ("create_qr_svg", Params.begin ()
-                    .add_int (acct_id > 0 ? acct_id : account_id).add_string (text).build ());
+                    .add_int (account).add_string (text).build ());
             } catch (IOError.INVALID_ARGUMENT e) {
                 return yield call_string ("create_qr_svg", Params.begin ().add_string (text).build ());
+            } catch (IOError.NOT_SUPPORTED e) {
+                // Before 2.45 the invite renderer minted another token. Keep the
+                // original link. Backup images reuse the running provider.
+                if (!backup) return null;
+                return yield call_string ("get_backup_qr_svg", Params.begin ().add_int (account).build ());
             }
         }
 

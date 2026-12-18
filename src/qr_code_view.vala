@@ -54,7 +54,7 @@ namespace Dc {
             return btn;
         }
 
-        public void show_code (string text, string svg,
+        public void show_code (string text, string? svg,
                                string ready_status,
                                string render_error_status) {
             code_text = text;
@@ -63,6 +63,11 @@ namespace Dc {
             code_text_scroll.visible = true;
             set_copy_sensitive (true);
 
+            if (svg == null) {
+                qr_picture.paintable = null;
+                qr_picture.visible = false;
+                return;
+            }
             try {
                 var bytes = new Bytes (svg.data);
                 qr_picture.paintable = load_qr_svg (bytes);

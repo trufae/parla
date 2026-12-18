@@ -1107,6 +1107,7 @@ namespace Dc {
         private bool closing = false;
         private bool link_active = true;
         private bool toggle_busy = false;
+        private string ready_status;
 
         public InviteCodeDialog (RpcClient rpc, int acct_id, int chat_id = 0) {
             this.rpc = rpc;
@@ -1141,15 +1142,15 @@ namespace Dc {
         private async void load_invite_code () {
             try {
                 string text = yield rpc.get_chat_securejoin_qr_code (account_id, chat_id);
-                string svg = yield rpc.create_qr_svg (text, account_id);
+                string? svg = yield rpc.create_qr_svg (text, account_id);
                 if (!closing) show_qr (text, svg);
             } catch (Error e) {
                 if (!closing) show_invite_error (e.message);
             }
         }
 
-        private void show_qr (string text, string svg) {
-            string ready_status = chat_id > 0
+        private void show_qr (string text, string? svg) {
+            ready_status = svg == null ? _("Share the invite link below.") : chat_id > 0
                 ? _("Share this QR code or invite link to let others join.")
                 : _("Share this QR code with another user, or copy the invite link below.");
             qr_view.show_code (text, svg, ready_status,
@@ -1188,8 +1189,7 @@ namespace Dc {
                 toggle_btn.label = _("Deactivate Link");
                 toggle_btn.remove_css_class ("suggested-action");
                 qr_view.set_qr_opacity (1.0);
-                qr_view.set_status (
-                    _("Share this QR code or invite link to let others join."));
+                qr_view.set_status (ready_status);
             } else {
                 toggle_btn.label = _("Activate Link");
                 toggle_btn.add_css_class ("suggested-action");
@@ -1266,8 +1266,8 @@ namespace Dc {
 
             try {
                 string text = yield rpc.get_backup_qr (account_id);
-                string svg = yield rpc.create_qr_svg (text, account_id);
-                if (!closing) show_qr (text, svg);
+                string? svg = yield rpc.create_qr_svg (text, account_id, true);
+                if (!closing && provider_running) show_qr (text, svg);
             } catch (Error e) {
                 if (!closing) {
                     show_transfer_error (e.message);
@@ -1276,7 +1276,7 @@ namespace Dc {
             }
         }
 
-        private void show_qr (string text, string svg) {
+        private void show_qr (string text, string? svg) {
             qr_view.show_code (text, svg,
                 _("Scan this QR code with the second device, or copy the text below."),
                 _("QR text is ready, but the image could not be rendered: "));
