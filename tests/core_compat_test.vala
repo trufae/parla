@@ -875,7 +875,13 @@ private void test_qr_svg () {
 private async void check_unread_calls () {
     var rpc = new RpcClient ();
     try {
+        foreach (string mode in new string[] { "v2.48.0", "v2.47.0" }) {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            assert (rpc.supports_mark_unread == (mode == "v2.48.0"));
+            rpc.stop ();
+        }
         yield rpc.start ({ test_executable, "--fake-core", "read-race" });
+        assert (rpc.supports_mark_unread); // No version reported.
         rpc.account_id = 1;
         assert ((yield rpc.get_first_unread_message_of_chat (10)) == 0);
         bool seen_done = false;

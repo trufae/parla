@@ -691,6 +691,11 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int (chat_id).build ());
         }
 
+        public bool supports_mark_unread {
+            // Only hide the action when Core reports a version before markfresh_chat.
+            get { return !RpcInstaller.is_newer_version ("2.48", transport.core_version ?? ""); }
+        }
+
         public async void markfresh_chat (int chat_id) throws Error {
             yield call_read_state ("markfresh_chat",
                 Params.begin ().add_int (account_id).add_int (chat_id).build ());

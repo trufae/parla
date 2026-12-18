@@ -441,11 +441,13 @@ namespace Dc {
                         set_mute_state.begin (chat_id, !is_muted, null);
                     });
             }
-            append_menu_button (box, popover,
-                has_unread ? _("Mark as Read") : _("Mark as Unread"))
-                .selected.connect (() => {
-                    set_unread_state.begin (chat_id, !has_unread);
-                });
+            if (has_unread || rpc.supports_mark_unread) {
+                append_menu_button (box, popover,
+                    has_unread ? _("Mark as Read") : _("Mark as Unread"))
+                    .selected.connect (() => {
+                        set_unread_state.begin (chat_id, !has_unread);
+                    });
+            }
             append_menu_button (box, popover, _("View Media"))
                 .selected.connect (() => { show_media (chat_id); });
             append_menu_button (box, popover, _("Chat Details"))
