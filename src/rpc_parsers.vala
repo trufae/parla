@@ -97,8 +97,9 @@ namespace Dc {
             entry.chat_type = json_str (obj, "chatType") ?? "";
             // Core 2.71 omits isEncrypted. Calls also check canSend on the
             // full direct chat before starting the media connection.
-            entry.is_encrypted = json_bool (obj, "isEncrypted")
-                || (entry.kind == ChatKind.DIRECT && !obj.has_member ("isEncrypted"));
+            entry.is_encrypted = obj.has_member ("isEncrypted")
+                ? json_bool (obj, "isEncrypted")
+                : entry.kind == ChatKind.DIRECT || entry.chat_type == "Group";
             entry.can_leave_chat = ChatActions.can_leave (entry.chat_type,
                 entry.is_encrypted, json_bool (obj, "isSelfInGroup"),
                 entry.is_contact_request);
@@ -126,7 +127,7 @@ namespace Dc {
         public static ChatKind parse_chat_kind (Json.Object obj) {
             string chat_type = json_str (obj, "chatType") ?? "";
             bool is_self_talk = json_bool (obj, "isSelfTalk");
-            bool is_device_chat = json_bool (obj, "isDeviceChat");
+            bool is_device_chat = json_bool (obj, "isDeviceTalk") || json_bool (obj, "isDeviceChat");
 
             if (chat_type == "Single" && !is_self_talk && !is_device_chat) {
                 return ChatKind.DIRECT;

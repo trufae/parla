@@ -276,6 +276,41 @@ private void test_presence () {
     assert (!RpcParsers.parse_contact (42, absent).was_seen_recently);
 }
 
+private void test_chat_actions () {
+    // The list and the full chat use different names for Device Messages.
+    var device = object_from_json ("""{"chatType":"Single","isDeviceTalk":true}""");
+    assert (RpcParsers.parse_chat_item (10, device).kind != ChatKind.DIRECT);
+    assert (RpcParsers.parse_chat_kind (object_from_json (
+        """{"chatType":"Single","isDeviceChat":true}""")) != ChatKind.DIRECT);
+    var direct = object_from_json ("""{"chatType":"Single","isDeviceTalk":false}""");
+    var entry = RpcParsers.parse_chat_item (10, direct);
+    assert (entry.kind == ChatKind.DIRECT && entry.is_encrypted);
+    direct.set_boolean_member ("isEncrypted", false);
+    assert (!RpcParsers.parse_chat_item (10, direct).is_encrypted);
+
+    // Leaving must be available both in the list and after reloading the chat.
+    var item = object_from_json ("""{"chatType":"Group","isSelfInGroup":true}""");
+    var chat = object_from_json ("""{"chatType":"Group","contactIds":[1,2],"selfInGroup":true}""");
+    assert (RpcParsers.parse_chat_item (10, item).can_leave_chat);
+    assert (can_leave_chat (chat));
+    item.set_boolean_member ("isContactRequest", true);
+    chat.set_boolean_member ("isContactRequest", true);
+    assert (!RpcParsers.parse_chat_item (10, item).can_leave_chat);
+    assert (!can_leave_chat (chat));
+    item.set_boolean_member ("isContactRequest", false);
+    chat.set_boolean_member ("isContactRequest", false);
+    foreach (bool encrypted in new bool[] { true, false }) {
+        item.set_boolean_member ("isEncrypted", encrypted);
+        chat.set_boolean_member ("isEncrypted", encrypted);
+        assert (RpcParsers.parse_chat_item (10, item).can_leave_chat == encrypted);
+        assert (can_leave_chat (chat) == encrypted);
+    }
+    assert (!RpcParsers.parse_chat_item (10, object_from_json (
+        """{"chatType":"Group","isSelfInGroup":false}""")).can_leave_chat);
+    assert (!can_leave_chat (object_from_json (
+        """{"chatType":"Group","contactIds":[2],"selfInGroup":false}""")));
+}
+
 private void test_message_identity () {
     // An account need not expose any address to identify its own messages.
     var self = object_from_json ("{\"fromId\":1}");
@@ -857,6 +892,7 @@ public int main (string[] args) {
     register_account_backup_tests ();
     register_poll_tests ();
     Test.add_func ("/core-compat/presence", test_presence);
+    Test.add_func ("/core-compat/chat-actions", test_chat_actions);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);

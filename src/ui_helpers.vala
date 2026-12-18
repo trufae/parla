@@ -271,7 +271,7 @@ namespace Dc {
         bool member = chat.has_member ("contactIds")
             && (1 in json_int_array (chat.get_member ("contactIds")));
         return ChatActions.can_leave (json_str (chat, "chatType") ?? "",
-            json_bool (chat, "isEncrypted"), member,
+            !chat.has_member ("isEncrypted") || json_bool (chat, "isEncrypted"), member,
             json_bool (chat, "isContactRequest"));
     }
 
