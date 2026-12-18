@@ -6,6 +6,7 @@ namespace Dc {
         public string name { get; private set; }
         public string address { get; private set; }
         public string? image_data { get; private set; }
+        public bool has_key { get; private set; }
 
         public VcardContact (Json.Object obj) {
             address = json_str (obj, "addr") ?? "";
@@ -13,6 +14,7 @@ namespace Dc {
             if (name.length == 0) name = address;
             if (name.length == 0) name = _("Contact card");
             image_data = json_str (obj, "profileImage");
+            has_key = (json_str (obj, "key") ?? "").strip ().length > 0;
         }
     }
 
@@ -31,6 +33,44 @@ namespace Dc {
                 }
                 return false;
             }
+        }
+
+        public bool can_import (RpcClient rpc) {
+            if (rpc.supports_address_contacts) return has_email_contacts;
+            foreach (var contact in contacts) {
+                if (contact.has_key && contact.address.strip ().length > 0) return true;
+            }
+            return false;
+        }
+
+        public async int[] import_chat_contacts (RpcClient rpc, int account_id,
+                                                 out bool skipped) throws Error {
+            skipped = false;
+            if (!can_import (rpc)) {
+                skipped = has_email_contacts;
+                return {};
+            }
+            var imported = yield rpc.import_vcard_contents (account_id, contents);
+            if (imported == null || imported.get_length () == 0)
+                throw new IOError.INVALID_DATA (_("No contacts could be imported."));
+
+            // Core can return an address-only ID even if the card supplied
+            // an invalid key. Match the imported IDs, never just the addresses.
+            var usable = new GenericSet<int> (direct_hash, direct_equal);
+            if (!rpc.supports_address_contacts) {
+                var ids = yield rpc.get_contact_ids_for (account_id, null);
+                if (ids == null) throw new IOError.INVALID_DATA (_("Could not load contacts."));
+                usable.add (1); // Core omits Saved Messages from this list.
+                for (uint i = 0; i < ids.get_length (); i++)
+                    usable.add ((int) ids.get_int_element (i));
+            }
+            int[] result = {};
+            for (uint i = 0; i < imported.get_length (); i++) {
+                int id = (int) imported.get_int_element (i);
+                if (rpc.supports_address_contacts || id in usable) result += id;
+                else skipped = true;
+            }
+            return result;
         }
 
         public static async VcardDocument load (RpcClient rpc, File file) throws Error {

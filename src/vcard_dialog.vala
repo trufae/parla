@@ -6,6 +6,7 @@ namespace Dc {
         private int account_id;
         private VcardDocument document;
         private Gtk.Button import_button;
+        private Gtk.Label invite_hint;
         private Gtk.Box cards;
         private bool closed_dialog = false;
 
@@ -42,9 +43,11 @@ namespace Dc {
             actions.append (share);
             import_button = new Gtk.Button.with_label (document.contacts.length == 1
                 ? _("Start Chat") : _("Import Contacts"));
-            // A standard vCard need not have an email address. Only importing
-            // a chat contact requires one; viewing, saving and sharing do not.
-            import_button.visible = document.has_email_contacts;
+            import_button.visible = document.can_import (rpc);
+            invite_hint = new Gtk.Label (_("For contacts without a usable key, ask for an invite link or QR code."));
+            invite_hint.wrap = true;
+            invite_hint.visible = document.has_email_contacts && !import_button.visible;
+            cards.append (invite_hint);
             import_button.add_css_class ("suggested-action");
             import_button.clicked.connect (() => import_contacts.begin ());
             actions.append (import_button);
@@ -78,20 +81,22 @@ namespace Dc {
         }
 
         private async void import_contacts () {
-            if (!document.has_email_contacts) return;
             import_button.sensitive = false;
             try {
-                var ids = yield rpc.import_vcard_contents (account_id, document.contents);
+                bool skipped;
+                var ids = yield document.import_chat_contacts (rpc, account_id, out skipped);
                 if (closed_dialog) return;
-                if (ids == null || ids.get_length () == 0)
-                    throw new IOError.INVALID_DATA (_("No contacts could be imported."));
+                invite_hint.visible = skipped;
+                if (ids.length == 0) {
+                    import_button.visible = false;
+                    return;
+                }
                 if (document.contacts.length == 1) {
-                    yield open_contact ((int) ids.get_int_element (0));
+                    yield open_contact (ids[0]);
                     return;
                 }
                 import_button.label = _("Imported");
-                for (uint i = 0; i < ids.get_length (); i++) {
-                    int id = (int) ids.get_int_element (i);
+                foreach (int id in ids) {
                     var obj = yield rpc.get_contact_for (account_id, id);
                     if (closed_dialog) return;
                     if (obj == null) continue;

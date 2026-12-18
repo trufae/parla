@@ -57,11 +57,13 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         assert (doc.contacts[0].name == "Alice <&>");
         assert (doc.contacts[1].address == "bob@example.org");
         assert (doc.has_email_contacts);
+        assert (doc.can_import (rpc) == rpc.supports_address_contacts);
         var phone = yield VcardDocument.from_contents (rpc, VCARD_PHONE, "phone.vcf");
         assert (phone.contacts.length == 1);
         assert (phone.contacts[0].name == "Phone Contact");
         assert (phone.contacts[0].address == "");
         assert (!phone.has_email_contacts);
+        assert (!phone.can_import (rpc));
         assert (phone.contents == VCARD_PHONE);
         var name_only = yield VcardDocument.from_contents (rpc, VCARD_NAME);
         assert (name_only.contacts.length == 1);
@@ -104,8 +106,25 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         assert (roundtrip.contacts[0].address == "alice@example.org");
         assert (roundtrip.contacts[0].name == "Alice <&>");
         var keyed = yield VcardDocument.load (rpc, File.new_for_path (fixture));
+        assert (keyed.can_import (rpc));
         var own_ids = yield rpc.import_vcard_contents (destination, keyed.contents);
         assert (own_ids.get_length () == 1);
+        bool skipped;
+        var plain = yield roundtrip.import_chat_contacts (rpc, source, out skipped);
+        if (rpc.supports_address_contacts) {
+            assert (!skipped && plain.length == 1 && plain[0] == ids.get_int_element (0));
+        } else {
+            assert (skipped && plain.length == 0);
+            var invalid = yield VcardDocument.from_contents (rpc, VCARD_ALICE.replace ("END:VCARD",
+                "KEY:data:application/pgp-keys;base64,abc\r\nEND:VCARD"));
+            var unusable = yield invalid.import_chat_contacts (rpc, destination, out skipped);
+            assert (skipped && unusable.length == 0);
+        }
+        var both = yield VcardDocument.from_contents (rpc, VCARD_ALICE + keyed.contents);
+        var available = yield both.import_chat_contacts (rpc, destination, out skipped);
+        assert (available.length == (rpc.supports_address_contacts ? 2 : 1));
+        assert (available[available.length - 1] == own_ids.get_int_element (0));
+        assert (skipped == !rpc.supports_address_contacts);
         if (!rpc.supports_address_contacts) {
             assert ((yield rpc.lookup_contact_for (destination, "VCARD@example.org")) == own_ids.get_int_element (0));
             assert ((yield rpc.lookup_contact_for (source, "alice@example.org")) == 0);
