@@ -89,10 +89,10 @@ namespace Dc {
         private Gtk.Box sidebar_box;
         private Gtk.Button sidebar_toggle_btn;
         private Gtk.Button message_search_btn;
-        private PopoverButton profile_details_btn;
-        private PopoverButton chat_details_btn;
-        private PopoverButton voice_call_btn;
-        private PopoverButton video_call_btn;
+        private bool chat_menu_direct;
+        private bool chat_menu_calls;
+        private SimpleAction voice_call_action;
+        private SimpleAction video_call_action;
         private VoiceCall? voice_call;
         private Gtk.MenuButton sidebar_menu_button;
         private Adw.WindowTitle sidebar_title;
@@ -263,14 +263,23 @@ namespace Dc {
             message_search_btn.visible = has_chat;
             var entry = opened_chat ?? (has_chat ? find_chat_entry (chat_store, current_chat_id) : null);
             bool direct = entry != null && entry.kind == ChatKind.DIRECT;
-            profile_details_btn.visible = direct;
-            chat_details_btn.visible = !direct;
-            voice_call_btn.visible = direct && entry.is_encrypted
+            bool calls = direct && entry.is_encrypted
                 && !entry.is_contact_request && VoiceCall.supported ();
-            voice_call_btn.sensitive = events != null && rpc.is_connected
+            bool can_call = calls && events != null && rpc.is_connected
                 && !core.is_offline && !backup_busy;
-            video_call_btn.visible = voice_call_btn.visible && VoiceCall.video_supported ();
-            video_call_btn.sensitive = voice_call_btn.sensitive;
+            voice_call_action.set_enabled (can_call);
+            video_call_action.set_enabled (can_call && VoiceCall.video_supported ());
+
+            // Keep an open menu and its focus intact across chat list refreshes.
+            if (content_title_button.menu_model == null || direct != chat_menu_direct
+                    || calls != chat_menu_calls) {
+                chat_menu_direct = direct;
+                chat_menu_calls = calls;
+                content_title_button.menu_model = build_chat_menu (direct, calls);
+#if A11Y
+                content_title_button.popover.map.connect ((menu) => { label_menu_items (menu); });
+#endif
+            }
         }
 
         private void show_voice_call (int account, int chat_id, string? name, int msg_id = 0,
@@ -1087,7 +1096,12 @@ namespace Dc {
             content_title_button = new Gtk.MenuButton ();
             content_title_button.add_css_class ("flat");
             content_title_button.can_shrink = true;
-            content_title_button.set ("popover", build_chat_menu ());
+            window_action ("chat-info").activate.connect (() => { show_chat_info (current_chat_id); });
+            window_action ("gallery").activate.connect (show_gallery_dialog);
+            voice_call_action = window_action ("voice-call");
+            voice_call_action.activate.connect (() => { start_chat_call (false); });
+            video_call_action = window_action ("video-call");
+            video_call_action.activate.connect (() => { start_chat_call (true); });
             content_mute_icon = new Gtk.Image.from_icon_name (
                 "notifications-disabled-symbolic");
             content_mute_icon.pixel_size = 14;
@@ -1277,41 +1291,22 @@ namespace Dc {
             header.show_end_title_buttons = false;
         }
 
-        private Gtk.Popover build_chat_menu () {
-            var popover = new Gtk.Popover ();
-            popover.has_arrow = true;
-            popover.add_css_class ("chat-actions");
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
-            popover.child = box;
-
-            profile_details_btn = new PopoverButton.with_icon (popover, "avatar-default-symbolic",
-                _("Profile Details"), Platform.primary_shortcut_text ("I"));
-            chat_details_btn = new PopoverButton.with_icon (popover, "dialog-information-symbolic",
-                _("Chat Details"), Platform.primary_shortcut_text ("I"));
-            profile_details_btn.selected.connect (() => { show_chat_info (current_chat_id); });
-            chat_details_btn.selected.connect (() => { show_chat_info (current_chat_id); });
-            box.append (profile_details_btn);
-            box.append (chat_details_btn);
-
-            var gallery = new PopoverButton.with_icon (popover, "view-grid-symbolic",
-                _("Apps and Media"), Platform.primary_shortcut_text ("M"));
-            gallery.selected.connect (show_gallery_dialog);
-            box.append (gallery);
-
-            voice_call_btn = new PopoverButton.with_icon (popover, "call-start-symbolic",
-                _("Start voice call"));
-            voice_call_btn.selected.connect (() => { start_chat_call (false); });
-            box.append (voice_call_btn);
-
-            video_call_btn = new PopoverButton.with_icon (popover, "camera-video-symbolic",
-                _("Start video call"));
-            video_call_btn.selected.connect (() => { start_chat_call (true); });
-            box.append (video_call_btn);
-            return popover;
+        private static GLib.Menu build_chat_menu (bool direct, bool calls) {
+            var menu = new GLib.Menu ();
+            menu.append (direct ? _("Profile Details") : _("Chat Details"), "win.chat-info");
+            menu.append (_("Gallery"), "win.gallery");
+            if (calls) {
+                var section = new GLib.Menu ();
+                section.append (_("Start voice call"), "win.voice-call");
+                if (VoiceCall.video_supported ())
+                    section.append (_("Start video call"), "win.video-call");
+                menu.append_section (null, section);
+            }
+            return menu;
         }
 
         private void start_chat_call (bool video) {
-            if (current_chat_id > 0 && voice_call_btn.visible)
+            if (current_chat_id > 0)
                 show_voice_call (rpc.account_id, current_chat_id, content_title_button.label, 0, false, video);
         }
 
@@ -4315,12 +4310,6 @@ namespace Dc {
             case Gdk.Key.r:
                 refresh_current_chat ();
                 return true;
-            case Gdk.Key.i:
-                show_chat_info (current_chat_id);
-                return true;
-            case Gdk.Key.m:
-                show_gallery_dialog ();
-                return true;
             case Gdk.Key.s:
                 if ((state & Gdk.ModifierType.SHIFT_MASK) != 0) {
                     toggle_sidebar_width ();
@@ -4530,7 +4519,7 @@ namespace Dc {
                 _("Decrease font size"),     "<Primary>minus",
                 _("Reset font size"),        "<Primary>0",
                 _("Open chat info"),        "<Primary>i",
-                _("Apps and media gallery"),"<Primary>m",
+                _("Gallery"),               "<Primary>m",
                 _("Search in conversation"),"<Primary>f",
                 _("Search chats and messages"), "<Primary><Shift>f",
                 _("Quick switch chat"),     "<Primary>k",

@@ -628,7 +628,7 @@ msgstr "7 天"
 msgid "Forever"
 msgstr "永久"
 
-#: src/chat_info_dialog.vala:92 src/chat_row.vala:451 src/window.vala:1290
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:453 src/window.vala:1296
 msgid "Chat Details"
 msgstr "聊天详情"
 
@@ -782,9 +782,10 @@ msgstr "打开聊天"
 msgid "Open this conversation"
 msgstr "打开此对话"
 
-#: src/chat_info_dialog.vala:365 src/chat_row.vala:449
-msgid "View Media"
-msgstr "查看媒体"
+#: src/chat_info_dialog.vala:375 src/chat_row.vala:451 src/gallery_dialog.vala:115
+#: src/window.vala:1297 src/window.vala:4522
+msgid "Gallery"
+msgstr "图库"
 
 #: src/chat_info_dialog.vala:366
 msgid "Browse apps and media shared in this chat"
@@ -1756,10 +1757,6 @@ msgstr "保存中…"
 #: src/message_details_dialog.vala:574
 msgid "Edit failed: "
 msgstr "编辑失败："
-
-#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217 src/window.vala:1297
-msgid "Apps and Media"
-msgstr "应用和媒体"
 
 #: src/gallery_dialog.vala:139 src/ui_helpers.vala:460
 msgid "Images"
@@ -4861,15 +4858,15 @@ msgstr "主菜单"
 msgid "Search chats or messages…"
 msgstr "搜索聊天或消息…"
 
-#: src/window.vala:1288
+#: src/window.vala:1296
 msgid "Profile Details"
 msgstr "个人资料"
 
-#: src/window.vala:1302
+#: src/window.vala:1300
 msgid "Start voice call"
 msgstr "发起语音通话"
 
-#: src/window.vala:1307
+#: src/window.vala:1302
 msgid "Start video call"
 msgstr "发起视频通话"
 
@@ -5463,10 +5460,6 @@ msgstr "重置字体大小"
 #: src/window.vala:4255
 msgid "Open chat info"
 msgstr "打开聊天详情"
-
-#: src/window.vala:4256
-msgid "Apps and media gallery"
-msgstr "应用和媒体库"
 
 #: src/window.vala:4257
 msgid "Search in conversation"

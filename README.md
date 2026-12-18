@@ -46,7 +46,7 @@ instructions are in [docs/website.md](docs/website.md).
 ## Highlights
 
 - **Stickers that are yours to keep** &mdash; send stickers, collect received stickers, and organize them in local packs. [Download the starter packs](https://trufae.github.io/parla/#stickers) and follow the [installation guide](www/stickers/README.md). Animated stickers can be paused or disabled when you want to save resources.
-- **A useful media gallery** &mdash; click the chat name at the top of the conversation and choose **Apps and Media** to browse images, stickers, files, audio, video, and shared Webxdc apps. The same menu opens **Profile Details** for a contact or **Chat Details** for a group.
+- **Gallery** &mdash; click the chat name and choose **Gallery** to browse shared images, stickers, files, audio, video, and Webxdc apps. The same menu opens **Profile Details** for a contact or **Chat Details** for a group.
 - **[Native polls](#polls)** &mdash; create polls and quizzes, vote in the conversation, and see live results in the desktop app and terminal.
 - **Webxdc mini-apps** &mdash; run and manage offline web apps shared in chats. This is experimental and available on supported Linux, macOS, and Windows builds; see [Webxdc apps](#webxdc-apps-experimental) for security and platform details.
 - **Choose the conversation layout** &mdash; use familiar bubbles, compact IRC-style lines, or workspace rows. The split view adapts to narrow and phone-sized windows, where the sidebar becomes a single-pane navigation view.
@@ -119,6 +119,7 @@ instructions are in [docs/website.md](docs/website.md).
 | Search in conversation | `Ctrl+F` | `Command+F` |
 | Search chats and messages | `Ctrl+Shift+F` | `Command+Shift+F` |
 | Open chat info | `Ctrl+I` | `Command+I` |
+| Open Gallery | `Ctrl+M` | `Command+M` |
 | Open the chat focused in the list | `Enter` | `Enter` |
 | Run the configured message action (Reply by default) | `Enter` | `Enter` |
 | Menu for the focused message | `Shift+F10` or `Menu` | `Shift+F10` |

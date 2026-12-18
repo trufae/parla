@@ -112,7 +112,7 @@ namespace Dc {
             this.rpc = rpc;
             this.chat_id = chat_id;
 
-            title = _("Apps and Media");
+            title = _("Gallery");
             content_width = 860;
             content_height = 600;
             /* Do not force the dialog beyond small window bounds. */
@@ -214,8 +214,7 @@ namespace Dc {
             }
 
             var header = new Adw.HeaderBar ();
-            header.title_widget = new Adw.WindowTitle (_("Apps and Media"),
-                chat_name ?? "");
+            header.title_widget = new Adw.WindowTitle (title, chat_name ?? "");
 
             save_all_btn = new Gtk.Button.from_icon_name ("document-save-symbolic");
             save_all_btn.sensitive = false;

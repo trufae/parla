@@ -40,20 +40,6 @@ namespace Dc {
             popover_ref = WeakRef (popover);
         }
 
-        public PopoverButton.with_icon (Gtk.Popover popover, string icon_name,
-                                        string label, string? accel = null) {
-            this (popover, label, false, true, accel, true);
-            var content = child;
-            var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 12);
-            child = row;
-            row.append (new Gtk.Image.from_icon_name (icon_name));
-            row.append (content);
-            add_css_class ("text-button");
-#if A11Y
-            if (accel == null) update_property (Gtk.AccessibleProperty.LABEL, label, -1);
-#endif
-        }
-
         /* Right-aligned shortcut hint, as GtkPopoverMenu shows one. The
            custom child drops GTK's own label relation, so the accessible
            name and shortcut are restated by hand. */
@@ -82,6 +68,22 @@ namespace Dc {
             Idle.add (() => { selected (); sensitive = true; return Source.REMOVE; });
         }
     }
+
+#if A11Y
+    // AccessKit does not resolve a native menu item's presentational labels (#57).
+    internal static void label_menu_items (Gtk.Widget widget) {
+        bool item = widget.accessible_role == Gtk.AccessibleRole.MENU_ITEM;
+        for (var child = widget.get_first_child (); child != null; child = child.get_next_sibling ()) {
+            if (!item) {
+                label_menu_items (child);
+            } else if (child is Gtk.Label) {
+                var property = child.css_name == "accelerator"
+                    ? Gtk.AccessibleProperty.KEY_SHORTCUTS : Gtk.AccessibleProperty.LABEL;
+                widget.update_property (property, ((Gtk.Label) child).get_text (), -1);
+            }
+        }
+    }
+#endif
 
     public static void show_error (Gtk.Widget parent, string message) {
         var d = new Adw.AlertDialog (_("Error"), message);

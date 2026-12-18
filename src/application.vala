@@ -546,6 +546,8 @@ namespace Dc {
 
             var primary = Platform.primary_accelerator_prefix ();
             set_action_accels (this, "win.new-chat", { primary + "n" });
+            set_action_accels (this, "win.chat-info", { primary + "i" });
+            set_action_accels (this, "win.gallery", { primary + "m" });
             set_action_accels (this, "win.refresh", { primary + "r" });
             set_action_accels (this, "win.settings", { primary + "comma" });
             set_action_accels (this, "win.quit", { primary + "q" });
@@ -629,20 +631,6 @@ namespace Dc {
         private const string CSS = """
             .menu-item {
                 font-weight: normal;
-            }
-            /* Keep the speech bubble's outline continuous around its pointer. */
-            popover.chat-actions > contents,
-            popover.chat-actions > arrow {
-                border: 2px solid alpha(@popover_fg_color, 0.8);
-            }
-            popover.chat-actions > contents {
-                border-radius: 24px;
-                padding: 8px;
-                box-shadow: 0 3px 0 alpha(@popover_fg_color, 0.18);
-            }
-            popover.chat-actions button {
-                border-radius: 16px;
-                padding: 8px 12px;
             }
             .message-bubble {
                 padding: 8px 12px;

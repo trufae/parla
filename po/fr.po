@@ -625,7 +625,7 @@ msgstr "Pendant 7 jours"
 msgid "Forever"
 msgstr "Pour toujours"
 
-#: src/chat_info_dialog.vala:92 src/chat_row.vala:451 src/window.vala:1290
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:453 src/window.vala:1296
 msgid "Chat Details"
 msgstr "Détails de la discussion"
 
@@ -789,9 +789,10 @@ msgstr "Ouvrir la discussion"
 msgid "Open this conversation"
 msgstr "Ouvrir cette conversation"
 
-#: src/chat_info_dialog.vala:365 src/chat_row.vala:449
-msgid "View Media"
-msgstr "Afficher les médias"
+#: src/chat_info_dialog.vala:375 src/chat_row.vala:451 src/gallery_dialog.vala:115
+#: src/window.vala:1297 src/window.vala:4522
+msgid "Gallery"
+msgstr "Galerie"
 
 #: src/chat_info_dialog.vala:366
 msgid "Browse apps and media shared in this chat"
@@ -1772,10 +1773,6 @@ msgstr "Enregistrement…"
 #: src/message_details_dialog.vala:574
 msgid "Edit failed: "
 msgstr "Échec de la modification : "
-
-#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217 src/window.vala:1297
-msgid "Apps and Media"
-msgstr "Applications et médias"
 
 #: src/gallery_dialog.vala:139 src/ui_helpers.vala:460
 msgid "Images"
@@ -4889,15 +4886,15 @@ msgstr "Menu principal"
 msgid "Search chats or messages…"
 msgstr "Rechercher des discussions ou des messages…"
 
-#: src/window.vala:1288
+#: src/window.vala:1296
 msgid "Profile Details"
 msgstr "Détails du profil"
 
-#: src/window.vala:1302
+#: src/window.vala:1300
 msgid "Start voice call"
 msgstr "Lancer un appel audio"
 
-#: src/window.vala:1307
+#: src/window.vala:1302
 msgid "Start video call"
 msgstr "Lancer un appel vidéo"
 
@@ -5475,10 +5472,6 @@ msgstr "Réinitialiser la taille de la police"
 #: src/window.vala:4255
 msgid "Open chat info"
 msgstr "Ouvrir les informations de la discussion"
-
-#: src/window.vala:4256
-msgid "Apps and media gallery"
-msgstr "Applications et galerie multimédia"
 
 #: src/window.vala:4257
 msgid "Search in conversation"

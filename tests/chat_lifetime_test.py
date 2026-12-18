@@ -162,6 +162,7 @@ def check_ui(args):
         mode = "--chat-switch-lifetime-ui" if args.switching else "--chat-lifetime-ui"
         if args.navigation:
             mode = "--chat-navigation-window-ui"
+            env["GTK_A11Y"] = "test"
         command = [str(Path(args.binary).resolve()), mode, str(args.refreshes)]
         if args.heaptrack:
             command = ["heaptrack", "--record-only", "-o", args.heaptrack] + command

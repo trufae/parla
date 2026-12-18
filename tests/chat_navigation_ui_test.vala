@@ -175,10 +175,24 @@ private Gtk.MenuButton chat_title_menu (Dc.Window window) {
     return (Gtk.MenuButton) search_widget (header.title_widget, typeof (Gtk.MenuButton));
 }
 
-private Gtk.Button chat_menu_action (Gtk.Popover menu, string label) {
+#if A11Y
+[CCode (cname = "gtk_test_accessible_assert_property", cheader_filename = "gtk/gtk.h")]
+private extern void assert_menu_property (Gtk.Accessible item, Gtk.AccessibleProperty property, string value);
+#endif
+
+private Gtk.Widget? chat_menu_action (Gtk.Popover menu, string label) {
     var text = search_widget (menu, typeof (Gtk.Label), label);
-    assert (text != null);
-    return (Gtk.Button) text.get_ancestor (typeof (Gtk.Button));
+    if (text == null) return null;
+    for (var item = text.get_parent (); item != null; item = item.get_parent ()) {
+        if (item.accessible_role != Gtk.AccessibleRole.MENU_ITEM) continue;
+#if A11Y
+        assert_menu_property (item, Gtk.AccessibleProperty.LABEL, label);
+        if (label == _("Gallery"))
+            assert (Gtk.test_accessible_has_property (item, Gtk.AccessibleProperty.KEY_SHORTCUTS));
+#endif
+        return item;
+    }
+    error ("No menu item for %s", label);
 }
 
 private async void open_chat_menu (Gtk.MenuButton title) {
@@ -186,6 +200,7 @@ private async void open_chat_menu (Gtk.MenuButton title) {
     for (int i = 0; i < 100 && !title.grab_focus (); i++) yield nap (20);
     title.popup ();
     yield nap (100);
+    assert (title.popover is Gtk.PopoverMenu);
     assert (title.popover.get_mapped ());
 }
 
@@ -203,11 +218,11 @@ private async void check_chat_menu (Dc.Window window) {
     var title = chat_title_menu (window);
     assert (title.get_mapped () && title.label == "Sender");
     var menu = title.popover;
-    assert (menu.has_arrow && !menu.get_mapped ());
+    assert (!menu.get_mapped ());
     yield open_chat_menu (title);
     assert (chat_menu_action (menu, _("Profile Details")).get_mapped ());
-    assert (!chat_menu_action (menu, _("Chat Details")).get_mapped ());
-    chat_menu_action (menu, _("Profile Details")).clicked ();
+    assert (chat_menu_action (menu, _("Chat Details")) == null);
+    assert (chat_menu_action (menu, _("Profile Details")).activate ());
     for (int i = 0; i < 100 && window.visible_dialog == null; i++) yield nap (20);
     var profile = window.visible_dialog as ChatInfoDialog;
     assert (!menu.get_mapped () && profile != null && profile.chat_id == 22);
@@ -217,23 +232,24 @@ private async void check_chat_menu (Dc.Window window) {
     profile.close ();
 
     yield open_chat_menu (title);
-    chat_menu_action (menu, _("Apps and Media")).clicked ();
+    assert (chat_menu_action (menu, _("Gallery")).activate ());
     for (int i = 0; i < 100 && (window.visible_dialog == null ||
             window.visible_dialog.get_width () == 0); i++) yield nap (20);
     assert (!menu.get_mapped () && window.visible_dialog is GalleryDialog);
+    assert (window.visible_dialog.title == _("Gallery"));
     window.visible_dialog.close ();
 
     foreach (bool video in new bool[] { false, true }) {
         yield open_chat_menu (title);
         var action = chat_menu_action (menu, video ? _("Start video call") : _("Start voice call"));
         bool supported = video ? VoiceCall.video_supported () : VoiceCall.supported ();
-        assert (action.get_mapped () == supported);
+        assert ((action != null) == supported);
         if (!supported) {
             title.popdown ();
             continue;
         }
-        assert (action.sensitive);
-        action.clicked ();
+        assert (action.get_mapped () && action.sensitive);
+        assert (action.activate ());
         var outgoing = yield wait_for_ended_call (window.application);
         assert (!menu.get_mapped ());
         assert (outgoing.title == (video ? _("Video call") : _("Voice call")));
@@ -464,9 +480,9 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     yield open_chat_menu (title);
     assert (title.popover.get_width () <= window.get_width ());
     assert (chat_menu_action (title.popover, _("Chat Details")).get_mapped ());
-    assert (chat_menu_action (title.popover, _("Apps and Media")).get_mapped ());
-    assert (!chat_menu_action (title.popover, _("Start voice call")).visible);
-    assert (!chat_menu_action (title.popover, _("Start video call")).visible);
+    assert (chat_menu_action (title.popover, _("Gallery")).get_mapped ());
+    assert (chat_menu_action (title.popover, _("Start voice call")) == null);
+    assert (chat_menu_action (title.popover, _("Start video call")) == null);
     title.popdown ();
 
     window.set_default_size (920, 640);

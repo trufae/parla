@@ -218,14 +218,13 @@ A working backend only exposes what widgets declare, so:
   modes and the archived list (`Window.focused_chat_row`).
 - Purely decorative images/widgets should not be announced; give them
   `Gtk.AccessibleRole.PRESENTATION`.
-- Build menus from `PopoverButton`s in a plain `Gtk.Popover`, not from a
-  `GLib.Menu` model. GTK's `GtkModelButton` names itself through a
-  presentational inner label, which the AccessKit backend hands to
-  AccessKit unresolved, so NVDA announces every item of a
-  `GtkPopoverMenu` as empty (#57). The AT-SPI backend resolves the name
-  itself, which is why Orca never showed the problem. Actions and their
-  accelerators stay as `win.*` actions; `PopoverButton` takes the
-  shortcut hint and restates it as `KEY_SHORTCUTS`.
+- Give menu items explicit accessible names and keyboard shortcuts.
+  GTK's `GtkModelButton` uses a presentational label that AccessKit
+  leaves unresolved, so NVDA can announce empty items (#57). AT-SPI
+  resolves the name for Orca. The chat title uses a native
+  `Gtk.PopoverMenu` and calls `label_menu_items` when the menu
+  opens. Hand-built menus use `PopoverButton`, which also exposes
+  the shortcut hint as `KEY_SHORTCUTS`.
 - Keep the chat list quiet while the user types: the open chat's row does
   not echo the draft being written into it, and `load_chats` leaves the
   rows alone when nothing displayed changed. Rebuilding rows on every

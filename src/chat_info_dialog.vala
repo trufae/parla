@@ -372,7 +372,7 @@ namespace Dc {
                 add_action_row (ephem_list, _("Open Chat"), _("Open this conversation"),
                     "mail-message-new-symbolic", () => open_chat (chat_id));
                 add_action_row (ephem_list,
-                    _("View Media"),
+                    _("Gallery"),
                     _("Browse apps and media shared in this chat"),
                     "view-grid-symbolic", () => {
                     var dialog = new GalleryDialog (

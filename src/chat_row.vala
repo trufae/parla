@@ -448,7 +448,7 @@ namespace Dc {
                         set_unread_state.begin (chat_id, !has_unread);
                     });
             }
-            append_menu_button (box, popover, _("View Media"))
+            append_menu_button (box, popover, _("Gallery"))
                 .selected.connect (() => { show_media (chat_id); });
             append_menu_button (box, popover, _("Chat Details"))
                 .selected.connect (() => { show_info (chat_id); });
