@@ -1141,7 +1141,7 @@ namespace Dc {
         private async void load_invite_code () {
             try {
                 string text = yield rpc.get_chat_securejoin_qr_code (account_id, chat_id);
-                string svg = yield rpc.create_qr_svg (text);
+                string svg = yield rpc.create_qr_svg (text, account_id);
                 if (!closing) show_qr (text, svg);
             } catch (Error e) {
                 if (!closing) show_invite_error (e.message);
@@ -1266,7 +1266,7 @@ namespace Dc {
 
             try {
                 string text = yield rpc.get_backup_qr (account_id);
-                string svg = yield rpc.create_qr_svg (text);
+                string svg = yield rpc.create_qr_svg (text, account_id);
                 if (!closing) show_qr (text, svg);
             } catch (Error e) {
                 if (!closing) {

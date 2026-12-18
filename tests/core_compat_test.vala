@@ -124,6 +124,16 @@ private int run_fake_server (string mode) {
         string result;
         switch (method) {
         case "get_system_info": result = "{}"; break;
+        case "create_qr_svg":
+            if (args.get_length () == 2 && mode != "latest") {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":%d,"message":"%s"}}""" + "\n",
+                    request.get_int_member ("id").to_string (), mode == "legacy" ? -32602 : -1,
+                    mode == "legacy" ? "This method takes an array of 1 arguments" : "Account not found");
+                stdout.flush ();
+                continue;
+            }
+            result = "\"<svg/>\"";
+            break;
         case "get_webxdc_info":
             int account_id = (int) args.get_int_element (0);
             if (account_id == 1 && args.get_int_element (1) == 8) {
@@ -619,6 +629,40 @@ private void test_onboarding () {
     loop.run ();
 }
 
+private async void check_qr_svg () {
+    var rpc = new RpcClient ();
+    string text = "https://i.delta.chat/#example";
+    foreach (string mode in new string[] { "legacy", "latest", "failure" }) {
+        try {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            rpc.account_id = 1; // The invite belongs to a different profile.
+            try {
+                string svg = yield rpc.create_qr_svg (text, 7);
+                assert (mode != "failure" && svg == "<svg/>");
+            } catch (IOError.FAILED e) {
+                assert (mode == "failure" && "Account not found" in e.message);
+            }
+            var result = yield rpc.call ("test_calls", Params.begin ().build ());
+            var calls = result.get_array ();
+            assert (calls.get_length () == (mode == "legacy" ? 3 : 2));
+            var args = calls.get_object_element (1).get_array_member ("params");
+            assert (args.get_length () == 2 && args.get_int_element (0) == 7);
+            assert (args.get_string_element (1) == text);
+            if (mode == "legacy") {
+                args = calls.get_object_element (2).get_array_member ("params");
+                assert (args.get_length () == 1 && args.get_string_element (0) == text);
+            }
+        } catch (Error e) { error ("QR SVG: %s", e.message); }
+        rpc.stop ();
+    }
+}
+
+private void test_qr_svg () {
+    var loop = new MainLoop ();
+    check_qr_svg.begin (() => loop.quit ());
+    loop.run ();
+}
+
 private async void check_unread_calls () {
     var rpc = new RpcClient ();
     try {
@@ -825,6 +869,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/notification-rebuild-chat", test_notification_rebuild_chat);
     Test.add_func ("/core-compat/notification-rebuild-group", test_notification_rebuild_group);
     Test.add_func ("/core-compat/onboarding", test_onboarding);
+    Test.add_func ("/core-compat/qr-svg", test_qr_svg);
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
     Test.add_func ("/core-compat/message-search", test_message_search);

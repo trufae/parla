@@ -293,6 +293,10 @@ namespace Dc {
             cancel?.set_error_if_cancelled ();
 
             if (pc.error_msg != null) {
+                if (pc.error_code == -32601) // JSON-RPC Method not found
+                    throw new IOError.NOT_SUPPORTED ("RPC %s: %s", method, pc.error_msg);
+                if (pc.error_code == -32602) // JSON-RPC Invalid params
+                    throw new IOError.INVALID_ARGUMENT ("RPC %s: %s", method, pc.error_msg);
                 throw new IOError.FAILED ("RPC %s: %s", method, pc.error_msg);
             }
             return pc.result;
@@ -341,6 +345,7 @@ namespace Dc {
                     if (obj.has_member ("error") &&
                         !obj.get_member ("error").is_null ()) {
                         var err = obj.get_object_member ("error");
+                        pc.error_code = json_int (err, "code");
                         pc.error_msg = err.has_member ("message")
                             ? err.get_string_member ("message")
                             : _("Unknown RPC error");
@@ -502,6 +507,7 @@ namespace Dc {
         public uint generation;
         public Source? resume_source = null;
         public Json.Node? result = null;
+        public int64 error_code = 0;
         public string? error_msg = null;
 
         public PendingCall (int id, uint generation) {

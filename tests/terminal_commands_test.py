@@ -536,6 +536,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\x1b3")
         terminal.command("/invite")
         assert requests("get_chat_securejoin_qr_code")[-1]["params"] == [1, 10]
+        assert requests("create_qr_svg")[-1]["params"] == [1, "https://i.delta.chat/#example"]
         terminal.send("\x1b1")
         terminal.until("https://i.delta.chat/#example")
         assert "QR code (37 columns × 19 rows" in terminal.screen
@@ -803,10 +804,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Contact invite restored")
         terminal.command("/account invite")
         terminal.until("QR code (37 columns × 19 rows")
+        assert requests("create_qr_svg")[-1]["params"] == [5, "https://i.delta.chat/#example"]
 
         terminal.command("/account transfer")
         terminal.until("DCBACKUP:example-transfer")
         assert requests("provide_backup")[-1]["params"] == [5]
+        assert requests("create_qr_svg")[-1]["params"] == [5, "DCBACKUP:example-transfer"]
         terminal.command("/account cancel")
         terminal.until("Profile transfer cancelled")
         assert "Device transfer" not in terminal.lines[0]

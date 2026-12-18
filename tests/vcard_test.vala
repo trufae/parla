@@ -43,6 +43,13 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         yield rpc.start ({ server }, null, Path.build_filename (folder, "accounts"));
         int source = yield rpc.add_account ();
         int destination = yield rpc.add_account ();
+        // Core 2.71 needs a self address to import a card with a public key.
+        try {
+            yield rpc.call ("add_pseudo_transport", Params.begin ()
+                .add_int (destination).add_string ("recipient@example.org").build ());
+        } catch (IOError.NOT_SUPPORTED e) {
+            // Older cores can import the card without a transport.
+        }
         rpc.account_id = source;
         var before = yield rpc.get_contact_ids_for (source, null);
         var doc = yield VcardDocument.from_contents (rpc, VCARD_ALICE + VCARD_BOB, "friends.VCF");

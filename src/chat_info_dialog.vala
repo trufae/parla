@@ -236,6 +236,8 @@ namespace Dc {
                 string chat_type = json_str (chat, "chatType") ?? "";
                 string? profile_image = json_str (chat, "profileImage");
                 bool encrypted = json_bool (chat, "isEncrypted");
+                // Core 2.71 removed unencrypted chats and the isEncrypted flag.
+                bool supports_encryption = encrypted || !chat.has_member ("isEncrypted");
                 bool is_dm_chat = chat_type == "Single"
                     && !json_bool (chat, "isSelfTalk")
                     && !json_bool (chat, "isDeviceChat");
@@ -244,7 +246,7 @@ namespace Dc {
                     || chat_type == "InBroadcast";
                 is_group = chat_type == "Group" || is_channel;
                 can_edit_members = ChatActions.can_edit_members (
-                    chat_type, encrypted, json_bool (chat, "canSend"));
+                    chat_type, supports_encryption, json_bool (chat, "canSend"));
                 is_unpromoted = json_bool (chat, "isUnpromoted");
                 chat_name = name;
                 dm_contact = null;
@@ -304,9 +306,7 @@ namespace Dc {
                 content.append (type_lbl);
                 if (is_dm_chat && dm_contact_id > 0) {
                     var contact_list = boxed_list ();
-                    // Core 2.71 omits isEncrypted. The comparison still
-                    // requires both fingerprints for this contact.
-                    if (encrypted || !chat.has_member ("isEncrypted")) {
+                    if (supports_encryption) {
                         add_action_row (contact_list, _("Compare Message Keys"),
                             _("Compare emojis or full fingerprints with this contact"),
                             "object-select-symbolic", () => {
@@ -326,7 +326,7 @@ namespace Dc {
                     add_action_row (invite_list, _("Invite Link"),
                         _("Share a link or QR code for others to join"),
                         "mail-forward-symbolic", () => {
-                        var dialog = new InviteCodeDialog (rpc, rpc.account_id, chat_id);
+                        var dialog = new InviteCodeDialog (rpc, account_id, chat_id);
                         dialog.present (this);
                     });
                     content.append (invite_list);

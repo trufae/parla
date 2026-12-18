@@ -242,9 +242,14 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).build ());
         }
 
-        public async string create_qr_svg (string text) throws Error {
-            return yield call_string ("create_qr_svg",
-                Params.begin ().add_string (text).build ());
+        public async string create_qr_svg (string text, int acct_id = 0) throws Error {
+            // Core 2.70 added the account ID to render the correct avatar.
+            try {
+                return yield call_string ("create_qr_svg", Params.begin ()
+                    .add_int (acct_id > 0 ? acct_id : account_id).add_string (text).build ());
+            } catch (IOError.INVALID_ARGUMENT e) {
+                return yield call_string ("create_qr_svg", Params.begin ().add_string (text).build ());
+            }
         }
 
         public async string get_chat_securejoin_qr_code (int acct_id,
