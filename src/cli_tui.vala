@@ -502,8 +502,11 @@ Image/file links use terminal hyperlinks.
         if (!changed) return;
         // Read receipts update the overview without creating a notification.
         if (total == 0) {
-            activity (state, "Caught up", state.chats.length == 0 ?
-                "No conversations yet. Use /query ADDRESS to say hello." : "You're all caught up. No unread messages.");
+            activity (state, "Caught up", state.chats.length > 0
+                ? "You're all caught up. No unread messages."
+                : core.rpc.supports_address_contacts
+                    ? "No conversations yet. Use /query ADDRESS to say hello."
+                    : "No conversations yet. Use /invite to share your invite link.");
         } else {
             if (conversations > 5) details.append_printf ("\n… and %d more. Use /list or Ctrl-G to see all.", conversations - 5);
             activity (state, first || !increased ? "Unread" : "New", ("%" + int64.FORMAT + " unread message%s in %d conversation%s.%s").printf (
@@ -1363,7 +1366,9 @@ Image/file links use terminal hyperlinks.
                 throw new IOError.INVALID_ARGUMENT ("Ambiguous contact name; use an address");
             contact_id = exact_matches == 1 ? exact : matches == 1 ? partial : 0;
         }
-        if (contact_id <= 0) throw new IOError.NOT_FOUND ("Contact not found; use an address to add one");
+        if (contact_id <= 0) throw new IOError.NOT_FOUND (core.rpc.supports_address_contacts
+            ? "Contact not found; use an address to add one"
+            : "Contact not found. Use /invite to share your invite link.");
         var contact = yield core.rpc.get_contact_for (state.id, contact_id);
         int chat_id = yield core.rpc.get_or_create_chat_by_contact_for (state.id, contact_id);
         if (!running) return;

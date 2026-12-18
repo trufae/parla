@@ -5,16 +5,18 @@ namespace Dc {
         public signal void group_created (int chat_id);
 
         private RpcClient rpc;
+        private int account_id;
         private bool is_channel;
         private string kind_label;
         private Gtk.Entry name_entry;
         private Gtk.ListBox member_listbox;
-        private GenericArray<string> member_emails = new GenericArray<string> ();
+        private GenericArray<Contact> members = new GenericArray<Contact> ();
         private LocalFile? picked_avatar = null;
         private Adw.Avatar avatar_widget;
 
         public NewGroupDialog (RpcClient rpc, bool is_channel = false) {
             this.rpc = rpc;
+            this.account_id = rpc.account_id;
             this.is_channel = is_channel;
             this.kind_label = is_channel ? _("Channel") : _("Group");
             this.title = is_channel ? _("New Channel") : _("New Group");
@@ -110,22 +112,25 @@ namespace Dc {
         }
 
         private void on_pick_member () {
+            if (rpc.account_id != account_id) return;
             var picker = new ContactPickerDialog (rpc);
-            picker.contact_picked.connect ((contact_id, email) => {
-                add_member_email (email);
-            });
+            picker.contact_picked.connect (add_member);
             picker.present (this);
         }
 
-        public void add_member_email (string email) {
+        public void add_member (int contact_id, string email) {
             if (email.length == 0 || !email.contains ("@")) return;
 
-            /* Avoid duplicates */
-            for (uint i = 0; i < member_emails.length; i++) {
-                if (member_emails[i] == email) return;
+            // Only a manually entered address on a legacy Core lacks an ID.
+            foreach (var member in members) {
+                if (contact_id > 0 && member.id > 0
+                        ? member.id == contact_id : member.address == email) return;
             }
 
-            member_emails.add (email);
+            var contact = new Contact ();
+            contact.id = contact_id;
+            contact.address = email;
+            members.add (contact);
 
             var row = new Adw.ActionRow ();
             row.title = email;
@@ -138,12 +143,7 @@ namespace Dc {
             remove_btn.add_css_class ("flat");
             remove_btn.add_css_class ("error");
             remove_btn.clicked.connect (() => {
-                for (uint i = 0; i < member_emails.length; i++) {
-                    if (member_emails[i] == email) {
-                        member_emails.remove_index (i);
-                        break;
-                    }
-                }
+                members.remove (contact);
                 member_listbox.remove (row);
             });
             row.add_suffix (remove_btn);
@@ -152,6 +152,7 @@ namespace Dc {
         }
 
         private async void do_create () {
+            if (rpc.account_id != account_id) return;
             var avatar = picked_avatar;
             string name = name_entry.text.strip ();
             if (name.length == 0) {
@@ -164,6 +165,7 @@ namespace Dc {
                 int new_chat_id = is_channel
                     ? yield rpc.create_broadcast (name)
                     : yield rpc.create_group (name, true);
+                if (rpc.account_id != account_id) return;
 
                 /* Set avatar if picked */
                 if (avatar != null) {
@@ -175,17 +177,19 @@ namespace Dc {
                 }
 
                 /* Add members */
-                for (uint i = 0; i < member_emails.length; i++) {
-                    string email = member_emails[i];
+                foreach (var member in members) {
                     try {
-                        int contact_id = yield rpc.get_or_create_contact (email);
+                        int contact_id = member.id;
+                        if (contact_id <= 0)
+                            contact_id = yield rpc.get_or_create_contact_for (account_id, member.address);
+                        if (rpc.account_id != account_id) return;
                         yield rpc.add_contact_to_chat (new_chat_id, contact_id);
                     } catch (Error me) {
                         /* skip failed member, continue */
                     }
                 }
 
-                group_created (new_chat_id);
+                if (rpc.account_id == account_id) group_created (new_chat_id);
                 this.close ();
             } catch (Error e) {
                 show_error (this, e.message);

@@ -778,20 +778,23 @@ namespace Dc {
         }
 
         private async void add_member_dialog () {
+            if (rpc.account_id != account_id) return;
             var picker = new ContactPickerDialog (rpc);
-            picker.contact_picked.connect ((_, email) => {
-                do_add_member.begin (email);
+            picker.contact_picked.connect ((contact_id, email) => {
+                do_add_member.begin (contact_id, email);
             });
             picker.present (this);
         }
 
-        private async void do_add_member (string email) {
+        private async void do_add_member (int contact_id, string email) {
             try {
-                int contact_id = yield rpc.get_or_create_contact (email);
+                if (contact_id <= 0)
+                    contact_id = yield rpc.get_or_create_contact_for (account_id, email);
+                if (dialog_closed || rpc.account_id != account_id) return;
                 yield rpc.add_contact_to_chat (chat_id, contact_id);
 
-                var contact_obj = yield rpc.get_contact_for (
-                    rpc.account_id, contact_id);
+                var contact_obj = yield rpc.get_contact_for (account_id, contact_id);
+                if (dialog_closed || rpc.account_id != account_id) return;
                 var contact = contact_obj != null
                     ? RpcParsers.parse_contact (contact_id, contact_obj)
                     : null;
@@ -870,23 +873,20 @@ namespace Dc {
            snapshot from load_info, so members added or removed while this
            dialog is open are reflected. */
         private async void show_duplicate_group_dialog () {
-            string[] addresses = {};
+            if (rpc.account_id != account_id) return;
+            var dialog = new NewGroupDialog (rpc, is_channel);
             try {
                 var chat = yield rpc.get_full_chat_by_id_for (
-                    rpc.account_id, chat_id);
+                    account_id, chat_id);
                 if (chat != null && chat.has_member ("contactIds")) {
                     var ids = chat.get_array_member ("contactIds");
                     for (uint i = 0; i < ids.get_length (); i++) {
                         int cid = (int) ids.get_int_element (i);
                         /* Self is added automatically on creation. */
                         if (cid <= 1) continue;
-                        var contact_obj = yield rpc.get_contact_for (
-                            rpc.account_id, cid);
-                        var contact = contact_obj != null
-                            ? RpcParsers.parse_contact (cid, contact_obj)
-                            : null;
-                        if (contact != null && contact.address.contains ("@"))
-                            addresses += contact.address;
+                        var contact = yield rpc.get_contact_for (account_id, cid);
+                        if (contact != null)
+                            dialog.add_member (cid, json_str (contact, "address") ?? "");
                     }
                 }
             } catch (Error e) {
@@ -894,9 +894,7 @@ namespace Dc {
                 return;
             }
 
-            var dialog = new NewGroupDialog (rpc, is_channel);
-            foreach (var address in addresses)
-                dialog.add_member_email (address);
+            if (dialog_closed || rpc.account_id != account_id) return;
             dialog.group_created.connect ((new_chat_id) => {
                 on_duplicate_created.begin (new_chat_id);
             });

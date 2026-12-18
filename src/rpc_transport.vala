@@ -25,6 +25,7 @@ namespace Dc {
         public signal void disconnected (string reason);
 
         public bool is_connected { get; private set; default = false; }
+        internal string? core_version { get; private set; }
 
         [CCode (cheader_filename = "sigpipe_compat.h", cname = "parla_ignore_sigpipe")]
         private static extern void ignore_sigpipe ();
@@ -130,12 +131,14 @@ namespace Dc {
                 return false;
             });
             try {
-                yield call ("get_system_info", Params.begin ().build ());
+                var info = yield call ("get_system_info", Params.begin ().build ());
                 if (!timed_out) Source.remove (handshake_timeout);
                 if (!generation_is_active (generation)) {
                     throw new IOError.NOT_CONNECTED (
                         _("RPC connection changed during startup"));
                 }
+                core_version = info != null && info.get_node_type () == Json.NodeType.OBJECT
+                    ? json_str (info.get_object (), "deltachat_core_version") : null;
             } catch (Error e) {
                 if (!timed_out) Source.remove (handshake_timeout);
                 if (generation_is_active (generation)) {

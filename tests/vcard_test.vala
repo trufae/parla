@@ -106,6 +106,10 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         var keyed = yield VcardDocument.load (rpc, File.new_for_path (fixture));
         var own_ids = yield rpc.import_vcard_contents (destination, keyed.contents);
         assert (own_ids.get_length () == 1);
+        if (!rpc.supports_address_contacts) {
+            assert ((yield rpc.lookup_contact_for (destination, "VCARD@example.org")) == own_ids.get_int_element (0));
+            assert ((yield rpc.lookup_contact_for (source, "alice@example.org")) == 0);
+        }
         string forwarded_card = yield rpc.make_vcard (destination, { (int) own_ids.get_int_element (0) });
         var own_document = yield VcardDocument.from_contents (rpc, forwarded_card);
         assert (own_document.contacts[0].address == "vcard@example.org");

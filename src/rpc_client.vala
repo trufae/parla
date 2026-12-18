@@ -58,6 +58,7 @@ namespace Dc {
         public signal void disconnected (string reason);
 
         public bool is_connected { get { return transport.is_connected; } }
+        public bool supports_address_contacts { get; private set; default = true; }
         public int account_id { get; set; default = 0; }
         public string? self_email { get; set; default = null; }
 
@@ -71,6 +72,11 @@ namespace Dc {
         public async void start (string[] argv, string? cwd = null,
                                    string? accounts_path = null) throws Error {
             yield transport.start (argv, cwd, accounts_path);
+            // Since 2.70, create_contact still succeeds but produces a read-only
+            // chat. Keep the legacy flow for engines without a version number.
+            string version = transport.core_version ?? "";
+            supports_address_contacts = !RpcInstaller.is_newer_version (version, "0")
+                || RpcInstaller.is_newer_version ("2.70", version);
         }
 
         public void stop () {
@@ -774,6 +780,24 @@ namespace Dc {
         }
 
         public async int lookup_contact_for (int acct_id, string email) throws Error {
+            if (!supports_address_contacts) {
+                // Core only lists key contacts. Its query also matches partial
+                // names, and multiple identities can share one address.
+                string address = email.strip ().down ();
+                var ids = yield get_contact_ids_for (acct_id, address);
+                int match = 0;
+                if (ids == null) return 0;
+                for (uint i = 0; i < ids.get_length (); i++) {
+                    int id = (int) ids.get_int_element (i);
+                    var contact = yield get_contact_for (acct_id, id);
+                    if (contact == null || json_str (contact, "address")?.down () != address) continue;
+                    if (match != 0 && match != id)
+                        throw new IOError.INVALID_ARGUMENT (
+                            _("Several contacts share this address. Select a contact by name."));
+                    match = id;
+                }
+                return match;
+            }
             var result = yield call ("lookup_contact_id_by_addr",
                 Params.begin ().add_int (acct_id).add_string (email).build ());
             if (result == null || result.is_null ()) return 0;
@@ -787,6 +811,9 @@ namespace Dc {
         public async int get_or_create_contact_for (int acct_id, string email) throws Error {
             int contact_id = yield lookup_contact_for (acct_id, email);
             if (contact_id == 0) {
+                if (!supports_address_contacts)
+                    throw new IOError.NOT_FOUND (
+                        _("Contact not found. Ask them for an invite link or QR code."));
                 contact_id = yield create_contact_for (acct_id, email);
             }
             return contact_id;

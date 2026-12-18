@@ -123,7 +123,28 @@ private int run_fake_server (string mode) {
         }
         string result;
         switch (method) {
-        case "get_system_info": result = "{}"; break;
+        case "get_system_info":
+            result = mode.has_prefix ("v2.")
+                ? """{"deltachat_core_version":"%s"}""".printf (mode) : "{}";
+            break;
+        case "lookup_contact_id_by_addr":
+        case "create_contact":
+            assert (mode == "v2.69.0" || mode == "unknown");
+            result = method == "create_contact" ? "47" : "null";
+            break;
+        case "get_contact_ids":
+            assert (args.get_int_element (0) == 7 && args.get_int_element (1) == 0);
+            string query = args.get_string_element (2);
+            result = query == "alice@example.org" ? "[40,41]"
+                : query == "shared@example.org" ? "[42,43]" : "[40]";
+            break;
+        case "get_contact":
+            assert (args.get_int_element (0) == 7);
+            int id = (int) args.get_int_element (1);
+            result = id == 40 ? """{"address":"malice@example.org"}"""
+                : id == 41 ? """{"address":"Alice@example.org"}"""
+                : """{"address":"shared@example.org"}""";
+            break;
         case "create_qr_svg":
             if (args.get_length () == 2 && mode != "latest") {
                 stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":%d,"message":"%s"}}""" + "\n",
@@ -452,6 +473,40 @@ private async void check_account_addresses () {
 private void test_account_addresses () {
     var loop = new MainLoop ();
     check_account_addresses.begin (() => { loop.quit (); });
+    loop.run ();
+}
+
+private async void check_contact_addresses () {
+    var rpc = new RpcClient ();
+    // Reconnecting to another server must replace the previous capability.
+    foreach (string mode in new string[] { "v2.69.0", "v2.70.0", "v2.71.0", "unknown" }) {
+        try {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            rpc.account_id = 1;
+            if (mode == "v2.69.0" || mode == "unknown") {
+                assert (rpc.supports_address_contacts);
+                assert ((yield rpc.get_or_create_contact_for (7, "new@example.org")) == 47);
+            } else {
+                assert (!rpc.supports_address_contacts);
+                assert ((yield rpc.get_or_create_contact_for (7, "ALICE@example.org")) == 41);
+                assert ((yield rpc.lookup_contact_for (7, "new@example.org")) == 0);
+                try {
+                    yield rpc.get_or_create_contact_for (7, "new@example.org");
+                    assert_not_reached ();
+                } catch (IOError.NOT_FOUND e) {}
+                try {
+                    yield rpc.get_or_create_contact_for (7, "shared@example.org");
+                    assert_not_reached ();
+                } catch (IOError.INVALID_ARGUMENT e) {}
+            }
+        } catch (Error e) { error ("Contact addresses: %s", e.message); }
+        rpc.stop ();
+    }
+}
+
+private void test_contact_addresses () {
+    var loop = new MainLoop ();
+    check_contact_addresses.begin (() => loop.quit ());
     loop.run ();
 }
 
@@ -899,6 +954,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);
     Test.add_func ("/core-compat/channel-reactions", test_channel_reactions);
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);
+    Test.add_func ("/core-compat/contact-addresses", test_contact_addresses);
     Test.add_func ("/core-compat/pin-events", test_pin_events);
     Test.add_func ("/core-compat/read-events", test_read_events);
     Test.add_func ("/core-compat/mention-notification-privacy", test_mention_notification_privacy);

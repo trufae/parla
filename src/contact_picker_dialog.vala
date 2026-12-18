@@ -83,6 +83,9 @@ namespace Dc {
                 : _("Search or enter email\u2026");
             search_entry.hexpand = true;
             if (sharing_contacts) search_entry.placeholder_text = _("Search contacts…");
+            else if (!rpc.supports_address_contacts)
+                search_entry.placeholder_text = chat_store != null
+                    ? _("Search chats or contacts…") : _("Search contacts…");
             search_entry.search_changed.connect (on_search_changed);
             search_entry.activate.connect (on_activate_search);
             content.append (search_entry);
@@ -125,6 +128,12 @@ namespace Dc {
             contact_listbox = new Gtk.ListBox ();
             contact_listbox.selection_mode = Gtk.SelectionMode.NONE;
             contact_listbox.add_css_class ("boxed-list");
+            if (!rpc.supports_address_contacts && !sharing_contacts) {
+                var hint = new Gtk.Label (_("To add a new contact, ask for their invite link or QR code."));
+                hint.wrap = true;
+                hint.add_css_class ("dim-label");
+                contact_listbox.set_placeholder (hint);
+            }
             contact_listbox.row_activated.connect (on_contact_row_activated);
             list_box.append (contact_listbox);
 
@@ -202,6 +211,8 @@ namespace Dc {
 
             selected_account_id = id;
             search_entry.text = "";
+            all_contacts = new GenericArray<Contact> ();
+            clear_listbox (contact_listbox);
             load_contacts.begin ();
             load_chats_for_account.begin (id);
         }
@@ -334,7 +345,8 @@ namespace Dc {
 
             /* Show "use this email" button if text looks like an email
                and doesn't exactly match an existing contact */
-            if (!sharing_contacts && text.contains ("@") && text.length > 3) {
+            if (!sharing_contacts && rpc.supports_address_contacts
+                    && text.contains ("@") && text.length > 3) {
                 bool already_listed = false;
                 for (uint i = 0; i < all_contacts.length; i++) {
                     var ci = all_contacts[i];
@@ -352,6 +364,23 @@ namespace Dc {
 
         private void on_activate_search () {
             string text = search_entry.text.strip ();
+
+            // A filtered row may be a partial match or belong to an older
+            // query while search_changed is still pending.
+            if (!rpc.supports_address_contacts && text.contains ("@")) {
+                string address = text.down ();
+                Contact? match = null;
+                foreach (var contact in all_contacts) {
+                    if (contact.address.down () != address) continue;
+                    if (match != null) return;
+                    match = contact;
+                }
+                if (match != null) {
+                    contact_picked (match.id, match.address);
+                    this.close ();
+                }
+                return;
+            }
 
             /* Prefer the first visible chat row, otherwise the first contact */
             if (chat_store != null) {
@@ -414,7 +443,7 @@ namespace Dc {
         }
 
         private void on_use_email () {
-            if (sharing_contacts) return;
+            if (sharing_contacts || !rpc.supports_address_contacts) return;
             string email = search_entry.text.strip ();
             if (email.length == 0 || !email.contains ("@")) return;
 
