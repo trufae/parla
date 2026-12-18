@@ -127,6 +127,15 @@ private int run_fake_server (string mode) {
             result = mode.has_prefix ("v2.")
                 ? """{"deltachat_core_version":"%s"}""".printf (mode) : "{}";
             break;
+        case "place_outgoing_call":
+            if (args.get_string_element (2) == "rejected") {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-32602,"message":"Invalid offer"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
+            result = "123";
+            break;
         case "lookup_contact_id_by_addr":
         case "create_contact":
             assert (mode == "v2.69.0" || mode == "unknown");
@@ -719,6 +728,40 @@ private void test_onboarding () {
     loop.run ();
 }
 
+private async void check_outgoing_calls () {
+    var rpc = new RpcClient ();
+    foreach (string mode in new string[] { "v2.39.0", "unknown", "v2.40.0", "v2.71.0" }) {
+        try {
+            yield rpc.start ({ test_executable, "--fake-core", mode });
+            assert ((yield rpc.place_outgoing_call (7, 42, "offer", true)) == 123);
+            try {
+                yield rpc.place_outgoing_call (7, 42, "rejected");
+                assert_not_reached ();
+            } catch (IOError.INVALID_ARGUMENT e) {}
+            var result = yield rpc.call ("test_calls", Params.begin ().build ());
+            var calls = result.get_array ();
+            // Only the handshake and two attempts, even on invalid params.
+            assert (calls.get_length () == 3);
+            for (uint i = 1; i < 3; i++) {
+                var call = calls.get_object_element (i);
+                assert (call.get_string_member ("method") == "place_outgoing_call");
+                var args = call.get_array_member ("params");
+                assert (args.get_length () == (mode == "v2.39.0" ? 3 : 4));
+                assert (args.get_int_element (0) == 7 && args.get_int_element (1) == 42);
+                assert (args.get_string_element (2) == (i == 1 ? "offer" : "rejected"));
+                if (args.get_length () == 4) assert (args.get_boolean_element (3) == (i == 1));
+            }
+        } catch (Error e) { error ("Outgoing call: %s", e.message); }
+        rpc.stop ();
+    }
+}
+
+private void test_outgoing_calls () {
+    var loop = new MainLoop ();
+    check_outgoing_calls.begin (() => loop.quit ());
+    loop.run ();
+}
+
 private async void check_qr_svg () {
     var rpc = new RpcClient ();
     string text = "https://i.delta.chat/#example";
@@ -949,6 +992,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/presence", test_presence);
     Test.add_func ("/core-compat/chat-actions", test_chat_actions);
     Test.add_func ("/core-compat/call-compatibility", test_call_compatibility);
+    Test.add_func ("/core-compat/outgoing-calls", test_outgoing_calls);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);

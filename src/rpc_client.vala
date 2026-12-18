@@ -142,8 +142,13 @@ namespace Dc {
 
         public async int place_outgoing_call (int acct_id, int chat_id, string offer,
                                               bool has_video = false) throws Error {
-            return yield call_int ("place_outgoing_call", Params.begin ().add_int (acct_id)
-                .add_int (chat_id).add_string (offer).add_bool (has_video).build ());
+            var args = Params.begin ().add_int (acct_id).add_int (chat_id).add_string (offer);
+            // Before 2.40 Core inferred video from SDP. Choose once to avoid redialing.
+            string version = transport.core_version ?? "";
+            bool legacy = RpcInstaller.is_newer_version (version, "0")
+                && RpcInstaller.is_newer_version ("2.40", version);
+            if (!legacy) args.add_bool (has_video);
+            return yield call_int ("place_outgoing_call", args.build ());
         }
 
         public async void accept_incoming_call (int acct_id, int msg_id, string answer) throws Error {
