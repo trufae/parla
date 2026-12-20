@@ -794,6 +794,7 @@ namespace Dc {
             scroll_down_btn.valign = Gtk.Align.END;
             scroll_down_btn.margin_bottom = 12;
             scroll_down_btn.visible = false;
+            scroll_down_btn.update_property (Gtk.AccessibleProperty.LABEL, _("Scroll to the bottom"));
             track_signal (scroll_down_btn, scroll_down_btn.clicked.connect (() => {
                 scroll_to_bottom ();
             }));

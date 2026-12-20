@@ -68,6 +68,7 @@ namespace Dc {
                     ? name_entry.text : kind_label;
             });
             content.append (name_entry);
+            name_lbl.mnemonic_widget = name_entry;
 
             bool direct_add = rpc.can_add_members_directly (is_channel);
             if (is_channel) {
@@ -80,6 +81,7 @@ namespace Dc {
                 hint.add_css_class ("dim-label");
                 hint.add_css_class ("caption");
                 content.append (hint);
+                create_btn.update_property (Gtk.AccessibleProperty.DESCRIPTION, text);
             }
 
             if (direct_add) append_member_picker (content);

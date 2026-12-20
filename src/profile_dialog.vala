@@ -24,6 +24,7 @@ namespace Dc {
         heading.valign = Gtk.Align.CENTER;
         grid.attach (heading, 0, row, 1, 1);
         grid.attach (widget, 1, row, 1, 1);
+        heading.mnemonic_widget = widget;
     }
 
     private Gtk.Box content_box (int side_margin = 16) {
@@ -286,6 +287,8 @@ namespace Dc {
             read_receipts_switch.active = true;
             read_receipts_switch.sensitive = false;
             read_receipts_switch.valign = Gtk.Align.CENTER;
+            read_receipts_switch.update_property (Gtk.AccessibleProperty.LABEL, title.label);
+            read_receipts_switch.update_property (Gtk.AccessibleProperty.DESCRIPTION, read_receipts_caption_label.label);
             read_receipts_switch.notify["active"].connect (() => {
                 if (!loading_read_receipts) save_read_receipt_settings.begin ();
             });
