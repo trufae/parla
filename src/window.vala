@@ -2861,7 +2861,9 @@ namespace Dc {
             content_timer_button.visible = timer > 0;
             string label = _("Disappearing messages: %s").printf (ephemeral_duration (timer));
             content_timer_button.tooltip_text = label;
+#if A11Y
             content_timer_button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
+#endif
         }
 
         private async void load_header_timer () {

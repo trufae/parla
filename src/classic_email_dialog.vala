@@ -170,6 +170,7 @@ namespace Dc {
             var label = new Gtk.Label (label_text);
             label.xalign = 0;
             label.add_css_class ("dim-label");
+            label.mnemonic_widget = widget;
             adv_grid.attach (label, 0, adv_row, 1, 1);
             widget.hexpand = true;
             adv_grid.attach (widget, 1, adv_row++, 1, 1);

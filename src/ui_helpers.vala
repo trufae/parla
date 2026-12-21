@@ -119,6 +119,27 @@ namespace Dc {
         return button;
     }
 
+    internal static Gtk.Button osd_button (string icon_name, string tooltip) {
+        var button = new Gtk.Button.from_icon_name (icon_name);
+        button.add_css_class ("circular");
+        button.add_css_class ("osd");
+        button.tooltip_text = tooltip;
+#if A11Y
+        button.update_property (Gtk.AccessibleProperty.LABEL, tooltip);
+#endif
+        return button;
+    }
+
+    internal static Gtk.Switch labelled_switch (Gtk.Label title, Gtk.Label caption) {
+        var sw = new Gtk.Switch ();
+        sw.valign = Gtk.Align.CENTER;
+        title.mnemonic_widget = sw;
+#if A11Y
+        sw.update_relation (Gtk.AccessibleRelation.DESCRIBED_BY, caption, null);
+#endif
+        return sw;
+    }
+
     public static bool is_dialog_dismissal (Error error) {
         return error is IOError.CANCELLED
             || error is Gtk.DialogError.CANCELLED

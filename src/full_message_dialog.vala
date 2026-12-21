@@ -196,6 +196,7 @@ namespace Dc {
 
             var scale = new Gtk.Scale.with_range (Gtk.Orientation.HORIZONTAL,
                 FONT_SIZE_MIN, FONT_SIZE_MAX, 1.0);
+            size_label.mnemonic_widget = scale;
             scale.hexpand = true;
             scale.draw_value = true;
             scale.digits = 0;
@@ -232,8 +233,7 @@ namespace Dc {
             markdown_labels.append (markdown_hint);
             markdown_row.append (markdown_labels);
 
-            var markdown_switch = new Gtk.Switch ();
-            markdown_switch.valign = Gtk.Align.CENTER;
+            var markdown_switch = labelled_switch (markdown_title, markdown_hint);
             markdown_switch.active = render_markdown;
             markdown_switch.notify["active"].connect (() => {
                 render_markdown = markdown_switch.active;
