@@ -160,6 +160,11 @@ namespace Dc {
     }
 
     public class Message : Object {
+#if GLOTTIE
+        private const bool TGS_SUPPORTED = true;
+#else
+        private const bool TGS_SUPPORTED = false;
+#endif
         private const string[] IMAGE_EXTENSIONS = {
             ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".svg"
         };
@@ -307,14 +312,16 @@ namespace Dc {
         }
 
         public bool is_image_file () {
+            if (is_tgs_sticker_file ()) return TGS_SUPPORTED;
             return has_mime ("image/")
                 || view_type_is ("image", "gif", "sticker")
-                || path_has_suffix (IMAGE_EXTENSIONS) || is_tgs_sticker_file ();
+                || path_has_suffix (IMAGE_EXTENSIONS);
         }
 
         /** Delta Chat can deliver a TGS sticker with the File view type. */
         public bool is_sticker_file () {
-            return view_type_is ("sticker") || is_tgs_sticker_file ();
+            if (is_tgs_sticker_file ()) return TGS_SUPPORTED;
+            return view_type_is ("sticker");
         }
 
         public bool is_tgs_sticker_file () {

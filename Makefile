@@ -14,6 +14,8 @@ MESON_OPTIONS?=
 # every reconfigure so changing the variable always takes effect.
 WITH_WEBXDC?=1
 MESON_OPTIONS+=-Dwebxdc=$(if $(filter 0,$(WITH_WEBXDC)),false,true)
+WITH_GLOTTIE?=auto
+MESON_OPTIONS+=-Dglottie=$(if $(filter 0,$(WITH_GLOTTIE)),disabled,$(if $(filter 1,$(WITH_GLOTTIE)),enabled,$(WITH_GLOTTIE)))
 # `make BUNDLE_ICONS=1` compiles the Adwaita symbolic icons Parla uses into
 # the binary (issue #61); by default they come from the installed
 # adwaita-icon-theme, inherited at runtime when the active theme lacks them.

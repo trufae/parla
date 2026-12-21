@@ -559,11 +559,13 @@ namespace Dc {
         var filter = new Gtk.FileFilter ();
         filter.add_mime_type ("image/*");
         filter.name = _("Images");
+#if GLOTTIE
         if (stickers) {
             filter.add_mime_type ("application/x-tgsticker");
             filter.add_suffix ("tgs");
             filter.name = _("Images and TGS stickers");
         }
+#endif
         var filters = new ListStore (typeof (Gtk.FileFilter));
         filters.append (filter);
         chooser.filters = filters;

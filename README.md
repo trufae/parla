@@ -458,6 +458,12 @@ meson compile -C builddir
 To build without Webxdc, explicitly pass `WITH_WEBXDC=0` to Make or
 `-Dwebxdc=false` to Meson.
 
+GTK builds try to fetch and build glottie for animated TGS stickers by default.
+Use `make WITH_GLOTTIE=0` or `-Dglottie=disabled` to skip the download and
+show TGS attachments as files. Use `WITH_GLOTTIE=1` or `-Dglottie=enabled`
+to require playback support. The standalone sticker converter
+(`-Dsticker_tools=true`) always requires glottie.
+
 Screen-reader support is on by default; `meson setup builddir -Da11y=false`
 produces a build that starts GTK without an assistive-technology backend and
 leaves out Parla's own accessible labels and states (see

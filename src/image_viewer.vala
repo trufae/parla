@@ -237,9 +237,12 @@ namespace Dc {
             if (index < 0 || index >= paths.length) return false;
             string path = paths[index];
             try {
+#if GLOTTIE
                 if (path == tgs_path || AttachmentTypes.is_tgs (path)) {
                     picture.paintable = new TgsSticker (path, 512).render ();
-                } else {
+                } else
+#endif
+                {
                     var animation = PixbufAnimationCompat.load (path);
                     picture.paintable = texture_from_pixbuf (
                         PixbufAnimationCompat.get_static_image (animation));

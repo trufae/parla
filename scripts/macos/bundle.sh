@@ -215,8 +215,10 @@ copy_dir "$BREW_PREFIX/share/icons/hicolor" "$RESOURCES/share/icons/hicolor"
 copy_dir "$ROOT/data/icons" "$RESOURCES/share/icons"
 copy_dir "$BREW_PREFIX/share/mime" "$RESOURCES/share/mime"
 copy_dir "$BREW_PREFIX/share/themes" "$RESOURCES/share/themes"
-mkdir -p "$RESOURCES/share/licenses/parla"
-cp "$ROOT/data/glottie-LICENSE.txt" "$RESOURCES/share/licenses/parla/"
+if grep -q 'glottie-LICENSE.txt' "$BUILD_DIR/meson-info/intro-installed.json"; then
+    mkdir -p "$RESOURCES/share/licenses/parla"
+    cp "$ROOT/data/glottie-LICENSE.txt" "$RESOURCES/share/licenses/parla/"
+fi
 copy_dir "$BREW_PREFIX/etc/fonts" "$RESOURCES/etc/fonts"
 
 while IFS= read -r lang; do

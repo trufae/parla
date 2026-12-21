@@ -133,6 +133,26 @@ config_file = configure_file(
   configuration: config,
 )
 
+glottie_opt = get_option('glottie')
+have_glottie = false
+if get_option('sticker_tools') or (get_option('gui') and not glottie_opt.disabled())
+  glottie = subproject('glottie',
+    required: get_option('sticker_tools') or glottie_opt.enabled(),
+    default_options: ['default_library=static', 'warning_level=0', 'werror=false'],
+  )
+  if glottie.found()
+    glottie_dep = declare_dependency(
+      link_with: glottie.get_variable('glottie'),
+      include_directories: glottie.get_variable('glottie_inc'),
+      dependencies: glottie.get_variable('glottie_deps'),
+    )
+    have_glottie = get_option('gui') and not glottie_opt.disabled()
+  endif
+endif
+if have_glottie
+  add_project_arguments('--define=GLOTTIE', language: 'vala')
+endif
+
 python = import('python').find_installation()
 i18n = import('i18n')
 subdir('po')
@@ -248,29 +268,20 @@ if not android
   test('rpc-transport', rpc_transport_test, timeout: 30)
 endif
 
-if get_option('gui') or get_option('sticker_tools')
-  # glottie compiles its own Vala-generated C with its own warning settings.
-  glottie = subproject('glottie', default_options: [
-    'default_library=static', 'warning_level=0', 'werror=false',
-  ])
-  glottie_dep = declare_dependency(
-    link_with: glottie.get_variable('glottie'),
-    include_directories: glottie.get_variable('glottie_inc'),
-    dependencies: glottie.get_variable('glottie_deps'),
-  )
-endif
-
 if get_option('sticker_tools')
   executable('tgs-render', 'scripts/stickers/tgs_render.vala',
     dependencies: [glottie_dep, dependency('gio-2.0')], install: false)
 endif
 
 if get_option('gui')
-install_data('data/glottie-LICENSE.txt',
-  install_dir: get_option('datadir') / 'licenses' / 'parla',
-)
 deps = [parla_core_dep, dependency('gmodule-2.0'), dependency('gtk4'),
-        dependency('libadwaita-1', version: '>= 1.5'), glottie_dep]
+        dependency('libadwaita-1', version: '>= 1.5')]
+if have_glottie
+  deps += glottie_dep
+  install_data('data/glottie-LICENSE.txt',
+    install_dir: get_option('datadir') / 'licenses' / 'parla',
+  )
+endif
 appdata_xml = files('data/io.github.trufae.Parla.appdata.xml')
 appdata_vala = custom_target(
   'appdata-vala',
@@ -353,7 +364,6 @@ sources = files(
   'src/chat_info_dialog.vala',
   'src/ephemeral.vala',
   'src/sticker_store.vala',
-  'src/tgs_sticker.vala',
   'src/sticker_manager_dialog.vala',
   'src/sticker_picker.vala',
   'src/contact_picker_dialog.vala',
@@ -553,6 +563,10 @@ endif
 
 if android
   sources += files('src/platform_android.c')
+endif
+
+if have_glottie
+  sources += files('src/tgs_sticker.vala')
 endif
 
 parla = executable('parla',
@@ -778,8 +792,10 @@ core_compat_test = executable(
   install: false,
 )
 test('core-compat', core_compat_test)
-test('tgs-fixtures', core_compat_test,
-  args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/glottie/tests/fixtures'])
+if have_glottie
+  test('tgs-fixtures', core_compat_test,
+    args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/glottie/tests/fixtures'])
+endif
 test('startup-updates', python, args: [
   files('tests/startup_updates_test.py'), core_compat_test,
   get_option('update_checks').to_string(),

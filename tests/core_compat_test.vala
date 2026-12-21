@@ -390,6 +390,21 @@ private void test_message_identity () {
     assert (!RpcParsers.parse_message (new Json.Object ()).is_outgoing);
 }
 
+private void test_tgs_attachments () {
+    var msg = RpcParsers.parse_message (object_from_json ("""
+        {"file":"/tmp/blob","fileName":"sticker.tgs","viewType":"File"}
+        """));
+    foreach (string view_type in new string[] { "File", "Sticker" }) {
+        msg.view_type = view_type;
+        assert (msg.has_file && msg.is_tgs_sticker_file ());
+#if GLOTTIE
+        assert (msg.is_image_file () && msg.is_sticker_file ());
+#else
+        assert (!msg.is_image_file () && !msg.is_sticker_file ());
+#endif
+    }
+}
+
 private void test_video_attachments () {
     // Partial messages may only identify the video by its original filename.
     var msg = RpcParsers.parse_message (object_from_json ("""
@@ -1026,8 +1041,10 @@ public int main (string[] args) {
     }
     if (args.length > 1 && args[1] == "--image-preview-ui")
         return run_image_preview_ui_test (args.length > 2 ? args[2] : null);
+#if GLOTTIE
     if (args.length == 3 && args[1] == "--tgs-fixtures")
         return run_tgs_fixture_test (args[2]);
+#endif
     if (args.length > 1 && args[1] == "--compose-scroll-ui")
         return run_compose_scroll_ui_test ();
     if (args.length > 1 && args[1] == "--compose-line-keys-ui")
@@ -1105,6 +1122,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/outgoing-calls", test_outgoing_calls);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
     Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
+    Test.add_func ("/core-compat/tgs-attachments", test_tgs_attachments);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);
     Test.add_func ("/core-compat/channel-reactions", test_channel_reactions);
     Test.add_func ("/core-compat/channel-members", test_channel_members);

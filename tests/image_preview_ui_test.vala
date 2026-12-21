@@ -234,6 +234,7 @@ public int run_image_preview_ui_test (string? attachment = null) {
     return 0;
 }
 
+#if GLOTTIE
 public int run_tgs_fixture_test (string fixtures) {
     try {
         string[] names = { "gradient", "circle-stroke", "precomp", "animated",
@@ -263,3 +264,4 @@ public int run_tgs_fixture_test (string fixtures) {
         return 1;
     }
 }
+#endif

@@ -13,10 +13,12 @@ namespace Dc {
             return sticker_thumb_picture (media, size);
         }
         try {
+#if GLOTTIE
             if (AttachmentTypes.is_tgs (path)) {
                 var sticker = new TgsSticker (path, size * scale_factor);
                 return sticker_thumb_picture (sticker.render (), size);
             }
+#endif
             var frame = scaled_frame_from_file (path, size * scale_factor);
             return sticker_thumb_picture (texture_from_pixbuf (frame), size);
         } catch (Error e) {

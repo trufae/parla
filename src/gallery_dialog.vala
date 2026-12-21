@@ -122,9 +122,12 @@ namespace Dc {
             try {
                 thumb_pool = new ThreadPool<ThumbRequest>.with_owned_data ((req) => {
                     try {
-                        req.result = req.tgs
-                            ? new TgsSticker (req.path, req.size).render ()
-                            : texture_from_pixbuf (scaled_frame_from_file (req.path, req.size));
+#if GLOTTIE
+                        if (req.tgs)
+                            req.result = new TgsSticker (req.path, req.size).render ();
+                        else
+#endif
+                            req.result = texture_from_pixbuf (scaled_frame_from_file (req.path, req.size));
                     } catch (Error e) {
                         /* Broken image: the placeholder icon remains. */
                     }

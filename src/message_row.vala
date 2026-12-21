@@ -1007,9 +1007,12 @@ namespace Dc {
 
         private void append_image (Gtk.Box box, Message msg, bool irc) {
             Gtk.Widget? image;
+#if GLOTTIE
             if (msg.is_tgs_sticker_file ())
                 image = load_tgs_sticker (msg.file_path);
-            else if (msg.is_sticker_file ())
+            else
+#endif
+            if (msg.is_sticker_file ())
                 image = load_sticker (msg.file_path, msg.is_video_sticker_file ());
             else
                 image = irc ? load_picture (msg.file_path, 260, 200, 0, 180)
@@ -1145,6 +1148,7 @@ namespace Dc {
             return frame;
         }
 
+#if GLOTTIE
         private static Gtk.Widget? load_tgs_sticker (string path) {
             try {
                 var sticker = new TgsSticker (path, STICKER_MAX);
@@ -1161,6 +1165,7 @@ namespace Dc {
             }
         }
 
+#endif
         /** Start-aligned, single-line label that ellipsizes on overflow. */
         private static Gtk.Label make_label (string text, string css) {
             var lbl = new Gtk.Label (text);

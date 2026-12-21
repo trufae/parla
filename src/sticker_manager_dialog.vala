@@ -118,7 +118,11 @@ namespace Dc {
             if (!AttachmentTypes.is_tgs (file.path, file.name)) {
                 int width, height;
                 if (Gdk.Pixbuf.get_file_info (file.path, out width, out height) == null) {
+#if GLOTTIE
                     show_error (this, _("Select a supported image or TGS sticker."));
+#else
+                    show_error (this, _("Select a supported image."));
+#endif
                     return;
                 }
             }
@@ -205,7 +209,11 @@ namespace Dc {
         private static void add_sticker (Window window, string pack, string path,
                                          string? name = null) throws Error {
             if (AttachmentTypes.is_tgs (path, name))
+#if GLOTTIE
                 new TgsSticker (path, 1);
+#else
+                throw new IOError.NOT_SUPPORTED (_("TGS stickers are not supported in this build."));
+#endif
             window.show_toast (
                 StickerStore.add_sticker (pack, path, name)
                     ? _("Sticker added to \"%s\"").printf (pack)
