@@ -72,6 +72,13 @@ private void check_image_navigation (string first, string second) {
     var viewer = new ImageViewer ();
     viewer.show_list ({ first }, 0);
     viewer.replace_list ({ first, second });
+    var next = search_widget (viewer.widget, typeof (Gtk.Button), _("Next image")) as Gtk.Button;
+    var prev = search_widget (viewer.widget, typeof (Gtk.Button), _("Previous image")) as Gtk.Button;
+    assert (next != null && prev != null && next.visible && !prev.visible);
+    next.clicked ();
+    assert (viewer.current_path == second && prev.visible && !next.visible);
+    prev.clicked ();
+    assert (viewer.current_path == first);
     assert (viewer.handle_key (Gdk.Key.Right));
     assert (viewer.current_path == second);
     assert (viewer.handle_key (Gdk.Key.h));

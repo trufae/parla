@@ -784,17 +784,13 @@ namespace Dc {
             append (pinned.revealer);
             append (webxdc_bar.revealer);
 
-            scroll_down_btn = new Gtk.Button ();
+            scroll_down_btn = osd_button ("go-down-symbolic", _("Scroll to the bottom"));
             scroll_down_btn.focus_on_click = false;
-            scroll_down_btn.icon_name = "go-down-symbolic";
-            scroll_down_btn.add_css_class ("circular");
-            scroll_down_btn.add_css_class ("osd");
             scroll_down_btn.add_css_class ("scroll-down-btn");
             scroll_down_btn.halign = Gtk.Align.CENTER;
             scroll_down_btn.valign = Gtk.Align.END;
             scroll_down_btn.margin_bottom = 12;
             scroll_down_btn.visible = false;
-            scroll_down_btn.update_property (Gtk.AccessibleProperty.LABEL, _("Scroll to the bottom"));
             track_signal (scroll_down_btn, scroll_down_btn.clicked.connect (() => {
                 scroll_to_bottom ();
             }));

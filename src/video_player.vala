@@ -52,10 +52,7 @@ namespace Dc {
             error_label.visible = false;
             overlay.add_overlay (error_label);
 
-            var close_btn = new Gtk.Button ();
-            close_btn.icon_name = "window-close-symbolic";
-            close_btn.add_css_class ("circular");
-            close_btn.add_css_class ("osd");
+            var close_btn = osd_button ("window-close-symbolic", _("Close player"));
             close_btn.halign = Gtk.Align.END;
             close_btn.valign = Gtk.Align.START;
             close_btn.margin_top = 12;

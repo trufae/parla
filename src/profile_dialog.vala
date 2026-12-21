@@ -283,12 +283,9 @@ namespace Dc {
             labels.append (read_receipts_caption_label);
             box.append (labels);
 
-            read_receipts_switch = new Gtk.Switch ();
+            read_receipts_switch = labelled_switch (title, read_receipts_caption_label);
             read_receipts_switch.active = true;
             read_receipts_switch.sensitive = false;
-            read_receipts_switch.valign = Gtk.Align.CENTER;
-            read_receipts_switch.update_property (Gtk.AccessibleProperty.LABEL, title.label);
-            read_receipts_switch.update_property (Gtk.AccessibleProperty.DESCRIPTION, read_receipts_caption_label.label);
             read_receipts_switch.notify["active"].connect (() => {
                 if (!loading_read_receipts) save_read_receipt_settings.begin ();
             });

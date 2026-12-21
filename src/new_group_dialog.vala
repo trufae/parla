@@ -81,7 +81,9 @@ namespace Dc {
                 hint.add_css_class ("dim-label");
                 hint.add_css_class ("caption");
                 content.append (hint);
+#if A11Y
                 create_btn.update_property (Gtk.AccessibleProperty.DESCRIPTION, text);
+#endif
             }
 
             if (direct_add) append_member_picker (content);
@@ -147,10 +149,8 @@ namespace Dc {
             var avatar = new Adw.Avatar (28, email, true);
             row.add_prefix (avatar);
 
-            var remove_btn = new Gtk.Button.from_icon_name ("user-trash-symbolic");
-            remove_btn.valign = Gtk.Align.CENTER;
-            remove_btn.add_css_class ("flat");
-            remove_btn.add_css_class ("error");
+            var remove_btn = flat_icon_button (
+                "user-trash-symbolic", _("Remove %s").printf (email), true);
             remove_btn.clicked.connect (() => {
                 members.remove (contact);
                 member_listbox.remove (row);

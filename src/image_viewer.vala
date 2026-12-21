@@ -39,10 +39,7 @@ namespace Dc {
             overlay.can_focus = true;
             overlay.visible = false;
 
-            prev_btn = new Gtk.Button ();
-            prev_btn.icon_name = "go-previous-symbolic";
-            prev_btn.add_css_class ("circular");
-            prev_btn.add_css_class ("osd");
+            prev_btn = osd_button ("go-previous-symbolic", _("Previous image"));
             prev_btn.halign = Gtk.Align.START;
             prev_btn.valign = Gtk.Align.CENTER;
             prev_btn.margin_start = 12;
@@ -50,10 +47,7 @@ namespace Dc {
             prev_btn.clicked.connect (() => { go_prev (); });
             overlay.add_overlay (prev_btn);
 
-            next_btn = new Gtk.Button ();
-            next_btn.icon_name = "go-next-symbolic";
-            next_btn.add_css_class ("circular");
-            next_btn.add_css_class ("osd");
+            next_btn = osd_button ("go-next-symbolic", _("Next image"));
             next_btn.halign = Gtk.Align.END;
             next_btn.valign = Gtk.Align.CENTER;
             next_btn.margin_end = 12;
