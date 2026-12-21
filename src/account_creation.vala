@@ -228,10 +228,12 @@ namespace Dc {
                 "Your profile is created automatically, with encryption keys " +
                 "generated on this device.")));
 
-            content.append (account_setup_heading (_("Display Name")));
+            var heading_label = account_setup_heading (_("Display Name"));
+            content.append (heading_label);
 
             name_entry = account_setup_entry (_("Your name"));
             content.append (name_entry);
+            heading_label.mnemonic_widget = name_entry;
 
             content.append (account_setup_heading (_("Server")));
 

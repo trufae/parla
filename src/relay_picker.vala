@@ -79,6 +79,7 @@ namespace Dc {
 
             custom_entry = new Gtk.Entry ();
             custom_entry.placeholder_text = _("Custom server name");
+            custom_entry.update_property (Gtk.AccessibleProperty.LABEL, custom_entry.placeholder_text);
             custom_entry.activates_default = true;
             custom_entry.hexpand = true;
             custom_entry.changed.connect (() => {
