@@ -495,13 +495,19 @@ namespace Dc {
             box.append (pin);
         }
 
-        /* A message that mentions you gets an accent tint so it stands out
-           while scrolling. Own messages are left alone: they already carry the
-           accent background, and tinting them would say nothing. */
-        private void flag_self_mention (Message msg) {
-            if (!msg.is_outgoing
-                && Mentions.has_self_mention (msg.text, mention_roster))
-                this.add_css_class ("mentions-me");
+        private void flag_reply_or_mention (Message msg, Gtk.Widget target) {
+            if (msg.is_outgoing) return;
+            if (msg.is_reply_to_self || Mentions.has_self_mention (msg.text, mention_roster)) {
+                target.add_css_class ("mentions-me");
+            } else if (msg.quote_msg_id > 0) {
+                // Older quoted messages may still be loading when the row binds.
+                Signal.connect_object (msg, "notify::is-reply-to-self",
+                    (Callback) on_reply_resolved, target, (ConnectFlags) 0);
+            }
+        }
+
+        private static void on_reply_resolved (Message msg, ParamSpec spec, Gtk.Widget target) {
+            if (msg.is_reply_to_self) target.add_css_class ("mentions-me");
         }
 
         private void build_bubble_row (Message msg,
@@ -523,8 +529,7 @@ namespace Dc {
             bubble.add_css_class ("message-bubble");
             bubble.add_css_class (outgoing ? "outgoing" : "incoming");
             if (action_text != null) bubble.add_css_class ("action");
-            if (!outgoing && Mentions.has_self_mention (msg.text, mention_roster))
-                bubble.add_css_class ("mentions-me");
+            flag_reply_or_mention (msg, bubble);
             bubble.valign = Gtk.Align.START;
 
             /* Sticker-only messages drop the bubble chrome so the sticker
@@ -595,7 +600,7 @@ namespace Dc {
             this.margin_end = 8;
             this.spacing = 6;
             this.add_css_class ("message-irc");
-            flag_self_mention (msg);
+            flag_reply_or_mention (msg, this);
 
             string time_str = format_timestamp (msg.timestamp);
             var time_lbl = new Gtk.Label (time_str);
@@ -634,7 +639,7 @@ namespace Dc {
            same sender within five minutes drop the avatar and header. */
         private void build_workspace_row (Message msg, Message? prev, Message[]? trailing_photos) {
             this.add_css_class ("message-workspace");
-            flag_self_mention (msg);
+            flag_reply_or_mention (msg, this);
             this.margin_start = 4;
             this.margin_end = 4;
 

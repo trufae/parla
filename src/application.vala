@@ -651,12 +651,10 @@ namespace Dc {
             .message-action {
                 font-style: italic;
             }
-            /* Incoming message that mentions you: half-accent tint plus an
-               accent edge. Declared after .incoming so it wins on equal
-               specificity. */
+            /* Outline replies and mentions without changing bubble size. */
             .message-bubble.incoming.mentions-me {
                 background-color: alpha(@accent_bg_color, 0.22);
-                box-shadow: inset 2px 0 0 0 @accent_bg_color;
+                box-shadow: inset 0 0 0 2px @accent_bg_color;
             }
             .message-irc.mentions-me,
             .message-workspace.mentions-me {

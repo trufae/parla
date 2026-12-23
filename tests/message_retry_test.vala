@@ -96,7 +96,18 @@ public int run_fake_retry_server () {
                     event_request.to_string ());
                 event_request = 0;
                 break;
-            case "get_messages": result.init_object (new Json.Object ()); break;
+            case "get_messages":
+                var batch = new Json.Object ();
+                var ids = args.get_array_element (1);
+                for (uint i = 0; i < ids.get_length (); i++) {
+                    int id = (int) ids.get_int_element (i);
+                    var msg = messages.lookup (id);
+                    if (msg == null) continue;
+                    msg.set_string_member ("kind", "message");
+                    batch.set_object_member (id.to_string (), msg);
+                }
+                result.init_object (batch);
+                break;
             case "set_chat_ephemeral_timer":
                 chat_timer = args.get_int_element (2);
                 break;

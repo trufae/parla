@@ -114,6 +114,8 @@ namespace Dc {
         private bool changing_message_focus = false;
         private Gtk.ScrolledWindow message_scroll;
         private GLib.ListStore message_store;
+        private HashTable<int, bool> outgoing_by_id = new HashTable<int, bool> (
+            direct_hash, direct_equal);
         internal GLib.ListStore messages { get { return message_store; } }
         private GLib.ListStore message_items = new GLib.ListStore (typeof (ConversationItem));
         private ComposeBar compose_bar;
@@ -1123,10 +1125,49 @@ namespace Dc {
                 && !msg.is_vcard () && msg.has_local_file;
         }
 
+        /* A quote carries the original message ID but only a display name for
+           its author. Use the original's sender, even for private replies to
+           another chat. Batch any missing originals without delaying display. */
+        private async void resolve_replies (uint position, uint added) {
+            var replies = new GenericArray<Message> ();
+            for (uint i = position; i < position + added; i++) {
+                var msg = (Message) message_store.get_item (i);
+                outgoing_by_id.insert (msg.id, msg.is_outgoing);
+                if (!msg.is_outgoing && msg.quote_msg_id > 0) replies.add (msg);
+            }
+            if (replies.length == 0) return;
+
+            var missing = new GenericSet<int> (direct_hash, direct_equal);
+            var ids = new GLib.Array<int> ();
+            foreach (var reply in replies) {
+                int id = reply.quote_msg_id;
+                if (outgoing_by_id.contains (id))
+                    reply.is_reply_to_self = outgoing_by_id.lookup (id);
+                else if (missing.add (id))
+                    ids.append_val (id);
+            }
+            if (ids.length == 0) return;
+
+            int account_id = rpc.account_id;
+            try {
+                var originals = yield rpc.get_parsed_messages_for (account_id, ids.data);
+                if (closed || rpc.account_id != account_id) return;
+                foreach (var original in originals)
+                    outgoing_by_id.insert (original.id, original.is_outgoing);
+                foreach (var reply in replies) {
+                    if (outgoing_by_id.lookup (reply.quote_msg_id))
+                        reply.is_reply_to_self = true;
+                }
+            } catch (Error e) {
+                debug ("Could not resolve quoted messages: %s", e.message);
+            }
+        }
+
         private void rebuild_message_items (uint position, uint removed, uint added) {
             const int MAX_PHOTOS = 6;
             const int MOSAIC_SECONDS = 10;
 
+            if (added > 0) resolve_replies.begin (position, added);
             uint old_end = message_items.get_n_items ();
             uint count = message_store.get_n_items ();
             uint start = 0;

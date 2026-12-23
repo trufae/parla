@@ -213,6 +213,7 @@ namespace Dc {
         /* Emojis the local user has reacted with (comma-separated). */
         public string? my_reactions { get; set; default = null; }
         public int quote_msg_id { get; set; default = 0; }
+        public bool is_reply_to_self { get; set; default = false; }
         public string? quote_text { get; set; default = null; }
         public string? quote_sender_name { get; set; default = null; }
         public bool is_pinned { get; set; default = false; }
