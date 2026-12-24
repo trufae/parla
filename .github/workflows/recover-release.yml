@@ -387,7 +387,7 @@ jobs:
       - name: Publish release
         id: publish
         continue-on-error: true
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with: &release-options
           # The tag already exists and was verified above. Setting a historical
           # target_commitish also asks GitHub to modify release workflow refs,
@@ -411,5 +411,5 @@ jobs:
 
       - name: Retry publishing release
         if: steps.publish.outcome == 'failure'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with: *release-options
