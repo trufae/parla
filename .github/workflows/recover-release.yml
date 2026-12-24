@@ -161,7 +161,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/macos-a11y-libs
-          key: macos-gtk4-accesskit-${{ matrix.dmgname }}-${{ steps.gtk4.outputs.version }}
+          key: macos-gtk4-accesskit-${{ matrix.runner }}-${{ steps.gtk4.outputs.version }}
 
       - name: Rebuild gtk4 with the AccessKit a11y backend
         run: scripts/macos/gtk4-accesskit.sh
