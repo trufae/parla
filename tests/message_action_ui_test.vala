@@ -1,7 +1,31 @@
 using Dc;
 
+private void check_message_times () {
+    var start = new DateTime.local (2026, 1, 5, 12, 34, 58);
+    var first = new Message () { id = 1, text = "One", timestamp = start.to_unix () };
+    var last = new Message () { id = 2, text = "Two", timestamp = first.timestamp + 1 };
+    assert (MessageRow.shares_time (first, last));
+    last.timestamp = first.timestamp + 60;
+    assert (!MessageRow.shares_time (first, last));
+    last.timestamp = first.timestamp + 3;
+    last.is_outgoing = true;
+    assert (!MessageRow.shares_time (first, last));
+    last.is_outgoing = false;
+    assert (MessageRow.shares_time (first, last));
+    foreach (var style in new MessageStyle[] {
+            MessageStyle.BUBBLES, MessageStyle.IRC, MessageStyle.WORKSPACE }) {
+        MessageRow.style = style;
+        var row = new MessageRow (first, null, null, BubbleAvatarDisplay.NONE,
+                                  false, true, null, null, 0, false);
+        assert (search_widget (row, typeof (Gtk.Label), "12:34") == null);
+        row = new MessageRow (last, first);
+        assert (search_widget (row, typeof (Gtk.Label), "12:35") != null);
+    }
+}
+
 public int run_message_action_ui_test () {
     Adw.init ();
+    check_message_times ();
     Markdown.mode = MarkdownMode.ENABLED;
     MessageRow.self_display_name = "Morgan";
     var msg = new Message ();

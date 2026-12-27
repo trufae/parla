@@ -8,6 +8,7 @@ namespace Dc {
         public Message[] trailing_photos = {};
         public Message? previous;
         public bool unread_start;
+        public bool show_time = true;
 
         public ConversationItem (Message first, Message? previous, bool unread_start) {
             this.first = first;
@@ -24,7 +25,7 @@ namespace Dc {
         }
 
         public bool matches (ConversationItem other) {
-            if (first != other.first || unread_start != other.unread_start ||
+            if (first != other.first || show_time != other.show_time || unread_start != other.unread_start ||
                     trailing_photos.length != other.trailing_photos.length)
                 return false;
             // The preceding message may have just entered the loaded range.
@@ -439,7 +440,7 @@ namespace Dc {
                     chat_kind != ChatKind.DIRECT,
                     mention_roster,
                     reaction_roster,
-                    rpc.account_id);
+                    rpc.account_id, item.show_time);
                 Signal.connect_object (row, "selection-toggled",
                     (Callback) on_row_selection_toggled,
                     this, (ConnectFlags) 0);
@@ -1210,10 +1211,19 @@ namespace Dc {
                         && (item.trailing_photos.length > 0 || is_mosaic_photo (item.first))) {
                     item.trailing_photos += msg;
                 } else {
+                    if (item != null && !unread_start)
+                        item.show_time = !MessageRow.shares_time (previous, msg);
                     item = new ConversationItem (msg, previous, unread_start);
                     items.add (item);
                 }
                 previous = msg;
+            }
+
+            // A partial prepend stops before the next unchanged row.
+            if (item != null && count < message_store.get_n_items ()) {
+                var next = (Message) message_store.get_item (count);
+                item.show_time = next.id == first_unread_message_id
+                    || !MessageRow.shares_time (previous, next);
             }
 
             /* Keep unchanged items bound so history loads and updates only

@@ -402,7 +402,7 @@ namespace Dc {
                            bool show_sender_name = true,
                            MentionRoster? mention_roster = null,
                            MentionRoster? reaction_roster = null,
-                           int account_id = 0) {
+                           int account_id = 0, bool show_time = true) {
             Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
             this.message_id = msg.id;
             this.timestamp = msg.timestamp;
@@ -432,16 +432,19 @@ namespace Dc {
                 return;
             }
 
+            var last = trailing_photos != null && trailing_photos.length > 0
+                ? trailing_photos[trailing_photos.length - 1] : msg;
+            string time_str = show_time ? format_timestamp (last.timestamp) : "";
             switch (style) {
             case MessageStyle.IRC:
-                build_irc_row (msg, trailing_photos);
+                build_irc_row (msg, trailing_photos, time_str);
                 break;
             case MessageStyle.WORKSPACE:
-                build_workspace_row (msg, prev, trailing_photos);
+                build_workspace_row (msg, prev, trailing_photos, time_str);
                 break;
             default:
                 build_bubble_row (msg, avatar_display, avatar_scope_enabled,
-                                  show_sender_name, trailing_photos);
+                                  show_sender_name, trailing_photos, time_str);
                 break;
             }
         }
@@ -513,7 +516,7 @@ namespace Dc {
         private void build_bubble_row (Message msg,
                                        BubbleAvatarDisplay avatar_display,
                                        bool avatar_scope_enabled,
-                                       bool show_sender_name, Message[]? trailing_photos) {
+                                       bool show_sender_name, Message[]? trailing_photos, string time_str) {
             bool outgoing = msg.is_outgoing;
             bool show_avatar = should_show_bubble_avatar (
                 msg, avatar_display, avatar_scope_enabled);
@@ -558,16 +561,23 @@ namespace Dc {
             if (msg.is_edited && photo_previews.length == 0) {
                 footer.append (build_edited_indicator (_("Edited")));
             }
-            var time_lbl = new Gtk.Label (format_timestamp (msg.timestamp));
-            time_lbl.add_css_class ("message-time");
-            footer.append (time_lbl);
+            if (time_str.length > 0) {
+                var time_lbl = new Gtk.Label (time_str);
+                time_lbl.add_css_class ("message-time");
+                footer.append (time_lbl);
+            }
 
             if (outgoing && photo_previews.length == 0) {
                 var tick = build_tick_indicator (msg);
                 if (tick != null) footer.append (tick);
             }
-            if (photo_previews.length == 0) footer.append (build_pin_indicator (msg));
-            bubble.append (footer);
+            if (photo_previews.length == 0) {
+                var pin = build_pin_indicator (msg);
+                if (footer.get_first_child () == null)
+                    pin.bind_property ("visible", footer, "visible", BindingFlags.SYNC_CREATE);
+                footer.append (pin);
+            }
+            if (footer.get_first_child () != null) bubble.append (footer);
 
             /* Reactions */
             if (photo_previews.length == 0) {
@@ -595,20 +605,19 @@ namespace Dc {
             }
         }
 
-        private void build_irc_row (Message msg, Message[]? trailing_photos) {
+        private void build_irc_row (Message msg, Message[]? trailing_photos, string time_str) {
             this.margin_start = 8;
             this.margin_end = 8;
             this.spacing = 6;
             this.add_css_class ("message-irc");
             flag_reply_or_mention (msg, this);
 
-            string time_str = format_timestamp (msg.timestamp);
             var time_lbl = new Gtk.Label (time_str);
             time_lbl.add_css_class ("message-time");
             time_lbl.add_css_class ("irc-time");
             time_lbl.valign = Gtk.Align.START;
             time_lbl.xalign = 1;
-            time_lbl.visible = time_str.length > 0;
+            // Keep the IRC time column aligned even on rows without a time.
             this.append (time_lbl);
 
             if (action_text == null) {
@@ -637,7 +646,7 @@ namespace Dc {
         /* Workspace style: avatar on the left, bold sender name with a small
            timestamp on top, the message below. Consecutive messages from the
            same sender within five minutes drop the avatar and header. */
-        private void build_workspace_row (Message msg, Message? prev, Message[]? trailing_photos) {
+        private void build_workspace_row (Message msg, Message? prev, Message[]? trailing_photos, string time_str) {
             this.add_css_class ("message-workspace");
             flag_reply_or_mention (msg, this);
             this.margin_start = 4;
@@ -670,14 +679,22 @@ namespace Dc {
                     sender_lbl.ellipsize = Pango.EllipsizeMode.END;
                     header.append (sender_lbl);
                 }
-                var time_lbl = new Gtk.Label (format_timestamp (msg.timestamp));
-                time_lbl.add_css_class ("message-time");
-                time_lbl.valign = Gtk.Align.END;
-                header.append (time_lbl);
-                body.append (header);
+                if (time_str.length > 0) {
+                    var time_lbl = new Gtk.Label (time_str);
+                    time_lbl.add_css_class ("message-time");
+                    time_lbl.valign = Gtk.Align.END;
+                    header.append (time_lbl);
+                }
+                if (header.get_first_child () != null) body.append (header);
             }
             append_content (body, msg, 60, 1, false, trailing_photos, -1);
             content.append (body);
+            if (grouped && time_str.length > 0) {
+                var time_lbl = new Gtk.Label (time_str);
+                time_lbl.add_css_class ("message-time");
+                time_lbl.valign = Gtk.Align.END;
+                content.append (time_lbl);
+            }
             if (photo_previews.length == 0) {
                 var reactions_box = build_reactions_box (msg);
                 if (reactions_box != null) body.append (reactions_box);
@@ -1261,6 +1278,13 @@ namespace Dc {
         private static double scale_ratio (int limit, int size,
                                            double fallback) {
             return limit > 0 ? (double) limit / size : fallback;
+        }
+
+        // Compare adjacent messages so a quick exchange can span a minute boundary.
+        internal static bool shares_time (Message a, Message b) {
+            return a.timestamp > 0 && b.timestamp >= a.timestamp
+                && b.timestamp - a.timestamp < 60 && same_sender (a, b)
+                && same_day (a.timestamp, b.timestamp);
         }
 
         public static bool same_sender (Message a, Message b) {
