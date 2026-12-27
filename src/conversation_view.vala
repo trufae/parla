@@ -1622,7 +1622,7 @@ namespace Dc {
             messages_stale = true;
         }
 
-        public async bool handle_incoming_msg (int msg_id) {
+        internal async bool handle_incoming_msg (int msg_id, IncomingMessage? incoming = null) {
             try {
                 if (has_later_messages ()) {
                     mark_messages_stale ();
@@ -1632,7 +1632,7 @@ namespace Dc {
                     flush_pending_seen ();
                     return true;
                 }
-                var msg = yield rpc.fetch_message (msg_id);
+                var msg = incoming != null ? yield incoming.read () : yield rpc.fetch_message (msg_id);
                 if (closed) return false;
                 if (msg == null) {
                     mark_messages_stale ();

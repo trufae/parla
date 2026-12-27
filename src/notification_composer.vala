@@ -1,7 +1,44 @@
 namespace Dc {
 
+    // One lazy read per IncomingMsg event. The chat and mention check may
+    // overlap, and the banner can arrive later after notification batching.
+    internal class IncomingMessage : Object {
+        private RpcClient rpc;
+        private int account_id;
+        private int message_id;
+        private bool started;
+        private bool finished;
+        private Message? message;
+        private signal void completed ();
+
+        public IncomingMessage (RpcClient rpc, int account_id, int message_id) {
+            this.rpc = rpc;
+            this.account_id = account_id;
+            this.message_id = message_id;
+        }
+
+        public async Message? read () {
+            if (!started) {
+                started = true;
+                try {
+                    message = yield rpc.fetch_message_for (account_id, message_id);
+                } catch (Error e) {
+                    debug ("Incoming message: %s", e.message);
+                }
+                finished = true;
+                completed ();
+            } else if (!finished) {
+                ulong handler = completed.connect (() => { read.callback (); });
+                yield;
+                disconnect (handler);
+            }
+            return message;
+        }
+    }
+
     /* A new message or reaction waiting to be shown as a banner. */
     public class PendingNotification {
+        internal IncomingMessage? incoming;
         public int acct_id;
         public int chat_id;
         public int msg_id;
@@ -110,7 +147,9 @@ namespace Dc {
                         reactor = "";
                         try {
                             if (messages == 1) {
-                                message = yield rpc.fetch_message_for (acct_id, item.msg_id);
+                                message = item.incoming != null
+                                    ? yield item.incoming.read ()
+                                    : yield rpc.fetch_message_for (acct_id, item.msg_id);
                             } else {
                                 var contact = yield rpc.get_contact_for (acct_id, item.contact_id);
                                 reactor = contact != null ? json_str (contact, "displayName") ?? "" : "";

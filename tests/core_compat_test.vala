@@ -225,6 +225,9 @@ private int run_fake_server (string mode) {
             pending_card = 0;
             result = "null";
             break;
+        case "get_message":
+            result = """{"id":42,"chatId":10,"text":"Hello","viewType":"Text"}""";
+            break;
         case "get_full_chat_by_id":
         case "get_config":
             result = method == "get_config" ? "\"Work\"" : """{"name":"Team","isMuted":false}""";
@@ -762,6 +765,46 @@ private async void check_notification_rebuild (bool group) {
     rpc.stop ();
 }
 
+private async void check_shared_incoming_message () {
+    var rpc = new RpcClient ();
+    try {
+        yield rpc.start ({ test_executable, "--fake-core" });
+        rpc.account_id = 1;
+        var incoming = new IncomingMessage (rpc, 1, 42);
+        Message? first = null;
+        incoming.read.begin ((obj, res) => { first = incoming.read.end (res); });
+        var second = yield incoming.read ();
+        for (int i = 0; i < 50 && first == null; i++) yield nap (10);
+        assert (first == second && second.text == "Hello");
+
+        var settings = new SettingsManager ();
+        settings.show_notification_contents = true;
+        var composer = new NotificationComposer (settings);
+        bool shown = false;
+        composer.banner.connect ((account, chat, title, body) => { shown = body == "Hello"; });
+        var items = new GenericArray<PendingNotification> ();
+        var item = new PendingNotification ();
+        item.acct_id = 1;
+        item.chat_id = 10;
+        item.msg_id = 42;
+        item.incoming = incoming;
+        items.add (item);
+        yield composer.compose (rpc, 1, items);
+        var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        int reads = 0;
+        for (uint i = 0; i < calls.get_length (); i++)
+            if (json_str (calls.get_object_element (i), "method") == "get_message") reads++;
+        assert (shown && reads == 1);
+    } catch (Error e) { error ("%s", e.message); }
+    rpc.stop ();
+}
+
+private void test_shared_incoming_message () {
+    var loop = new MainLoop ();
+    check_shared_incoming_message.begin (() => loop.quit ());
+    loop.run ();
+}
+
 private void test_notification_rebuild_chat () {
     var loop = new MainLoop ();
     check_notification_rebuild.begin (false, () => loop.quit ());
@@ -1166,6 +1209,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/read-events", test_read_events);
     Test.add_func ("/core-compat/mention-notification-privacy", test_mention_notification_privacy);
     Test.add_func ("/core-compat/background-notification-deletion", test_background_notification_deletion);
+    Test.add_func ("/core-compat/shared-incoming-message", test_shared_incoming_message);
     Test.add_func ("/core-compat/notification-rebuild-chat", test_notification_rebuild_chat);
     Test.add_func ("/core-compat/notification-rebuild-group", test_notification_rebuild_group);
     Test.add_func ("/core-compat/onboarding", test_onboarding);

@@ -1558,12 +1558,8 @@ namespace Dc {
                 : yield background_self_keys (acct_id);
             if (keys.length == 0) return;
 
-            Message? msg = null;
-            try {
-                msg = yield rpc.fetch_message_for (acct_id, msg_id);
-            } catch (Error e) {
-                return;
-            }
+            if (item.withdrawn) return;
+            var msg = yield item.incoming.read ();
             if (item.withdrawn || msg == null || msg.is_outgoing) return;
             if (!Mentions.mentions_self (msg.text, keys)) return;
 
@@ -2794,7 +2790,8 @@ namespace Dc {
            when the batch is flushed. Behavioral contract: docs/notifications.md */
         private void queue_chat_notification (int acct_id, int chat_id, int msg_id,
                                               int contact_id = 0,
-                                              string? reaction = null) {
+                                              string? reaction = null,
+                                              IncomingMessage? incoming = null) {
             if (acct_id <= 0 || chat_id <= 0 || events == null
                 || !settings.notifications_enabled)
                 return;
@@ -2804,6 +2801,7 @@ namespace Dc {
             if (is_window_visible () && this.is_active) return;
 
             var item = track_notification (acct_id, chat_id, msg_id);
+            item.incoming = incoming;
             item.contact_id = contact_id;
             item.reaction = reaction;
             pending_notifications.add (item);
@@ -2863,12 +2861,14 @@ namespace Dc {
         }
 
         private async void on_incoming_msg (int acct_id, int chat_id, int msg_id) {
+            var incoming = new IncomingMessage (rpc, acct_id, msg_id);
             var mention = track_notification (acct_id, chat_id, msg_id);
+            mention.incoming = incoming;
             check_mention.begin (mention, (obj, res) => {
                 check_mention.end (res);
                 notification_work.remove (mention);
             });
-            queue_chat_notification (acct_id, chat_id, msg_id);
+            queue_chat_notification (acct_id, chat_id, msg_id, 0, null, incoming);
             if (acct_id != rpc.account_id) return;
 
             var view = views.lookup (chat_id);
@@ -2876,7 +2876,7 @@ namespace Dc {
             if (view != null && events != null && events.syncing) {
                 view.mark_messages_stale ();
             } else if (view != null) {
-                handled = yield view.handle_incoming_msg (msg_id);
+                handled = yield view.handle_incoming_msg (msg_id, incoming);
             }
             if (view != null && !handled) {
                 if (chat_id == current_chat_id) {
