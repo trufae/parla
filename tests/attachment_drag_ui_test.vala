@@ -371,14 +371,23 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (args.get_string_element (4) == Path.get_basename (image));
         assert (args.get_string_element (6) == "Image");
         var send = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), "Send message");
+        // The composer emits one send per attachment but consumes one draft.
+        view.attach_dropped_file_path (image);
         send.clicked ();
         sent = yield wait_for_attachment_call (app.rpc, next++, "send_msg");
+        yield wait_for_attachment_call (app.rpc, next++, "get_message");
+        yield wait_for_attachment_call (app.rpc, next++, "send_msg");
         yield wait_for_attachment_call (app.rpc, next++, "remove_draft");
         yield wait_for_attachment_call (app.rpc, next++, "get_message");
         data = sent.get_array_member ("params").get_object_element (2);
         assert (data.get_string_member ("file") == image && data.get_string_member ("viewtype") == "Image");
         for (int i = 0; i < 60 && find_message (view.messages, 100) == null; i++) yield nap (50);
         assert (find_message (view.messages, 100) != null);
+        // Both fake sends return ID 100. Only one copy may enter the model.
+        yield nap (700);
+        assert (view.messages.get_n_items () == 2);
+        calls = (yield app.rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () == next);
         // A rejected recording stays owned by the queue until retry or discard.
         foreach (string action in new string[] { _("Retry"), _("Discard") }) {
             local = yield LocalFile.from_file (source);
