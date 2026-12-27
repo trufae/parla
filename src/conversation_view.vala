@@ -1448,6 +1448,27 @@ namespace Dc {
                 delete_selected_messages_confirmed.begin (ids, true);
         }
 
+        internal static void remove_message_ids (GLib.ListStore store, int[] ids) {
+            var removed = new GenericSet<int> (direct_hash, direct_equal);
+            foreach (int id in ids) removed.add (id);
+            uint count = store.get_n_items ();
+            uint first = count, end = 0;
+            for (uint i = 0; i < count; i++) {
+                if (!removed.contains (((Message) store.get_item (i)).id)) continue;
+                if (first == count) first = i;
+                end = i + 1;
+            }
+            if (first == count) return;
+            // Each items_changed regroups the timeline. Notify once, preserving
+            // the original objects between non-contiguous selected messages.
+            Object[] kept = {};
+            for (uint i = first; i < end; i++) {
+                var msg = (Message) store.get_item (i);
+                if (!removed.contains (msg.id)) kept += msg;
+            }
+            store.splice (first, end - first, kept);
+        }
+
         private async void delete_selected_messages_confirmed (int[] ids,
                                                                bool for_all) {
             try {
@@ -1459,10 +1480,7 @@ namespace Dc {
                 var playback = AudioPlayback.shared ();
                 if (int_array_contains (ids, playback.current_message_id))
                     playback.stop ();
-                for (int i = ids.length - 1; i >= 0; i--) {
-                    int idx = find_message_index (message_store, ids[i]);
-                    if (idx >= 0) message_store.remove (idx);
-                }
+                remove_message_ids (message_store, ids);
                 update_conversation_media_bar ();
                 end_selection_mode ();
             } catch (Error e) {

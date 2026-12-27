@@ -2,6 +2,21 @@ using Dc;
 
 private string test_executable;
 
+private void test_bulk_removal () {
+    var store = new GLib.ListStore (typeof (Message));
+    for (int i = 1; i <= 5; i++) store.append (new Message () { id = i });
+    var middle = store.get_item (2);
+    int changes = 0;
+    store.items_changed.connect ((pos, removed, added) => {
+        assert (pos == 1 && removed == 3 && added == 1);
+        changes++;
+    });
+    ConversationView.remove_message_ids (store, { 4, 2, 7, 2 });
+    ConversationView.remove_message_ids (store, { 4 });
+    assert (changes == 1 && store.get_n_items () == 3);
+    assert (store.get_item (1) == middle);
+}
+
 private void test_message_key_comparison () {
     string alice = "2E6F A2CB 23B5 32D7 2863\n4B58 64B0 8F61 A9ED 9443";
     string bob = "CCCB 5AA9 F6E1 141C 9431\n65F1 DB18 B18C BCF7 0487";
@@ -1138,6 +1153,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/onboarding", test_onboarding);
     Test.add_func ("/core-compat/qr-svg", test_qr_svg);
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
+    Test.add_func ("/core-compat/bulk-removal", test_bulk_removal);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
     Test.add_func ("/core-compat/message-search", test_message_search);
     Test.add_func ("/core-compat/conversation-export", () => test_conversation_export (test_executable));
