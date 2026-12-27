@@ -22,8 +22,8 @@
             "sources": [
                 {
                     "type": "file",
-                    "url": "https://github.com/chatmail/core/releases/download/v2.71.0/deltachat-rpc-server-x86_64-linux",
-                    "sha256": "dfec8325b51e6fd6cb5a6774e8f058249feb944136ead48229348882eae09d1f",
+                    "url": "https://github.com/chatmail/core/releases/download/v2.73.0/deltachat-rpc-server-x86_64-linux",
+                    "sha256": "f231da493dc6aa26291042d562b16db3ad0a01d4c1aa905b7e27cb3e123f85f6",
                     "dest-filename": "deltachat-rpc-server",
                     "only-arches": [
                         "x86_64"
@@ -38,8 +38,8 @@
                 },
                 {
                     "type": "file",
-                    "url": "https://github.com/chatmail/core/releases/download/v2.71.0/deltachat-rpc-server-aarch64-linux",
-                    "sha256": "b0b6332e6579cdd60bd637a9b74ef4a432087edcf0f95f5fc0738d9b7e369d68",
+                    "url": "https://github.com/chatmail/core/releases/download/v2.73.0/deltachat-rpc-server-aarch64-linux",
+                    "sha256": "7d963f769909003a796dcb8d2d5f30123b0c505e84db24d9bacc39ebb288bc54",
                     "dest-filename": "deltachat-rpc-server",
                     "only-arches": [
                         "aarch64"
