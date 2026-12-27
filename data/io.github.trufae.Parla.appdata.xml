@@ -60,6 +60,20 @@
     <name translate="no">pancake</name>
   </developer>
   <releases>
+    <release version="0.14.0" date="2026-12-27">
+      <description>
+        <ul>
+	  <li>Improve polls with live results</li>
+	  <li>Fix cursor behaviour in links</li>
+          <li>Better performance</li>
+          <li>Glottie is now optional dependency</li>
+          <li>Update Chatmail 2.73.0</li>
+	  <li>Better labels for screen readers</li>
+	  <li>Group bubbles by close time</li>
+          <li>Add Esperanto</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.13.0" date="2026-12-18">
       <description>
         <ul>
