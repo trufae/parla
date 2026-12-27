@@ -319,11 +319,21 @@ Install the runtime alongside Parla; see
 <summary>macOS</summary>
 
 ```sh
-brew install meson ninja vala pkgconf gtk4 libadwaita json-glib librsvg webp-pixbuf-loader glib-networking adwaita-icon-theme
+brew install meson ninja vala pkgconf gtk4 libadwaita json-glib libzip \
+  librsvg webp-pixbuf-loader glib-networking adwaita-icon-theme
 
 # Install the RPC backend for source builds.
 pip install deltachat-rpc-server
 # Or: cargo install --git https://github.com/chatmail/core/ deltachat-rpc-server
+```
+
+Parla's macOS bundler checks for AccessKit so VoiceOver can read the app.
+The script below replaces Homebrew's shared GTK libraries with the same
+GTK version built with AccessKit. This affects other apps using Homebrew GTK.
+Run it before your first build and again after upgrading or reinstalling `gtk4`.
+
+```sh
+scripts/macos/gtk4-accesskit.sh
 
 make run   # builds and runs dist/macos/Parla.app
 make app   # creates dist/macos/Parla.app
