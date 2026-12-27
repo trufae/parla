@@ -2675,6 +2675,9 @@ namespace Dc {
         }
 
         private void insert_message_sorted (Message msg) {
+            // A reload can install this ID while the individual fetch yields.
+            // Keep the bound object and its selection and playback state.
+            if (find_message (message_store, msg.id) != null) return;
             int count = (int) message_store.get_n_items ();
             if (count > 0) {
                 var last = (Message) message_store.get_item (count - 1);
