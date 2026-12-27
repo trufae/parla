@@ -49,11 +49,12 @@ namespace Dc {
         public string? file_name;
         public int quote_msg_id;
         public string? view_type;
-        /* Delete file_path once the send RPC returns. False for a voice draft
+        /* Delete file_path only after acceptance or explicit discard. False for a voice draft
            restored from the blob directory, which the message keeps using. */
         public bool owns_file;
         public int account_id;
         public PollDraft? poll;
+        public uint draft_revision;
 
         public PendingSend (string text, string? file_path,
                             string? file_name, int quote_msg_id,
@@ -187,6 +188,7 @@ namespace Dc {
         private GenericArray<LocalFile>? attachments_waiting_for_draft = null;
         private bool draft_rpc_available = true;
         private uint draft_save_timer = 0;
+        private uint draft_revision = 0;
         private bool draft_save_pending = false;
         private string pending_draft_text = "";
         private string? pending_draft_file_path = null;
@@ -2756,7 +2758,7 @@ namespace Dc {
         /* Polls and apps are sent separately and leave the draft intact. */
         private void queue_composed_message (PendingSend job) {
             discard_pending_draft_save ();
-            remove_draft.begin ();
+            job.draft_revision = ++draft_revision;
             queue_send (job);
         }
 
@@ -2786,39 +2788,71 @@ namespace Dc {
         }
 
         private async void do_send (PendingSend job) {
-            try {
-                string? send_text = job.text.length > 0 ? job.text : null;
-                int msg_id;
-                if (job.poll != null) {
-                    msg_id = yield PollSession.send_new (rpc, job.account_id, chat_id,
-                        job.poll, job.quote_msg_id);
-                } else {
-                    msg_id = yield rpc.send_msg_for (job.account_id, chat_id,
-                        send_text, job.file_path, job.file_name, job.quote_msg_id, job.view_type);
-                }
-                if (msg_id > 0) {
-                    if (closed || job.account_id != rpc.account_id) return;
-                    var msg = yield rpc.fetch_message_for (job.account_id, msg_id);
-                    if (msg != null && !closed && job.account_id == rpc.account_id) {
-                        msg.selection_visible = selection_mode;
-                        if (has_later_messages ()) jump_to_message (msg_id);
-                        else {
-                            insert_message_sorted (msg);
-                            scroll_to_bottom ();
-                        }
+            int msg_id;
+            while (true) {
+                try {
+                    if (job.poll != null) {
+                        msg_id = yield PollSession.send_new (rpc, job.account_id, chat_id,
+                            job.poll, job.quote_msg_id);
+                    } else {
+                        msg_id = yield rpc.send_msg_for (job.account_id, chat_id,
+                            job.text.length > 0 ? job.text : null, job.file_path,
+                            job.file_name, job.quote_msg_id, job.view_type);
                     }
+                    if (msg_id <= 0) throw new IOError.FAILED (_("No message ID returned"));
+                    break;
+                } catch (Error e) {
+                    // Poll creation can fail after posting the app. Never retry it here.
+                    if (job.draft_revision == 0) {
+                        window.show_toast (_("Send failed: ") + e.message);
+                        return;
+                    }
+                    var dialog = new Adw.AlertDialog (_("Send failed"),
+                        (job.file_name ?? Markdown.preview (job.text, 3, 240)) + "\n\n" + e.message);
+                    dialog.can_close = false;
+                    dialog.add_response ("discard", _("Discard"));
+                    dialog.set_response_appearance ("discard", Adw.ResponseAppearance.DESTRUCTIVE);
+                    dialog.add_response ("retry", _("Retry"));
+                    string response = yield dialog.choose (window, null);
+                    dialog.force_close ();
+                    if (response == "retry") continue;
+                    if (response != "discard") return;
+                    msg_id = 0;
+                    break;
+                }
+            }
+
+            if (job.owns_file && job.file_path != null)
+                FileUtils.unlink (job.file_path);
+            if (closed || job.account_id != rpc.account_id) return;
+            // Another edit or attachment may already own the chat draft.
+            if (job.draft_revision != 0 && job.draft_revision == draft_revision)
+                remove_draft.begin ();
+            if (msg_id == 0) return;
+
+            // Core already accepted the send. A readback failure must not resend it.
+            try {
+                var msg = yield rpc.fetch_message_for (job.account_id, msg_id);
+                if (closed || job.account_id != rpc.account_id) return;
+                if (msg == null) {
+                    reload_messages.begin ();
+                    return;
+                }
+                msg.selection_visible = selection_mode;
+                if (has_later_messages ()) jump_to_message (msg_id);
+                else {
+                    insert_message_sorted (msg);
+                    scroll_to_bottom ();
                 }
             } catch (Error e) {
-                window.show_toast (_("Send failed: ") + e.message);
-            } finally {
-                if (job.owns_file && job.file_path != null)
-                    FileUtils.unlink (job.file_path);
+                if (!closed && job.account_id == rpc.account_id) reload_messages.begin ();
             }
         }
 
         private void on_draft_changed (string text, string? file_path,
                                        string? file_name, int quote_msg_id,
                                        bool voice) {
+            draft_revision++;
             if (closed || !draft_rpc_available || rpc.account_id <= 0) return;
             cancel_pending_draft_timer ();
             draft_save_pending = true;

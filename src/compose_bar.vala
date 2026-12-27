@@ -821,7 +821,7 @@ namespace Dc {
             suppress_draft_signal = true;
             cancel_reply ();
             suppress_draft_signal = false;
-            notify_draft_changed ();
+            if (has_unsent_content ()) notify_draft_changed ();
             grab_entry_focus ();
         }
 
@@ -989,7 +989,7 @@ namespace Dc {
             suppress_draft_signal = true;
             cancel_reply ();
             suppress_draft_signal = false;
-            notify_draft_changed ();
+            if (has_unsent_content ()) notify_draft_changed ();
         }
 
         private void cancel_audio_recording () {
@@ -1462,7 +1462,7 @@ namespace Dc {
             text_view.buffer.text = "";
             clear_attachment ();
             suppress_draft_signal = false;
-            notify_draft_changed ();
+            // The send queue clears the saved draft after acceptance.
         }
 
         public void begin_reply (int msg_id, string sender_name, string preview) {

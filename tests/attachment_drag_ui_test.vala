@@ -368,12 +368,43 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (args.get_string_element (6) == "Image");
         var send = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), "Send message");
         send.clicked ();
+        sent = yield wait_for_attachment_call (app.rpc, next++, "send_msg");
         yield wait_for_attachment_call (app.rpc, next++, "remove_draft");
-        sent = yield wait_for_attachment_call (app.rpc, next, "send_msg");
+        yield wait_for_attachment_call (app.rpc, next++, "get_message");
         data = sent.get_array_member ("params").get_object_element (2);
         assert (data.get_string_member ("file") == image && data.get_string_member ("viewtype") == "Image");
         for (int i = 0; i < 60 && find_message (view.messages, 100) == null; i++) yield nap (50);
         assert (find_message (view.messages, 100) != null);
+        // A rejected recording stays owned by the queue until retry or discard.
+        foreach (string action in new string[] { _("Retry"), _("Discard") }) {
+            local = yield LocalFile.from_file (source);
+            path = local.take_path ();
+            yield app.rpc.call ("test_fail", Params.begin ().build ());
+            ((ComposeBar) composer).send_voice_message (path, "Transcript", 42, true);
+            yield wait_for_attachment_call (app.rpc, next++, "send_msg");
+            for (int i = 0; i < 100 && window.visible_dialog == null; i++) yield nap (20);
+            var dialog = window.visible_dialog as Adw.AlertDialog;
+            assert (dialog != null && FileUtils.test (path, FileTest.EXISTS));
+            var button = (Gtk.Button) search_widget (dialog, typeof (Gtk.Button), action);
+            assert (button != null);
+            if (action == _("Retry")) editor.buffer.text = "Newer draft";
+            button.clicked ();
+            if (action == _("Retry")) {
+                sent = yield wait_for_attachment_call (app.rpc, next++, "send_msg");
+                data = sent.get_array_member ("params").get_object_element (2);
+                assert (data.get_string_member ("file") == path);
+                assert (data.get_string_member ("text") == "Transcript");
+                assert (data.get_int_member ("quotedMessageId") == 42);
+                yield wait_for_attachment_call (app.rpc, next++, "get_message");
+                assert (editor.buffer.text == "Newer draft");
+                editor.buffer.text = "";
+            } else {
+                yield wait_for_attachment_call (app.rpc, next++, "remove_draft");
+            }
+            for (int i = 0; i < 100 && window.visible_dialog != null; i++) yield nap (20);
+            assert (window.visible_dialog == null);
+            assert (!FileUtils.test (path, FileTest.EXISTS));
+        }
         yield check_photo_mosaics (view, image);
         yield check_post_app (app.rpc, window);
     } catch (Error e) {

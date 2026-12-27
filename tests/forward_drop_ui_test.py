@@ -24,7 +24,7 @@ def fake_core():
         if method in ("forward_messages", "get_message", "send_msg", "remove_draft") or (
                 method == "misc_set_draft" and params[3] is not None):
             calls.append(request)
-        if method == "forward_messages" and fail:
+        if method in ("forward_messages", "send_msg") and fail:
             fail = False
             print(json.dumps(dict(jsonrpc="2.0", id=request["id"],
                                   error=dict(code=-32000, message="offline"))), flush=True)
@@ -70,7 +70,7 @@ def fake_core():
             result = ({str(i): message(i) for i in params[1]}
                       if method == "get_messages" else message(params[1]))
         elif method == "send_msg":
-            result = 200 if params[2]["viewtype"] == "Webxdc" else 100
+            result = {"Webxdc": 200, "Voice": 101}.get(params[2]["viewtype"], 100)
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":
