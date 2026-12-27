@@ -768,18 +768,53 @@ namespace Dc {
             }
             .message-attachment { padding: 4px 0; }
             .poll-card {
-                min-width: 240px;
-                padding: 2px 4px;
+                min-width: 220px;
+                padding: 4px 2px 0;
+            }
+            .message-irc .poll-card, .message-workspace .poll-card {
+                background: alpha(@view_fg_color, 0.045);
+                border: 1px solid alpha(@view_fg_color, 0.12);
+                border-radius: 14px;
+                padding: 12px;
+            }
+            .poll-question {
+                font-size: 1.12em;
+                font-weight: bold;
+            }
+            .poll-card .dim-label {
+                opacity: 0.8;
+                font-size: 0.9em;
             }
             .poll-card .poll-option {
-                min-height: 28px;
-                padding: 2px 4px;
-                border-radius: 6px;
+                min-height: 34px;
+                padding: 3px 10px;
+                border-radius: 10px;
+                background-color: alpha(@view_bg_color, 0.58);
+                box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
             }
-            .poll-card .poll-option:hover { background: alpha(currentColor, 0.08); }
-            .poll-card .poll-option check, .poll-card .poll-option radio { margin-right: 8px; }
+            .poll-card .poll-option:hover { background-color: alpha(@view_bg_color, 0.86); }
+            .poll-card .poll-option:checked {
+                background-color: alpha(@view_bg_color, 0.9);
+                box-shadow: inset 0 0 0 2px @accent_bg_color;
+            }
+            .poll-card .poll-score {
+                font-size: 0.92em;
+                font-weight: bold;
+                font-feature-settings: "tnum";
+            }
+            .poll-card progressbar trough, .poll-card progressbar progress {
+                min-height: 6px;
+                border-radius: 4px;
+            }
+            .poll-card progressbar trough { background-color: alpha(currentColor, 0.1); }
+            .poll-card progressbar.unselected progress { background-color: alpha(@view_fg_color, 0.52); }
             .poll-card progressbar.correct progress { background: @success_bg_color; }
             .poll-card progressbar.incorrect progress { background: @error_bg_color; }
+            .poll-explanation {
+                padding: 8px 10px;
+                border-radius: 8px;
+                background-color: alpha(@view_bg_color, 0.55);
+            }
             .webxdc-card {
                 background: alpha(@accent_bg_color, 0.12);
                 border: 1px solid alpha(@accent_bg_color, 0.4);

@@ -6,9 +6,9 @@ namespace Dc {
         private Gtk.Box options;
         private int option_count;
         private Gtk.Button add;
-        private Gtk.CheckButton anonymous;
-        private Gtk.CheckButton multiple;
-        private Gtk.CheckButton quiz;
+        private Adw.SwitchRow anonymous;
+        private Adw.SwitchRow multiple;
+        private Adw.SwitchRow quiz;
         private Gtk.Label hint;
         private Gtk.Entry explanation;
         private Gtk.Button send;
@@ -32,8 +32,8 @@ namespace Dc {
 
         public PollDialog () {
             title = _("New Poll");
-            content_width = 400;
-            content_height = 500;
+            content_width = 420;
+            content_height = 550;
             var toolbar = new Adw.ToolbarView ();
             var header = new Adw.HeaderBar ();
             send = new Gtk.Button.with_label (_("Send"));
@@ -48,7 +48,9 @@ namespace Dc {
             question = new Gtk.Entry ();
             question.placeholder_text = _("Ask a question");
             question.max_length = 300;
+            question.add_css_class ("heading");
             question.changed.connect (update);
+            question.activate.connect (focus_next_option);
             form.append (question);
 
             var heading = new Gtk.Label (_("Poll options"));
@@ -60,15 +62,21 @@ namespace Dc {
             add = flat_button (_("Add an Option"));
             add.clicked.connect (add_option);
             form.append (add);
-            form.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
-            anonymous = new Gtk.CheckButton.with_label (_("Anonymous voting"));
+            var settings = new Adw.PreferencesGroup ();
+            anonymous = new Adw.SwitchRow ();
+            anonymous.title = _("Anonymous voting");
             anonymous.active = true;
-            form.append (anonymous);
-            multiple = new Gtk.CheckButton.with_label (_("Multiple answers"));
-            form.append (multiple);
-            quiz = new Gtk.CheckButton.with_label (_("Quiz mode"));
-            quiz.toggled.connect (update);
-            form.append (quiz);
+            anonymous.notify["active"].connect (update_privacy);
+            update_privacy ();
+            settings.add (anonymous);
+            multiple = new Adw.SwitchRow ();
+            multiple.title = _("Multiple answers");
+            settings.add (multiple);
+            quiz = new Adw.SwitchRow ();
+            quiz.title = _("Quiz mode");
+            quiz.notify["active"].connect (update);
+            settings.add (quiz);
+            form.append (settings);
             hint = new Gtk.Label (_("Select the correct answer above. Quiz answers are final."));
             hint.add_css_class ("dim-label");
             hint.add_css_class ("caption");
@@ -89,11 +97,26 @@ namespace Dc {
             set_focus (question);
         }
 
+        private void update_privacy () {
+            anonymous.subtitle = anonymous.active
+                ? _("Voter names are hidden")
+                : _("Everyone can see who voted for each option");
+        }
+
+        private void focus_next_option (Gtk.Entry entry) {
+            var next = entry == question ? options.get_first_child () : entry.get_parent ().get_next_sibling ();
+            if (next != null) ((OptionRow) next).entry.grab_focus ();
+            else if (entry.text.strip () != "" && option_count < PollDraft.MAX_OPTIONS) add_option ();
+            else if (send.sensitive) send.grab_focus ();
+        }
+
         private void add_option () {
+            if (option_count >= PollDraft.MAX_OPTIONS) return;
             var row = new OptionRow ();
             var first = options.get_first_child () as OptionRow;
             if (first != null) row.correct.group = first.correct;
             row.entry.changed.connect (update);
+            row.entry.activate.connect (focus_next_option);
             row.correct.toggled.connect (update);
             row.remove_button.clicked.connect (remove_option);
             options.append (row);
@@ -103,9 +126,12 @@ namespace Dc {
         }
 
         private void remove_option (Gtk.Button button) {
-            options.remove (button.get_parent ());
+            var row = button.get_parent ();
+            var neighbor = row.get_next_sibling () ?? row.get_prev_sibling ();
+            options.remove (row);
             option_count--;
             update ();
+            ((OptionRow) neighbor).entry.grab_focus ();
         }
 
         private PollDraft draft () {
@@ -131,11 +157,17 @@ namespace Dc {
                 var row = (OptionRow) item;
                 row.entry.placeholder_text = _("Option %d").printf (++n);
                 row.correct.visible = quiz.active;
+#if A11Y
+                row.correct.update_property (Gtk.AccessibleProperty.LABEL,
+                    _("Mark option %d as correct").printf (n), -1);
+                row.remove_button.update_property (Gtk.AccessibleProperty.LABEL,
+                    _("Remove option %d").printf (n), -1);
+#endif
                 row.remove_button.visible = option_count > 2;
             }
             add.visible = n < PollDraft.MAX_OPTIONS;
-            if (quiz.active) multiple.active = false;
-            multiple.sensitive = !quiz.active;
+            // Preserve the user's multiple-answer preference across mode changes.
+            multiple.visible = !quiz.active;
             hint.visible = explanation.visible = quiz.active;
             send.sensitive = draft ().valid ();
         }

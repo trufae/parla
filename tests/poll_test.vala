@@ -107,10 +107,17 @@ private async void check_poll_card (string binary) {
         assert (results != null);
         results.expanded = true;
         assert (search_widget (results, typeof (Gtk.Label), "Other") != null);
+        assert (search_widget (card, typeof (Gtk.Label), "1  ·  50%") != null);
+        yield rpc.call ("send_webxdc_status_update", Params.begin ().add_int (1).add_int (id)
+            .add_string (session.state.vote_update ("third", "Third", 1)).add_string ("").build ());
+        Webxdc.card_event (rpc, 1, "WebxdcStatusUpdate", object_from_json ("""{"msgId":43}"""));
+        yield wait_poll_widget (card, typeof (Gtk.Label), "2  ·  67%");
+        assert (bar == search_widget (card, typeof (Gtk.ProgressBar)));
+        assert (results.expanded && search_widget (results, typeof (Gtk.Label), "Other") != null);
         var retract = (Gtk.Button) search_widget (card, typeof (Gtk.Button), _("Retract Vote"));
         retract.clicked ();
         yield wait_poll_widget (card, typeof (Gtk.CheckButton));
-        assert (session.state.total == 1 && session.state.selection ("self-id") == 0);
+        assert (session.state.total == 2 && session.state.selection ("self-id") == 0);
         yield session.submit (session.state.close_update ("self-id", true));
         assert (search_widget (card, typeof (Gtk.CheckButton)) == null);
         assert (search_widget (card, typeof (Gtk.Label), _("Final results")) != null);
@@ -147,10 +154,18 @@ private async void check_poll_card (string binary) {
         assert (!send.sensitive);
         ((Gtk.Entry) search_widget (second, typeof (Gtk.Entry))).text = "Two";
         assert (send.sensitive);
-        var quiz = (Gtk.CheckButton) search_widget (dialog.child, typeof (Gtk.Label),
-            _("Quiz mode")).get_parent ();
+        var quiz = (Adw.SwitchRow) search_widget (dialog.child, typeof (Gtk.Label),
+            _("Quiz mode")).get_ancestor (typeof (Adw.SwitchRow));
+        var multiple = (Adw.SwitchRow) search_widget (dialog.child, typeof (Gtk.Label),
+            _("Multiple answers")).get_ancestor (typeof (Adw.SwitchRow));
+        multiple.active = true;
         quiz.active = true;
-        assert (!send.sensitive);
+        assert (!send.sensitive && !multiple.visible);
+        quiz.active = false;
+        assert (multiple.visible && multiple.active && send.sensitive);
+        quiz.active = true;
+        ((Gtk.Entry) search_widget (second, typeof (Gtk.Entry))).activate ();
+        assert (options.get_last_child () != second && !send.sensitive);
         ((Gtk.CheckButton) second.get_first_child ()).active = true;
         assert (send.sensitive);
         Webxdc.forget_account (rpc, 1);
