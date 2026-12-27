@@ -23,6 +23,7 @@ void parla_macos_install_file_drop_handler (GtkWidget                  *widget,
 void parla_macos_fix_window_drag (void);
 
 #ifdef __APPLE__
+void parla_macos_show_link_cursor (void);
 #include <gio/gio.h>
 /* A downscaled first video frame, generated off the UI thread. */
 void parla_video_thumbnail_async (const gchar *path,

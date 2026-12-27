@@ -15,6 +15,12 @@
 #include <gdk/macos/gdkmacos.h>
 
 
+void
+parla_macos_show_link_cursor (void)
+{
+	[[NSCursor pointingHandCursor] set];
+}
+
 static char parla_drop_handler_key;
 static char parla_drop_subclass_key;
 

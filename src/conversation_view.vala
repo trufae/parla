@@ -517,11 +517,20 @@ namespace Dc {
             }
 
             /* Attach to the list, not each row, so label link gestures keep
-               working. Selected text and links keep GTK's native menu. */
+               working. Selected text keeps GTK's native menu. */
             var context_menu = new ContextMenuGestures (message_listview, settings);
             track_signal (context_menu, context_menu.requested.connect ((x, y, long_press) => {
-                if (long_press ? selection_mode : pointer_has_text_menu (x, y))
-                    return false;
+                if (long_press && selection_mode) return false;
+                if (!long_press) {
+                    var target = message_listview.pick (x, y, Gtk.PickFlags.DEFAULT);
+                    var label = target?.get_ancestor (typeof (Gtk.Label)) as Gtk.Label;
+                    if (label != null) {
+                        int start, end;
+                        if (label.get_selection_bounds (out start, out end)) return false;
+                        if (MessageLinks.show_menu_at (message_listview, label, x, y))
+                            return true;
+                    }
+                }
                 int id;
                 var row = pick_message_row (x, y, out id);
                 if (row == null) return false;
@@ -3223,21 +3232,6 @@ namespace Dc {
             return pick_ancestor_matches (x, y, (w) => {
                 var lbl = w as Gtk.Label;
                 return lbl != null && lbl.selectable;
-            });
-        }
-
-        private bool pointer_has_text_menu (double x, double y) {
-            return pick_ancestor_matches (x, y, (w) => {
-                var lbl = w as Gtk.Label;
-                if (lbl == null) return false;
-                int start, end;
-                if (lbl.selectable && lbl.get_selection_bounds (out start, out end))
-                    return true;
-                // GTK's link hit testing sets the pointer cursor. Let the
-                // label handle the click so Copy Link uses that exact link;
-                // get_current_uri() can still refer to the keyboard cursor.
-                var cursor = lbl.get_cursor ();
-                return cursor != null && cursor.get_name () == "pointer";
             });
         }
 

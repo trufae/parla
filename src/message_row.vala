@@ -1,5 +1,108 @@
 namespace Dc {
 
+    // Keep anchor ranges in the same UTF-8 byte coordinates as Pango.
+    // The displayed text can differ from the URI (mentions, escaped '&').
+    internal class MessageLinks : Object {
+        private struct Anchor {
+            int start;
+            int end;
+            string uri;
+        }
+
+        private Anchor[] anchors = {};
+        private int offset;
+
+        private MessageLinks (string markup) throws MarkupError {
+            MarkupParser parser = {};
+            parser.start_element = (ctx, name, keys, values) => {
+                if (name != "a") return;
+                unowned var links = (MessageLinks) ctx.get_user_data ();
+                for (int i = 0; keys[i] != null; i++) {
+                    if (keys[i] == "href") {
+                        links.anchors += Anchor () { start = links.offset, uri = values[i] };
+                        break;
+                    }
+                }
+            };
+            parser.text = (ctx, text, length) => {
+                ((MessageLinks) ctx.get_user_data ()).offset += (int) length;
+            };
+            parser.end_element = (ctx, name) => {
+                if (name != "a") return;
+                unowned var links = (MessageLinks) ctx.get_user_data ();
+                if (links.anchors.length > 0)
+                    links.anchors[links.anchors.length - 1].end = links.offset;
+            };
+            var ctx = new MarkupParseContext (parser, 0, this, null);
+            ctx.parse ("<markup>", -1);
+            ctx.parse (markup, -1);
+            ctx.parse ("</markup>", -1);
+            ctx.end_parse ();
+        }
+
+        private static string? at_point (Gtk.Label label, double x, double y) {
+            unowned var links = label.get_data<MessageLinks> ("message-links");
+            if (links == null) return null;
+            int left, top, index, trailing;
+            label.get_layout_offsets (out left, out top);
+            if (!label.get_layout ().xy_to_index ((int) ((x - left) * Pango.SCALE),
+                    (int) ((y - top) * Pango.SCALE), out index, out trailing))
+                return null;
+            foreach (var anchor in links.anchors) {
+                if (index >= anchor.start && index < anchor.end) return anchor.uri;
+            }
+            return null;
+        }
+
+        public static void attach (Gtk.Label label) throws MarkupError {
+            label.set_data ("message-links", new MessageLinks (label.label));
+            var motion = new Gtk.EventControllerMotion ();
+            motion.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+            motion.enter.connect (hover);
+            motion.motion.connect (hover);
+            motion.leave.connect (leave);
+            label.add_controller (motion);
+        }
+
+        private static void hover (Gtk.EventControllerMotion motion, double x, double y) {
+            var label = (Gtk.Label) motion.get_widget ();
+            int start, end;
+            bool link = !label.get_selection_bounds (out start, out end)
+                && at_point (label, x, y) != null;
+            string name = link ? "pointer" : "text";
+            if (label.cursor == null || label.cursor.get_name () != name)
+                label.set_cursor_from_name (name);
+#if MACOS
+            // AppKit can reset the visible cursor while GTK still reports "pointer".
+            if (link && label.get_mapped ()) Platform.show_link_cursor ();
+#endif
+        }
+
+        private static void leave (Gtk.EventControllerMotion motion) {
+            motion.get_widget ().set_cursor_from_name ("text");
+        }
+
+        public static bool show_menu_at (Gtk.Widget parent, Gtk.Label label,
+                                         double x, double y) {
+            Graphene.Point point;
+            if (!parent.compute_point (label, { (float) x, (float) y }, out point))
+                return false;
+            var uri = at_point (label, point.x, point.y);
+            if (uri == null) return false;
+
+            Gtk.Box box;
+            var popover = popover_menu (parent, x, y, out box);
+            var open = new PopoverButton (popover, _("Open Link"));
+            open.selected.connect (() => label.activate_link (uri));
+            box.append (open);
+            var copy = new PopoverButton (popover, _("Copy Link"));
+            copy.selected.connect (() => label.get_clipboard ().set_text (uri));
+            box.append (copy);
+            popover.popup ();
+            return true;
+        }
+    }
+
     internal class ScaledPreviewFrame : Gtk.Widget {
         private int natural_width;
         private int natural_height;
@@ -1724,6 +1827,7 @@ namespace Dc {
                 unichar accel;
                 Pango.parse_markup (probe, -1, 0, out attrs, out parsed, out accel);
                 text.set_markup (markup);
+                if (markup.contains ("<a ")) MessageLinks.attach (text);
             } catch {
                 /* fallback: plain text already in label */
 	    }
@@ -1745,33 +1849,6 @@ namespace Dc {
             Signal.connect_object (text, "activate-link",
                 (Callback) on_label_activate_link,
                 text, (ConnectFlags) 0);
-
-            // Reuse GTK's link hit testing, then refresh the native cursor.
-            // A macOS enter event need not include an initial motion event,
-            // and the native cursor may reset while the active link stays put.
-            var controllers = text.observe_controllers ();
-            for (uint i = 0; i < controllers.get_n_items (); i++) {
-                var motion = controllers.get_item (i) as Gtk.EventControllerMotion;
-                if (motion == null) continue;
-                Signal.connect_object (motion, "enter",
-                    (Callback) on_label_link_enter, text, ConnectFlags.AFTER);
-                Signal.connect_object (motion, "motion",
-                    (Callback) on_label_link_motion, text, ConnectFlags.AFTER);
-            }
-        }
-
-        private static void on_label_link_enter (Gtk.EventControllerMotion motion,
-                                                  double x, double y,
-                                                  Gtk.Label text) {
-            motion.motion (x, y);
-        }
-
-        private static void on_label_link_motion (Gtk.EventControllerMotion motion,
-                                                   double x, double y,
-                                                   Gtk.Label text) {
-            var cursor = text.get_cursor ();
-            if (cursor != null && cursor.get_name () == "pointer")
-                text.set_cursor_from_name ("pointer");
         }
 
         private static bool on_label_activate_link (Gtk.Label sender,

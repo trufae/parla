@@ -1,4 +1,9 @@
 namespace Dc.Platform {
+#if MACOS
+    [CCode (cheader_filename = "platform.h", cname = "parla_macos_show_link_cursor")]
+    public extern void show_link_cursor ();
+#endif
+
 #if WINDOWS
     [CCode (cheader_filename = "platform.h", cname = "parla_win32_set_webxdc_association")]
     public extern bool set_webxdc_association (bool install) throws Error;
