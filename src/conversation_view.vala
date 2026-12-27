@@ -1001,8 +1001,8 @@ namespace Dc {
                         : uint.min (loaded_end_index + 100, all_msg_ids.get_length ());
                     Message? before = null;
                     var messages = direction < 0
-                        ? yield fetch_history_batch (start, end, out before)
-                        : yield fetch_messages_batch (start, end);
+                        ? yield fetch_history_batch (all_msg_ids, start, end, out before)
+                        : yield fetch_messages_batch (all_msg_ids, start, end);
                     if (closed || history != history_generation) break;
                     if (direction < 0) prepend_batch (messages, start, before);
                     else {
@@ -2147,7 +2147,6 @@ namespace Dc {
                 uint history = history_generation;
                 var ids = yield rpc.get_message_ids_for (rpc.account_id, chat_id);
                 if (closed || activation != activation_generation || ids == null) return;
-                all_msg_ids = ids;
                 if (history != history_generation) return;
                 uint start = MessageHistory.initial_batch_start (ids, first_unread_message_id);
                 uint end = ids.get_length ();
@@ -2165,7 +2164,7 @@ namespace Dc {
                         end = (uint) previous_end + 1;
                 }
                 Message? before;
-                var messages = yield fetch_history_batch (start, end, out before);
+                var messages = yield fetch_history_batch (ids, start, end, out before);
                 if (closed || activation != activation_generation || history != history_generation) return;
                 yield pinned.load_for_chat (chat_id);
                 if (closed || activation != activation_generation || history != history_generation) return;
@@ -2179,6 +2178,7 @@ namespace Dc {
                 var previous_row = find_message_row (message_listview, 0, out previous_top);
                 int previous_id = previous_row != null ? previous_row.message_id : 0;
                 loading_chat = true;
+                all_msg_ids = ids;
                 before_first_message = before;
                 loaded_start_index = start;
                 loaded_end_index = end;
@@ -2327,10 +2327,10 @@ namespace Dc {
            header. Keeping it outside the store lets the first visible item
            keep its identity and height when GTK inserts older rows. */
         private async GLib.GenericArray<Message> fetch_history_batch (
-                uint start, uint end, out Message? before) throws Error {
-            int before_id = start > 0 ? (int) all_msg_ids.get_int_element (start - 1) : 0;
+                Json.Array history_ids, uint start, uint end, out Message? before) throws Error {
+            int before_id = start > 0 ? (int) history_ids.get_int_element (start - 1) : 0;
             before = null;
-            var messages = yield fetch_messages_batch (start > 0 ? start - 1 : 0, end);
+            var messages = yield fetch_messages_batch (history_ids, start > 0 ? start - 1 : 0, end);
             if (messages.length > 0 && messages[0].id == before_id) {
                 before = messages[0];
                 messages.remove_index (0);
@@ -2339,11 +2339,11 @@ namespace Dc {
         }
 
         private async GLib.GenericArray<Message> fetch_messages_batch (
-                uint start, uint end) throws Error {
+                Json.Array history_ids, uint start, uint end) throws Error {
             uint count = end - start;
             int[] ids = new int[count];
             for (uint i = 0; i < count; i++) {
-                ids[i] = (int) all_msg_ids.get_int_element (start + i);
+                ids[i] = (int) history_ids.get_int_element (start + i);
             }
             var map = yield rpc.get_messages_for (rpc.account_id, ids);
             var result = new GLib.GenericArray<Message> ();
@@ -2402,7 +2402,7 @@ namespace Dc {
                     uint new_start = loaded_start_index > BATCH_SIZE
                         ? loaded_start_index - BATCH_SIZE : 0;
                     Message? before;
-                    var messages = yield fetch_history_batch (new_start, loaded_start_index, out before);
+                    var messages = yield fetch_history_batch (all_msg_ids, new_start, loaded_start_index, out before);
                     if (closed || history != history_generation) break;
                     prepend_batch (messages, new_start, before);
                     // Skipped drafts and unavailable messages cannot move
@@ -2423,7 +2423,7 @@ namespace Dc {
             loading_more = true;
             uint end = uint.min (loaded_end_index + 100, all_msg_ids.get_length ());
             try {
-                var messages = yield fetch_messages_batch (loaded_end_index, end);
+                var messages = yield fetch_messages_batch (all_msg_ids, loaded_end_index, end);
                 if (!closed && history == history_generation) {
                     message_store.splice (message_store.get_n_items (), 0, pinned_message_batch (messages));
                     loaded_end_index = end;
@@ -2455,11 +2455,10 @@ namespace Dc {
                         unavailable_search_match (target_id);
                         break;
                     }
-                    all_msg_ids = ids;
                     uint start, end;
                     MessageHistory.context_range (ids, (uint) target, out start, out end);
                     Message? before;
-                    var messages = yield fetch_history_batch (start, end, out before);
+                    var messages = yield fetch_history_batch (ids, start, end, out before);
                     if (closed) break;
                     if (history != history_generation || target_id != pending_scroll_message_id) continue;
                     bool found = false;
@@ -2471,10 +2470,11 @@ namespace Dc {
                     loading_chat = true;
                     goal_generation++;
                     goal = ViewportGoal.FREE;
+                    all_msg_ids = ids;
                     before_first_message = before;
-                    message_store.splice (0, message_store.get_n_items (), pinned_message_batch (messages, true));
                     loaded_start_index = start;
                     loaded_end_index = end;
+                    message_store.splice (0, message_store.get_n_items (), pinned_message_batch (messages, true));
                     loading_chat = false;
                     update_conversation_media_bar ();
                     break;
