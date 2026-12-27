@@ -361,6 +361,10 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         uint next = calls.get_length ();
         editor.buffer.text = "";
         view.attach_dropped_file_path (image);
+        // A failed autosave must be retried before backup discards this view.
+        yield app.rpc.call ("test_fail", Params.begin ().build ());
+        yield wait_for_attachment_call (app.rpc, next++, "misc_set_draft");
+        yield view.prepare_for_backup ();
         var draft = yield wait_for_attachment_call (app.rpc, next++, "misc_set_draft");
         args = draft.get_array_member ("params");
         assert (args.get_element (2).is_null () && args.get_string_element (3) == image);

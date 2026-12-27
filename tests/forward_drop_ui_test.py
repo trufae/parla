@@ -24,7 +24,7 @@ def fake_core():
         if method in ("forward_messages", "get_message", "send_msg", "remove_draft") or (
                 method == "misc_set_draft" and params[3] is not None):
             calls.append(request)
-        if method in ("forward_messages", "send_msg") and fail:
+        if method in ("forward_messages", "send_msg", "misc_set_draft") and fail:
             fail = False
             print(json.dumps(dict(jsonrpc="2.0", id=request["id"],
                                   error=dict(code=-32000, message="offline"))), flush=True)

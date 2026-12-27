@@ -189,6 +189,8 @@ namespace Dc {
         private bool draft_rpc_available = true;
         private uint draft_save_timer = 0;
         private uint draft_revision = 0;
+        private uint draft_saves_in_flight;
+        private signal void draft_saves_finished ();
         private bool draft_save_pending = false;
         private string pending_draft_text = "";
         private string? pending_draft_file_path = null;
@@ -2892,31 +2894,39 @@ namespace Dc {
             cancel_pending_draft_timer ();
             if (!draft_save_pending) return;
 
-            string text = pending_draft_text;
-            string? file_path = pending_draft_file_path;
-            string? file_name = pending_draft_file_name;
-            int quote_msg_id = pending_draft_quote_msg_id;
-            bool voice = pending_draft_voice;
-            clear_pending_draft_snapshot ();
-
-            /* The RPC owns only this immutable snapshot, not the view. An
-               evicted conversation can therefore finalize even if the
-               transport takes a long time to answer. */
-            start_detached_draft_save (this, text, file_path, file_name,
-                quote_msg_id, voice);
+            // Keep the snapshot until Core confirms this revision. The RPC
+            // holds a weak view reference so eviction never waits on the server.
+            draft_save_pending = false;
+            draft_saves_in_flight++;
+            start_detached_draft_save (this, draft_revision, pending_draft_text,
+                pending_draft_file_path, pending_draft_file_name,
+                pending_draft_quote_msg_id, pending_draft_voice);
         }
 
         public async void prepare_for_backup () throws Error {
-            if (!draft_rpc_available && compose_bar.has_unsent_content ())
-                throw new IOError.NOT_SUPPORTED (_("Save or send your draft before backing up with this Chatmail Core version"));
-            if (!draft_save_pending) return;
-            cancel_pending_draft_timer ();
-            var result = yield save_draft_snapshot (rpc, chat_id, pending_draft_text,
-                pending_draft_file_path, pending_draft_file_name,
-                pending_draft_quote_msg_id, pending_draft_voice);
-            if (result != DraftSaveResult.SAVED)
-                throw new IOError.FAILED (_("Could not save a draft. Your conversation has been kept open; try again before backing up."));
-            clear_pending_draft_snapshot ();
+            while (true) {
+                cancel_pending_draft_timer ();
+                if (draft_saves_in_flight > 0) {
+                    ulong handler = draft_saves_finished.connect (() => {
+                        prepare_for_backup.callback ();
+                    });
+                    yield;
+                    disconnect (handler);
+                    continue;
+                }
+                if (!draft_rpc_available && compose_bar.has_unsent_content ())
+                    throw new IOError.NOT_SUPPORTED (_("Save or send your draft before backing up with this Chatmail Core version"));
+                if (!draft_save_pending) return;
+                uint revision = draft_revision;
+                var result = yield save_draft_snapshot (rpc, chat_id, pending_draft_text,
+                    pending_draft_file_path, pending_draft_file_name,
+                    pending_draft_quote_msg_id, pending_draft_voice);
+                if (revision != draft_revision) continue;
+                if (result != DraftSaveResult.SAVED)
+                    throw new IOError.FAILED (_("Could not save a draft. Your conversation has been kept open; try again before backing up."));
+                clear_pending_draft_snapshot ();
+                return;
+            }
         }
 
         private async void load_draft () {
@@ -2932,7 +2942,7 @@ namespace Dc {
         }
 
         private static void start_detached_draft_save (
-                ConversationView target, string text, string? file_path,
+                ConversationView target, uint revision, string text, string? file_path,
                 string? file_name, int quote_msg_id, bool voice) {
             WeakRef view_ref = WeakRef (target);
             save_draft_snapshot.begin (target.rpc, target.chat_id,
@@ -2940,12 +2950,17 @@ namespace Dc {
                 voice, (obj, result) => {
                     var outcome = save_draft_snapshot.end (result);
                     var view = view_ref.get () as ConversationView;
-                    if (view != null && !view.closed) {
-                        view.draft_rpc_available =
-                            outcome != DraftSaveResult.UNAVAILABLE;
-                        if (outcome == DraftSaveResult.SAVED)
+                    if (view == null) return;
+                    if (!view.closed && view.draft_revision == revision) {
+                        view.draft_rpc_available = outcome != DraftSaveResult.UNAVAILABLE;
+                        if (outcome == DraftSaveResult.SAVED) {
+                            view.clear_pending_draft_snapshot ();
                             view.window.request_reload_chats ();
+                        } else {
+                            view.draft_save_pending = true;
+                        }
                     }
+                    if (--view.draft_saves_in_flight == 0) view.draft_saves_finished ();
                 });
         }
 
