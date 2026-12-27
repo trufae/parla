@@ -96,6 +96,7 @@ namespace Dc {
             public GLib.ListStore store = new GLib.ListStore (typeof (Message));
             public Gtk.Stack stack;
             public bool load_started = false;
+            public int[]? remaining_ids;
         }
 
         private class ThumbRequest {
@@ -632,33 +633,45 @@ namespace Dc {
          *  Loading
          * ================================================================ */
 
+        private async int[] tab_message_ids (GalleryTab tab) throws Error {
+            int[] ids;
+            if (tab.key == "links") {
+                /* Links live in the message text, which get_chat_media
+                   cannot match on; walk the chat's whole message list
+                   and let append_messages keep the ones with a URL. */
+                ids = {};
+                var arr = yield rpc.get_message_ids_for (rpc.account_id,
+                                                         chat_id);
+                if (arr != null) {
+                    for (uint i = 0; i < arr.get_length (); i++)
+                        ids += (int) arr.get_int_element (i);
+                }
+            } else {
+                ids = yield rpc.get_chat_media (chat_id, tab.types);
+            }
+
+            /* Newest first, like the official client. */
+            for (int i = 0, j = ids.length - 1; i < j; i++, j--) {
+                int t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+            }
+            return ids;
+        }
+
         private async void load_tab (GalleryTab? tab) {
-            if (tab == null || tab.load_started) return;
+            if (!is_open || tab == null || tab.load_started) return;
             tab.load_started = true;
+            if (tab.store.get_n_items () == 0) tab.stack.visible_child_name = "loading";
+            int[] ids = {};
+            int off = 0;
             try {
-                int[] ids;
-                if (tab.key == "links") {
-                    /* Links live in the message text, which get_chat_media
-                       cannot match on; walk the chat's whole message list
-                       and let append_messages keep the ones with a URL. */
-                    ids = {};
-                    var arr = yield rpc.get_message_ids_for (rpc.account_id,
-                                                             chat_id);
-                    if (arr != null) {
-                        for (uint i = 0; i < arr.get_length (); i++)
-                            ids += (int) arr.get_int_element (i);
-                    }
+                if (tab.remaining_ids != null) {
+                    ids = (owned) tab.remaining_ids;
                 } else {
-                    ids = yield rpc.get_chat_media (chat_id, tab.types);
+                    ids = yield tab_message_ids (tab);
                 }
                 if (!is_open) return;
 
-                /* Newest first, like the official client. */
-                for (int i = 0, j = ids.length - 1; i < j; i++, j--) {
-                    int t = ids[i]; ids[i] = ids[j]; ids[j] = t;
-                }
-
-                for (int off = 0; off < ids.length; off += FETCH_CHUNK) {
+                for (; off < ids.length; off += FETCH_CHUNK) {
                     int len = int.min (FETCH_CHUNK, ids.length - off);
                     var msgs = yield rpc.get_parsed_messages (
                         ids[off : off + len]);
@@ -669,7 +682,12 @@ namespace Dc {
                 }
             } catch (Error e) {
                 if (!is_open) return;
-                toast (_("Could not load media: ") + e.message);
+                tab.load_started = false;
+                if (off < ids.length) tab.remaining_ids = ids[off:ids.length].copy ();
+                var retry = new Adw.Toast (_("Could not load media: ") + e.message);
+                retry.button_label = _("Retry");
+                retry.button_clicked.connect (() => { load_tab.begin (tab); });
+                toasts.add_toast (retry);
             }
             if (tab.store.get_n_items () == 0)
                 tab.stack.visible_child_name = "empty";
