@@ -31,6 +31,12 @@ private async void check_sync_ui (Dc.Application app, Dc.Window window) {
                 || !sync_status_visible (window)); i++) yield sync_ui_pause (50);
         assert (window.chat_store.get_n_items () == 3);
         assert (sync_status_visible (window));
+        // An unchanged sidebar must reuse its hydrated previews.
+        var before = (yield app.rpc.call ("test_calls", Params.begin ().build ())).get_object ();
+        yield window.load_chats ();
+        var after = (yield app.rpc.call ("test_calls", Params.begin ().build ())).get_object ();
+        assert (json_int (before, "get_messages") > 0);
+        assert (json_int (after, "get_messages") == json_int (before, "get_messages"));
         var row10 = sync_chat_row (window, 10);
         var row20 = sync_chat_row (window, 20);
         var row30 = sync_chat_row (window, 30);

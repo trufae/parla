@@ -104,6 +104,15 @@ namespace Dc {
         public GLib.ListStore chat_store { get; private set; }
         private HashTable<int, int> chat_order = new HashTable<int, int> (direct_hash, direct_equal);
         private uint chats_load_generation = 0;
+        private class ChatPreview {
+            public int account_id;
+            public int message_id;
+            public string? summary;
+            public string? text;
+        }
+        private HashTable<int, ChatPreview> previews = new HashTable<int, ChatPreview> (
+            direct_hash, direct_equal);
+        private uint preview_generation;
         private uint chats_loading = 0;
         private uint unread_update_timer = 0;
         private bool unread_update_loading = false;
@@ -341,6 +350,7 @@ namespace Dc {
         private void reset_chat_ui () {
             current_chat_id = 0;
             chats_load_generation++;
+            previews.remove_all ();
             sidebar_title.subtitle = "";
             sidebar_header.tooltip_text = null;
             discard_all_views ();
@@ -2037,7 +2047,7 @@ namespace Dc {
                 var shown_entry = find_chat_entry (chat_store, desired_chat_id);
 
                 ChatEntry[] parsed_entries = {};
-                int[] preview_msg_ids = {};
+                var preview_entries = new GenericArray<ChatEntry> ();
                 for (uint i = 0; i < entries.get_length (); i++) {
                     int chat_id = (int) entries.get_int_element (i);
                     string id_str = chat_id.to_string ();
@@ -2062,12 +2072,11 @@ namespace Dc {
                         }
                         parsed_entries += entry;
                         if (entry.last_message_id > 0 && !frozen) {
-                            preview_msg_ids += entry.last_message_id;
+                            preview_entries.add (entry);
                         }
                     }
                 }
-                yield hydrate_chat_text_previews (acct_id, parsed_entries,
-                    preview_msg_ids);
+                yield hydrate_chat_text_previews (acct_id, preview_entries, generation);
                 if (!chats_load_is_current (generation, acct_id, archived_view)) return;
 
                 /* A click while the RPCs were pending takes precedence over
@@ -2185,27 +2194,47 @@ namespace Dc {
             return true;
         }
 
-        private async void hydrate_chat_text_previews (int acct_id, ChatEntry[] entries,
-                                                       int[] msg_ids) {
-            if (entries.length == 0 || msg_ids.length == 0) return;
-
-            try {
-                var map = yield rpc.get_messages_for (acct_id, msg_ids);
-                if (map == null) return;
-
-                foreach (var entry in entries) {
-                    if (entry.last_message_id <= 0) continue;
-                    string key = entry.last_message_id.to_string ();
-                    if (!map.has_member (key)) continue;
-
-                    var msg = RpcParsers.parse_message (
-                        map.get_object_member (key));
-                    if (!plain_text_preview_message (msg)) continue;
-                    entry.last_message = msg.text;
+        private async void hydrate_chat_text_previews (int acct_id,
+                GenericArray<ChatEntry> entries, uint generation) {
+            // Bound the cache to the current sidebar, including non-text rows.
+            var next = new HashTable<int, ChatPreview> (direct_hash, direct_equal);
+            var missing = new GenericArray<ChatEntry> ();
+            int[] ids = {};
+            foreach (var entry in entries) {
+                var old = previews.lookup (entry.id);
+                if (!entry.is_draft && old != null && old.account_id == acct_id
+                        && old.message_id == entry.last_message_id && old.summary == entry.last_message) {
+                    next.insert (entry.id, old);
+                    if (old.text != null) entry.last_message = old.text;
+                } else {
+                    missing.add (entry);
+                    ids += entry.last_message_id;
                 }
-            } catch (Error e) {
-                warning ("hydrate_chat_text_previews: %s", e.message);
             }
+
+            uint revision = preview_generation;
+            if (ids.length > 0) {
+                try {
+                    var map = yield rpc.get_messages_for (acct_id, ids);
+                    if (map == null) return;
+                    foreach (var entry in missing) {
+                        var msg = RpcParsers.batch_message (map, entry.last_message_id);
+                        if (msg == null) continue;
+                        var preview = new ChatPreview ();
+                        preview.account_id = acct_id;
+                        preview.message_id = entry.last_message_id;
+                        preview.summary = entry.last_message;
+                        if (plain_text_preview_message (msg))
+                            entry.last_message = preview.text = msg.text;
+                        if (!entry.is_draft) next.insert (entry.id, preview);
+                    }
+                } catch (Error e) {
+                    warning ("hydrate_chat_text_previews: %s", e.message);
+                }
+            }
+            // Never put back entries invalidated while the batch was pending.
+            if (generation == chats_load_generation && revision == preview_generation)
+                previews = next;
         }
 
         private static bool plain_text_preview_message (Message msg) {
@@ -2883,6 +2912,9 @@ namespace Dc {
         private void on_chat_messages_changed (int acct_id, int chat_id) {
             message_info_changed (acct_id, chat_id);
             if (acct_id != rpc.account_id) return;
+            preview_generation++;
+            if (chat_id == 0) previews.remove_all ();
+            else previews.remove (chat_id);
 
             var request = pending_webxdc_info_open;
             if (request != null && webxdc_info_open_is_current (request)
