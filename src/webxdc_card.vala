@@ -9,7 +9,8 @@ namespace Dc.Webxdc {
        Strong ref so a lookup racing an account switch stays valid. */
     private RpcClient? client = null;
 
-    public class CardInfo {
+    public class CardInfo : Object {
+        internal signal void completed ();
         public string? name;
         public Gdk.Texture? icon;
         internal bool loaded;
@@ -64,17 +65,32 @@ namespace Dc.Webxdc {
             // Removing the placeholder invalidates any reads still in flight.
             info = new CardInfo ();
             cache.insert (key, info);
-        } else if (info.loaded) {
-            return info;
+        } else {
+            if (!info.loaded) {
+                ulong handler = info.completed.connect (() => { card_info.callback (); });
+                yield;
+                info.disconnect (handler);
+            }
+            if (client == rpc && rpc.account_id == account_id && cards == cache
+                    && cache.lookup (key) == info && info.loaded) return info;
+            return new CardInfo ();
         }
 
         string? name = null;
         Gdk.Texture? texture = null;
+        Json.Object? obj = null;
         try {
-            Json.Object? obj;
-            var poll = yield PollSession.lookup (rpc, account_id, msg_id, out obj);
-            if (obj == null) return new CardInfo ();
-            if (info.poll == null) info.poll = poll;
+            info.poll = yield PollSession.lookup (rpc, account_id, msg_id, out obj);
+        } catch (Error e) {
+            debug ("webxdc card info: %s", e.message);
+        }
+        if (obj == null) {
+            if (cache.lookup (key) == info) cache.remove (key);
+            info.completed ();
+            return new CardInfo ();
+        }
+        // A missing icon must not invalidate a working poll session.
+        try {
             string app_name = obj.get_string_member_with_default ("name", "");
             if (app_name.length > 0) name = app_name;
             var icon = obj.get_string_member_with_default ("icon", "");
@@ -86,16 +102,18 @@ namespace Dc.Webxdc {
                     new Bytes (decode_rpc_blob (blob.get_string ())));
             }
         } catch (Error e) {
-            debug ("webxdc card info: %s", e.message);
+            debug ("webxdc card icon: %s", e.message);
         }
         if (client != rpc || rpc.account_id != account_id
                 || cards != cache || cache.lookup (key) != info) {
             if (cache.lookup (key) == info) cache.remove (key);
+            info.completed ();
             return new CardInfo ();
         }
         info.name = name;
         info.icon = texture;
         info.loaded = true;
+        info.completed ();
         return info;
     }
 }

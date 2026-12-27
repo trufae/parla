@@ -80,6 +80,8 @@ private async void check_webxdc_cards () {
         var settings = new SettingsManager ();
         Webxdc.setup (rpc, settings);
         rpc.account_id = 1;
+        assert ((yield Webxdc.card_info (1, 9)).name == null);
+        assert ((yield Webxdc.card_info (1, 9)).name == "Profile 1");
         var card = yield Webxdc.card_info (1, 7);
         assert (card.name == "Profile 1");
         rpc.account_id = 2;
@@ -119,6 +121,7 @@ private int run_fake_server (string mode) {
     int event_number = 0;
     int64 pending_seen = 0;
     int64 pending_card = 0;
+    bool fail_card = true;
     int64 held_id = 0;
     string? held_result = null;
     int first_unread = 0;
@@ -193,6 +196,13 @@ private int run_fake_server (string mode) {
             result = "\"<svg/>\"";
             break;
         case "get_webxdc_info":
+            if (args.get_int_element (1) == 9 && fail_card) {
+                fail_card = false;
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"offline"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
             int account_id = (int) args.get_int_element (0);
             if (account_id == 1 && args.get_int_element (1) == 8) {
                 pending_card = request.get_int_member ("id");
