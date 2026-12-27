@@ -6,15 +6,18 @@
   <name>Parla</name>
   <summary>A Delta Chat client for GNOME</summary>
   <summary xml:lang="ca">Un client del Delta Chat per al GNOME</summary>
+  <summary xml:lang="eo">Kliento de Delta Chat por GNOME</summary>
   <summary xml:lang="fr">Un client Delta Chat pour GNOME</summary>
   <summary xml:lang="zh_CN">适用于 GNOME 的 Delta Chat 客户端</summary>
   <description>
     <p>Parla is a Delta Chat client for GNOME.</p>
     <p xml:lang="ca">El Parla és un client del Delta Chat per al GNOME.</p>
+    <p xml:lang="eo">Parla estas kliento de Delta Chat por GNOME.</p>
     <p xml:lang="fr">Parla est un client Delta Chat pour GNOME.</p>
     <p xml:lang="zh_CN">Parla 是适用于 GNOME 的 Delta Chat 客户端。</p>
     <p>Chat over email, decentralized and encrypted.</p>
     <p xml:lang="ca">Xateja per correu electrònic, de manera descentralitzada i xifrada.</p>
+    <p xml:lang="eo">Babilu per retpoŝto en malcentralizita kaj ĉifrita reto.</p>
     <p xml:lang="fr">Discutez par e-mail, de façon décentralisée et chiffrée.</p>
     <p xml:lang="zh_CN">通过电子邮件进行去中心化的加密聊天。</p>
   </description>
@@ -36,6 +39,7 @@
       <image>https://raw.githubusercontent.com/trufae/parla/main/data/screenshots/welcome.png</image>
       <caption>Welcome</caption>
       <caption xml:lang="ca">Benvinguda</caption>
+      <caption xml:lang="eo">Bonvenon</caption>
       <caption xml:lang="fr">Bienvenue</caption>
       <caption xml:lang="zh_CN">欢迎</caption>
     </screenshot>
@@ -43,6 +47,7 @@
       <image>https://raw.githubusercontent.com/trufae/parla/main/data/screenshots/welcome-dark.png</image>
       <caption>Dark Theme</caption>
       <caption xml:lang="ca">Tema fosc</caption>
+      <caption xml:lang="eo">Malhela etoso</caption>
       <caption xml:lang="fr">Thème sombre</caption>
       <caption xml:lang="zh_CN">深色主题</caption>
     </screenshot>

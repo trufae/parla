@@ -4,7 +4,7 @@ Parla uses the standard GNU gettext stack that is already shipped with GLib,
 GTK and libadwaita. The build system is Meson and the translation domain is
 `parla`.
 
-The UI ships **Catalan** (`ca`), **French** (`fr`), **Dutch** (`nl`), and
+The UI ships **Catalan** (`ca`), **Esperanto** (`eo`), **French** (`fr`), **Dutch** (`nl`), and
 **Simplified Chinese** (`zh_CN`) translations. Untranslated messages use English.
 Coverage grows by wrapping more strings with `_()` and adding the source file
 to `po/POTFILES`; no architecture change is needed for that.
@@ -29,7 +29,7 @@ to `po/POTFILES`; no architecture change is needed for that.
 
 Settings → General → Language offers **System Language** (the default),
 **English**, and all catalogs listed in `po/LINGUAS`. The current translations
-appear as **Català**, **Français**, **Nederlands**, and **简体中文**, using their
+appear as **Català**, **Esperanto**, **Français**, **Nederlands**, and **简体中文**, using their
 own names.
 Selecting a different language opens a **Restart** / **Cancel** dialog: Restart saves the
 choice and relaunches Parla, while Cancel keeps the previous selection.
@@ -98,6 +98,7 @@ po/
 ├── meson.build      # i18n.gettext(...) with the glib preset
 ├── parla.pot        # generated template (do not edit by hand)
 ├── ca.po            # Catalan catalog
+├── eo.po            # Esperanto catalog
 ├── fr.po            # French catalog
 ├── nl.po            # Dutch catalog
 └── zh_CN.po         # Simplified Chinese catalog
@@ -329,10 +330,10 @@ self-contained: `_("Remove failed: %s").printf (reason)`.
 
 ### Desktop and AppData files
 
-The desktop entry contains Catalan, French and Simplified Chinese `GenericName`,
+The desktop entry contains Catalan, Esperanto, French and Simplified Chinese `GenericName`,
 `Comment` and `Keywords` fields, plus a Dutch `Comment`.
-The AppStream file contains Catalan, French and Simplified Chinese summaries,
-descriptions and screenshot captions using `xml:lang="ca"`, `xml:lang="fr"` and
+The AppStream file contains Catalan, Esperanto, French and Simplified Chinese summaries,
+descriptions and screenshot captions using `xml:lang="ca"`, `xml:lang="eo"`, `xml:lang="fr"` and
 `xml:lang="zh_CN"`.
 These metadata translations live
 in `data/io.github.trufae.Parla.desktop` and

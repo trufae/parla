@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(prefix="parla-language-") as folder:
     # pipe instead of transliterating Chinese help text to ASCII question marks.
     env = dict(os.environ, XDG_CONFIG_HOME=str(config), PARLA_TEST_CONFIG=str(config),
                LC_ALL="C", LANG="C", CHARSET="UTF-8")
-    for language in (None, "fr", "nl", "zh_CN"):
+    for language in (None, "eo", "fr", "nl", "zh_CN"):
         shutil.rmtree(config, ignore_errors=True)
         if language is None:
             env.pop("LANGUAGE", None)
@@ -48,6 +48,12 @@ with tempfile.TemporaryDirectory(prefix="parla-language-") as folder:
         saved = chinese.ngettext("Saved %d file", "Saved %d files", count) % count
         assert saved == f"已保存 {count} 个文件", saved
 
+    esperanto = gettext.translation("parla", localedir=locales, languages=["eo"])
+    for count, expected in ((0, "0 dosieroj konservitaj"), (1, "1 dosiero konservita"),
+                            (2, "2 dosieroj konservitaj")):
+        saved = esperanto.ngettext("Saved %d file", "Saved %d files", count) % count
+        assert saved == expected, saved
+
     french = gettext.translation("parla", localedir=locales, languages=["fr"])
     for count, expected in ((0, "0 fichier enregistré"), (1, "1 fichier enregistré"),
                             (2, "2 fichiers enregistrés"),
@@ -59,6 +65,7 @@ with tempfile.TemporaryDirectory(prefix="parla-language-") as folder:
     settings.parent.mkdir(parents=True, exist_ok=True)
     for language, inherited, locale, expected in (
         ("ca", "nl", "C", "Mostra la finestra principal"),
+        ("eo", "ca", "C", "Montru la ĉefan fenestron"),
         ("fr", "ca", "C", "Afficher la fenêtre principale"),
         ("nl", "ca", "C", "Hoofdvenster tonen"),
         ("zh_CN", "ca", "C", "显示主窗口"),

@@ -1,0 +1,6500 @@
+# Esperanto translation of Parla.
+# Distributed under the same license as Parla.
+msgid ""
+msgstr ""
+"Project-Id-Version: parla\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 12:04+0100\n"
+"PO-Revision-Date: 2026-12-27 12:04+0100\n"
+"Last-Translator: Parla contributors\n"
+"Language-Team: Esperanto\n"
+"Language: eo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.trufae.Parla.desktop:2
+msgid "Parla"
+msgstr "Parla"
+
+#: data/io.github.trufae.Parla.desktop:3
+msgid "Messaging"
+msgstr "Mesaĝado"
+
+#: data/io.github.trufae.Parla.desktop:8
+msgid "A Delta Chat client for GNOME"
+msgstr "Kliento de Delta Chat por GNOME"
+
+#: data/io.github.trufae.Parla.desktop:20
+msgid "chat;messaging;email;deltachat;parla;"
+msgstr "babilo;mesaĝado;retpoŝto;deltachat;parla;"
+
+#: src/account_backup.vala:10
+msgid "Invalid account metadata file"
+msgstr "Nevalida dosiero de kontaj metadatumoj"
+
+#: src/account_backup.vala:14
+msgid "Invalid account metadata text"
+msgstr "Nevalida teksto de kontaj metadatumoj"
+
+#: src/account_backup.vala:31
+msgid "Unsupported account ordering metadata"
+msgstr "Nesubtenataj metadatumoj pri la ordo de kontoj"
+
+#: src/account_backup.vala:36
+msgid "There are no accounts to back up yet"
+msgstr "Ankoraŭ ne estas kontoj por sekurkopii"
+
+#: src/account_backup.vala:49
+msgid "Invalid account identifier"
+msgstr "Nevalida kontidentigilo"
+
+#: src/account_backup.vala:52
+msgid "Duplicate account identifier"
+msgstr "Duobla kontidentigilo"
+
+#: src/account_backup.vala:59
+msgid "Invalid account folder metadata"
+msgstr "Nevalidaj metadatumoj pri konta dosierujo"
+
+#: src/account_backup.vala:62
+msgid "Duplicate account folder"
+msgstr "Duobla konta dosierujo"
+
+#: src/account_backup.vala:66
+msgid "This account metadata format is not supported for backup restore"
+msgstr "Ne eblas restaŭri sekurkopion kun ĉi tiu formato de kontaj metadatumoj"
+
+#: src/account_backup.vala:71
+msgid "No complete accounts were found in this folder"
+msgstr "Neniu kompleta konto troviĝis en ĉi tiu dosierujo"
+
+#: src/account_backup.vala:74
+msgid "The selected account is missing"
+msgstr "La elektita konto mankas"
+
+#: src/account_backup.vala:81
+msgid "Incomplete account metadata"
+msgstr "Nekompletaj kontaj metadatumoj"
+
+#: src/account_backup.vala:85
+msgid "Invalid account directory"
+msgstr "Nevalida konta dosierujo"
+
+#: src/account_backup.vala:89
+msgid "An account database is missing or is not a regular file"
+msgstr "Konta datumbazo mankas aŭ ne estas ordinara dosiero"
+
+#: src/account_backup.vala:95
+msgid "Install Chatmail Core in Settings before using this restored folder"
+msgstr ""
+"Instalu Chatmail Core en la agordoj antaŭ ol uzi ĉi tiun restaŭritan "
+"dosierujon"
+
+#: src/account_backup.vala:102
+msgid "Chatmail Core could not open every restored account"
+msgstr "Chatmail Core ne povis malfermi ĉiujn restaŭritajn kontojn"
+
+#. Two rows so the bar fits the narrow dialog floor: Cancel and
+#. the count on top, the actions sharing the width below.
+#: src/account_creation.vala:163 src/backup_dialog.vala:112
+#: src/conversation_export_dialog.vala:80 src/conversation_view.vala:1299
+#: src/full_message_dialog.vala:83 src/gallery_dialog.vala:280
+#: src/gallery_dialog.vala:1518 src/profile_dialog.vala:1048
+#: src/settings_dialog.vala:257 src/settings_dialog.vala:262
+#: src/sticker_manager_dialog.vala:162 src/window.vala:2592
+#: src/window.vala:3880 src/ui_helpers.vala:207 src/ui_helpers.vala:222
+#: src/ui_helpers.vala:260 src/ui_helpers.vala:339
+msgid "Cancel"
+msgstr "Nuligu"
+
+#: src/account_creation.vala:177 src/message_details_dialog.vala:618
+msgid "Failed"
+msgstr "Malsukcesis"
+
+#: src/account_creation.vala:189
+msgid "Finishing…"
+msgstr "Finante…"
+
+#: src/account_creation.vala:219
+msgid "Create New Profile"
+msgstr "Kreu novan profilon"
+
+#: src/account_creation.vala:227
+msgid ""
+"Let Parla choose fast chatmail relays, or select a server. Your profile is "
+"created automatically, with encryption keys generated on this device."
+msgstr ""
+"Lasu Parla elekti rapidajn plusendajn servilojn de Chatmail aŭ elektu "
+"servilon mem. Parla aŭtomate kreos vian profilon kaj generos ĉifroŝlosilojn "
+"en ĉi tiu aparato."
+
+#: src/account_creation.vala:231
+msgid "Display Name"
+msgstr "Montrata nomo"
+
+#: src/account_creation.vala:234 src/profile_dialog.vala:208
+msgid "Your name"
+msgstr "Via nomo"
+
+#: src/account_creation.vala:238 src/classic_email_dialog.vala:135
+#: src/classic_email_dialog.vala:149 src/relay_picker.vala:83
+msgid "Server"
+msgstr "Servilo"
+
+#. / TRANSLATORS: Keep the link markup; the placeholders are its URL and label.
+#: src/account_creation.vala:250
+#, c-format
+msgid "See <a href=\"%s\">%s</a> for the full list."
+msgstr "Vidu la tutan liston ĉe <a href=\"%s\">%s</a>."
+
+#: src/account_creation.vala:254 src/account_creation.vala:401
+msgid "Create Profile"
+msgstr "Kreu profilon"
+
+#: src/account_creation.vala:262
+msgid "Contacting server…"
+msgstr "Kontaktante servilon…"
+
+#: src/account_creation.vala:276
+msgid "Finding a fast relay…"
+msgstr "Serĉante rapidan plusendan servilon…"
+
+#: src/account_creation.vala:277
+#, c-format
+msgid "Creating profile on %s…"
+msgstr "Kreante profilon ĉe %s…"
+
+#: src/account_creation.vala:288 src/account_creation.vala:438
+#: src/account_creation.vala:599 src/classic_email_dialog.vala:324
+msgid "Failed to create account: "
+msgstr "Ne eblis krei konton: "
+
+#: src/account_creation.vala:322 src/account_creation.vala:464
+msgid "Profile creation failed: "
+msgstr "Kreo de profilo malsukcesis: "
+
+#: src/account_creation.vala:383
+msgid "Use Invitation Code"
+msgstr "Uzu invitkodon"
+
+#: src/account_creation.vala:391
+msgid ""
+"Paste a Delta Chat account or invitation link. Account links use the linked "
+"server; contact and group invites create a new chatmail profile first."
+msgstr ""
+"Algluu ligilon de Delta Chat por konto aŭ invito. Kontligiloj uzas la "
+"ligitan servilon. Ĉe invitoj al kontaktoj kaj grupoj Parla unue kreas novan "
+"profilon de Chatmail."
+
+#: src/account_creation.vala:396
+#, c-format
+msgid "dcaccount:example.org or %s"
+msgstr "dcaccount:example.org aŭ %s"
+
+#: src/account_creation.vala:411 src/account_creation.vala:428
+msgid "Checking invitation…"
+msgstr "Kontrolante inviton…"
+
+#: src/account_creation.vala:447
+msgid "Invitation code failed: "
+msgstr "Invitkodo malsukcesis: "
+
+#: src/account_creation.vala:452
+msgid "This is not a valid Delta Chat invitation code."
+msgstr "Ĉi tiu invitkodo de Delta Chat ne validas."
+
+#: src/account_creation.vala:460 src/account_creation.vala:470
+msgid "Creating profile…"
+msgstr "Kreante profilon…"
+
+#: src/account_creation.vala:473
+msgid "Accepting invitation…"
+msgstr "Akceptante inviton…"
+
+#: src/account_creation.vala:476
+msgid "Invitation failed: "
+msgstr "Invito malsukcesis: "
+
+#: src/account_creation.vala:481
+msgid "This code cannot be used to create a profile."
+msgstr "Per ĉi tiu kodo oni ne povas krei profilon."
+
+#: src/account_creation.vala:548
+msgid "Add as Secondary Device"
+msgstr "Aldonu kiel duan aparaton"
+
+#: src/account_creation.vala:556
+msgid ""
+"On your existing device, open Settings → “Add Second Device” and copy the "
+"setup code shown there. Paste it below."
+msgstr ""
+"En via nuna aparato malfermu Agordoj → «Aldonu duan aparaton» kaj kopiu la "
+"tie montratan agordan kodon. Algluu ĝin sube."
+
+#: src/account_creation.vala:564
+msgid "Start Import"
+msgstr "Komencu importon"
+
+#: src/account_creation.vala:574 src/voice_call.vala:405
+#: src/voice_call.vala:457 src/classic_email_dialog.vala:297
+#: src/window.vala:1446
+msgid "Connecting…"
+msgstr "Konektante…"
+
+#: src/account_creation.vala:613
+msgid "Import failed: "
+msgstr "Importo malsukcesis: "
+
+#: src/account_creation.vala:629
+msgid "Transferring…"
+msgstr "Transigante…"
+
+#: src/profile_setup.vala:32
+msgid "This code cannot create a profile"
+msgstr "Per ĉi tiu kodo ne eblas krei profilon"
+
+#: src/account_finder.vala:170
+msgid "No profiles configured."
+msgstr "Neniu profilo estas agordita."
+
+#: src/account_finder.vala:172
+msgid "Account setup error: "
+msgstr "Eraro dum agordado de konto: "
+
+#: src/application.vala:86
+msgid "Start in the background without opening a window"
+msgstr "Lanĉu fone sen malfermi fenestron"
+
+#: src/application.vala:89
+msgid "Show the main window"
+msgstr "Montru la ĉefan fenestron"
+
+#: src/application.vala:93
+msgid "Add Parla to Open with for Webxdc files"
+msgstr "Aldonu Parla al «Malfermu per» por dosieroj de Webxdc"
+
+#: src/application.vala:96
+msgid "Remove Parla from Open with for Webxdc files"
+msgstr "Forigu Parla el «Malfermu per» por dosieroj de Webxdc"
+
+#: src/application.vala:114
+msgid "Choose one Webxdc registration option"
+msgstr "Elektu unu registran opcion por Webxdc"
+
+#: src/vcard.vala:15 src/vcard_preview.vala:29
+msgid "Contact card"
+msgstr "Kontaktokarto"
+
+#: src/vcard.vala:55
+msgid "No contacts could be imported."
+msgstr "Ne eblis importi kontaktojn."
+
+#: src/vcard.vala:62
+msgid "Could not load contacts."
+msgstr "Ne eblis ŝargi kontaktojn."
+
+#: src/vcard.vala:84
+msgid "Contact file is too large (maximum 4 MiB)."
+msgstr "La kontaktdosiero estas tro granda (maksimume 4 MiB)."
+
+#: src/vcard.vala:95
+msgid "Contact file is empty or is not valid UTF-8."
+msgstr ""
+"La kontaktdosiero estas malplena aŭ ne enhavas validan tekston en UTF-8."
+
+#: src/vcard.vala:102
+msgid "Invalid or oversized contact file."
+msgstr "Nevalida aŭ tro granda kontaktdosiero."
+
+#: src/vcard.vala:118
+msgid "No contacts found in the vCard file."
+msgstr "Neniu kontakto troviĝis en la dosiero vCard."
+
+#: src/vcard_dialog.vala:19 src/profile_dialog.vala:112
+msgid "Contact Card"
+msgstr "Kontaktokarto"
+
+#: src/vcard_dialog.vala:38 src/gallery_dialog.vala:1344
+msgid "Save As…"
+msgstr "Konservu kiel…"
+
+#: src/vcard_dialog.vala:41
+msgid "Share…"
+msgstr "Kunhavigu…"
+
+#: src/vcard_dialog.vala:45 src/chat_info_dialog.vala:542
+msgid "Start Chat"
+msgstr "Komencu babilon"
+
+#: src/vcard_dialog.vala:45
+msgid "Import Contacts"
+msgstr "Importu kontaktojn"
+
+#: src/vcard_dialog.vala:47
+msgid "For contacts without a usable key, ask for an invite link or QR code."
+msgstr "Por kontaktoj sen uzebla ŝlosilo, petu invitligilon aŭ QR-kodon."
+
+#: src/vcard_dialog.vala:67
+msgid "Could not open contact file: "
+msgstr "Ne eblis malfermi kontaktdosieron: "
+
+#: src/vcard_dialog.vala:79 src/vcard_dialog.vala:169 src/compose_bar.vala:1699
+msgid "Could not share contact: "
+msgstr "Ne eblis kunhavigi kontakton: "
+
+#: src/vcard_dialog.vala:98
+msgid "Imported"
+msgstr "Importita"
+
+#: src/vcard_dialog.vala:104
+#, c-format
+msgid "Chat with %s"
+msgstr "Babilu kun %s"
+
+#: src/vcard_dialog.vala:112
+msgid "Could not import contacts: "
+msgstr "Ne eblis importi kontaktojn: "
+
+#: src/vcard_dialog.vala:126
+msgid "Could not start chat: "
+msgstr "Ne eblis komenci babilon: "
+
+#: src/vcard_dialog.vala:133
+msgid "Save Contact Card"
+msgstr "Konservu kontaktokarton"
+
+#: src/vcard_dialog.vala:145
+msgid "Share Contact To"
+msgstr "Kunhavigu kontakton kun"
+
+#: src/vcard_dialog.vala:167
+msgid "Contact shared"
+msgstr "Kontakto kunhavigita"
+
+#: src/audio_player.vala:563
+msgid "Voice Message"
+msgstr "Voĉmesaĝo"
+
+#: src/audio_player.vala:575
+msgid "Transcribe voice message"
+msgstr "Transskribu voĉmesaĝon"
+
+#: src/audio_player.vala:615 src/compose_bar.vala:929
+msgid "Transcribing…"
+msgstr "Transskribante…"
+
+#: src/audio_player.vala:620
+msgid "(no speech detected)"
+msgstr "(neniu parolo detektita)"
+
+#: src/audio_player.vala:622
+msgid "Transcription: "
+msgstr "Transskribo: "
+
+#: src/audio_player.vala:634 src/compose_bar.vala:904
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1196
+msgid "Pause"
+msgstr "Paŭzigu"
+
+#: src/audio_player.vala:634 src/conversation_media_bar.vala:54
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1074
+#: src/gallery_dialog.vala:1196
+msgid "Play"
+msgstr "Ludu"
+
+#: src/audio_recorder.vala:29
+msgid "An audio recording is already active"
+msgstr "Sonregistrado jam okazas"
+
+#: src/audio_recorder.vala:45
+msgid "The system audio recorder could not be created"
+msgstr "Ne eblis krei la sisteman sonregistrilon"
+
+#: src/audio_recorder.vala:52
+msgid "Install GStreamer or FFmpeg to record voice messages"
+msgstr "Instalu GStreamer aŭ FFmpeg por registri voĉmesaĝojn"
+
+#: src/audio_recorder.vala:140
+msgid "The voice recording failed"
+msgstr "La voĉregistrado malsukcesis"
+
+#: src/audio_recorder.vala:143
+msgid "The recording ended unexpectedly"
+msgstr "La registrado finiĝis neatendite"
+
+#: src/audio_recorder.vala:196
+msgid ""
+"Could not access the microphone; check microphone permission and the "
+"configured media tools"
+msgstr ""
+"Ne eblis aliri la mikrofonon. Kontrolu la permeson uzi ĝin kaj la agorditajn "
+"aŭdvidajn ilojn"
+
+#: src/audio_recorder.vala:207
+msgid "Audio recording did not stop cleanly"
+msgstr "Sonregistrado ne ĉesis ĝuste"
+
+#: src/audio_recorder.vala:208
+msgid "The recording was too short or could not be encoded"
+msgstr "La registraĵo estis tro mallonga aŭ ne eblis ĝin kodi"
+
+#: src/voice_call.vala:50 src/voice_call.vala:334
+msgid "Video call"
+msgstr "Videovoko"
+
+#: src/voice_call.vala:50 src/voice_call.vala:334
+msgid "Voice call"
+msgstr "Voĉvoko"
+
+#: src/voice_call.vala:66 src/voice_call.vala:204
+msgid "Incoming video call"
+msgstr "Envenanta videovoko"
+
+#: src/voice_call.vala:66 src/voice_call.vala:204
+msgid "Incoming voice call"
+msgstr "Envenanta voĉvoko"
+
+#: src/voice_call.vala:92
+msgid "Remote video"
+msgstr "Fora video"
+
+#: src/voice_call.vala:96
+msgid "Camera preview"
+msgstr "Antaŭrigardo de kamerao"
+
+#: src/voice_call.vala:116 src/voice_call.vala:210
+msgid "Answer"
+msgstr "Respondu"
+
+#: src/voice_call.vala:120
+msgid "Mute microphone"
+msgstr "Silentigu mikrofonon"
+
+#: src/voice_call.vala:123 src/voice_call.vala:283
+msgid "Turn off camera"
+msgstr "Malŝaltu kameraon"
+
+#: src/voice_call.vala:136 src/voice_call.vala:467 src/voice_call.vala:506
+#: src/window.vala:747 src/window.vala:4072
+msgid "Call ended"
+msgstr "Voko finiĝis"
+
+#: src/voice_call.vala:146
+msgid "Ringing"
+msgstr "Sonoras"
+
+#: src/voice_call.vala:169
+msgid "This call and this chat are end-to-end encrypted."
+msgstr "Ĉi tiu voko kaj ĉi tiu babilo estas ĉifritaj de unu fino ĝis la alia."
+
+#: src/voice_call.vala:170
+msgid "This call and all your chats are end-to-end encrypted."
+msgstr ""
+"Ĉi tiu voko kaj ĉiuj viaj babiloj estas ĉifritaj de unu fino ĝis la alia."
+
+#: src/voice_call.vala:193
+#, c-format
+msgid "For profile %s"
+msgstr "Por profilo %s"
+
+#: src/voice_call.vala:211 src/voice_call.vala:254
+msgid "Decline"
+msgstr "Rifuzu"
+
+#: src/voice_call.vala:255 src/voice_call.vala:543
+#: src/message_key_comparison.vala:40 src/backup_dialog.vala:70
+#: src/backup_dialog.vala:112 src/pinned_messages_manager.vala:203
+#: src/profile_dialog.vala:59 src/profile_dialog.vala:1066
+#: src/settings_dialog.vala:258 src/settings_dialog.vala:302
+msgid "Close"
+msgstr "Fermu"
+
+#: src/voice_call.vala:255
+msgid "Hang up"
+msgstr "Finu vokon"
+
+#: src/voice_call.vala:264
+msgid "Call ended because the other device’s certificate did not match."
+msgstr "La voko finiĝis ĉar la atestilo de la alia aparato ne kongruis."
+
+#: src/voice_call.vala:268
+msgid "Connected with audio only"
+msgstr "Konektita nur kun sono"
+
+#: src/voice_call.vala:268
+msgid "Connected"
+msgstr "Konektita"
+
+#: src/voice_call.vala:280
+msgid "Could not start the camera"
+msgstr "Ne eblis startigi la kameraon"
+
+#: src/voice_call.vala:283
+msgid "Turn on camera"
+msgstr "Ŝaltu kameraon"
+
+#: src/voice_call.vala:336
+msgid "This call is no longer ringing"
+msgstr "Ĉi tiu voko ne plu sonoras"
+
+#: src/voice_call.vala:341
+msgid "Preparing call…"
+msgstr "Preparante vokon…"
+
+#: src/voice_call.vala:346
+msgid "Calls require an encrypted one-to-one chat"
+msgstr "Vokoj postulas ĉifritan dupersonan babilon"
+
+#: src/voice_call.vala:361
+msgid "Could not prepare the call"
+msgstr "Ne eblis prepari la vokon"
+
+#: src/voice_call.vala:366
+msgid ""
+"Could not start the video call. Check the camera, microphone, and speakers."
+msgstr ""
+"Ne eblis komenci la videovokon. Kontrolu la kameraon, mikrofonon kaj "
+"laŭtparolilojn."
+
+#: src/voice_call.vala:367
+msgid "Could not start call audio. Check the microphone and speakers."
+msgstr ""
+"Ne eblis startigi la sonon de la voko. Kontrolu la mikrofonon kaj "
+"laŭtparolilojn."
+
+#: src/voice_call.vala:374
+msgid "No answer"
+msgstr "Neniu respondo"
+
+#: src/voice_call.vala:374
+msgid "The call timed out"
+msgstr "La atendotempo por la voko finiĝis"
+
+#: src/voice_call.vala:390 src/window.vala:1873
+msgid "Reconnecting…"
+msgstr "Rekonektante…"
+
+#: src/voice_call.vala:395
+msgid "The call lost its media connection"
+msgstr "La aŭdvida konekto de la voko perdiĝis"
+
+#: src/voice_call.vala:416
+msgid "Calling…"
+msgstr "Vokante…"
+
+#: src/voice_call.vala:422
+msgid "Could not send call signaling"
+msgstr "Ne eblis sendi voksignalojn"
+
+#: src/voice_call.vala:449
+msgid "Answered on another device"
+msgstr "Respondita per alia aparato"
+
+#: src/voice_call.vala:459
+msgid "The other device sent an incompatible answer"
+msgstr "La alia aparato sendis nekongruan respondon"
+
+#: src/voice_call.vala:464
+msgid "Could not deliver the call"
+msgstr "Ne eblis transdoni la vokon"
+
+#: src/voice_call.vala:526 src/voice_call.vala:540
+msgid "Verify Call"
+msgstr "Kontrolu vokon"
+
+#: src/voice_call.vala:541
+msgid ""
+"If you both use Parla, compare these eight emojis in order over a separate "
+"trusted channel. Hang up if they don’t match."
+msgstr ""
+"Se vi ambaŭ uzas Parla, komparu ĉi tiujn ok emoĝiojn laŭvice per aparta "
+"fidinda kanalo. Finu la vokon se ili ne kongruas."
+
+#: src/message_key_comparison.vala:39 src/chat_info_dialog.vala:311
+msgid "Compare Message Keys"
+msgstr "Komparu mesaĝajn ŝlosilojn"
+
+#: src/message_key_comparison.vala:39
+msgid "Loading encryption keys…"
+msgstr "Ŝargante ĉifroŝlosilojn…"
+
+#: src/message_key_comparison.vala:59
+msgid "Parla could not load both message key fingerprints for this chat."
+msgstr ""
+"Parla ne povis ŝargi la fingrospurojn de ambaŭ mesaĝaj ŝlosiloj por ĉi tiu "
+"babilo."
+
+#: src/message_key_comparison.vala:63
+msgid ""
+"Ask your contact to open Compare Message Keys for this chat. In person or "
+"over a separate trusted channel, check that all ten emojis match in order."
+msgstr ""
+"Petu vian kontakton malfermi «Komparu mesaĝajn ŝlosilojn» por ĉi tiu babilo. "
+"Persone aŭ per aparta fidinda kanalo kontrolu, ĉu ĉiuj dek emoĝioj kongruas "
+"laŭvice."
+
+#: src/message_key_comparison.vala:68
+msgid "Full fingerprints"
+msgstr "Plenaj fingrospuroj"
+
+#: src/backup_dialog.vala:25
+msgid "Create Encrypted Backup"
+msgstr "Kreu ĉifritan sekurkopion"
+
+#: src/backup_dialog.vala:26
+msgid "Check Encrypted Backup"
+msgstr "Kontrolu ĉifritan sekurkopion"
+
+#: src/backup_dialog.vala:26
+msgid "Restore Encrypted Backup"
+msgstr "Restaŭru ĉifritan sekurkopion"
+
+#: src/backup_dialog.vala:41
+msgid ""
+"Save all accounts, messages, and attachments in a password-protected ZIP. "
+"Messaging pauses while the backup is made. Use a long, unique password and "
+"keep it somewhere safe: it cannot be recovered."
+msgstr ""
+"Konservu ĉiujn kontojn, mesaĝojn kaj aldonaĵojn en ZIP-arkivo protektata per "
+"pasvorto. Mesaĝado paŭzos dum la sekurkopiado. Uzu longan, unikan pasvorton "
+"kaj konservu ĝin en sekura loko. Ne eblos reakiri ĝin."
+
+#: src/backup_dialog.vala:43
+msgid ""
+"Check the password and every file in a Parla backup without changing your "
+"accounts."
+msgstr ""
+"Kontrolu la pasvorton kaj ĉiujn dosierojn en sekurkopio de Parla sen ŝanĝi "
+"viajn kontojn."
+
+#: src/backup_dialog.vala:44
+msgid ""
+"Restore a Parla backup into a new folder. Your current accounts stay in "
+"place. The restored folder contains readable account data; choose a private "
+"location on your computer."
+msgstr ""
+"Restaŭru sekurkopion de Parla en novan dosierujon. Viaj nunaj kontoj restos "
+"en sia loko. La restaŭrita dosierujo enhavos legeblajn kontajn datumojn, do "
+"elektu privatan lokon en via komputilo."
+
+#: src/backup_dialog.vala:47
+msgid "Choose Where to Save…"
+msgstr "Elektu konservolokon…"
+
+#: src/backup_dialog.vala:47
+msgid "Choose Backup…"
+msgstr "Elektu sekurkopion…"
+
+#: src/backup_dialog.vala:51
+msgid "Backup password"
+msgstr "Pasvorto de sekurkopio"
+
+#: src/backup_dialog.vala:52
+msgid "Repeat password"
+msgstr "Ripetu pasvorton"
+
+#: src/backup_dialog.vala:61
+msgid "Create Backup"
+msgstr "Kreu sekurkopion"
+
+#: src/backup_dialog.vala:61
+msgid "Check Backup"
+msgstr "Kontrolu sekurkopion"
+
+#: src/backup_dialog.vala:61
+msgid "Restore to New Folder…"
+msgstr "Restaŭru en novan dosierujon…"
+
+#: src/backup_dialog.vala:67
+msgid "Use Restored Accounts"
+msgstr "Uzu restaŭritajn kontojn"
+
+#: src/backup_dialog.vala:75
+msgid "Reading account files…"
+msgstr "Legante kontajn dosierojn…"
+
+#: src/backup_dialog.vala:75
+msgid "Encrypting backup…"
+msgstr "Ĉifrante sekurkopion…"
+
+#: src/backup_dialog.vala:75
+msgid "Restoring files…"
+msgstr "Restaŭrante dosierojn…"
+
+#: src/backup_dialog.vala:75
+msgid "Checking every backup file…"
+msgstr "Kontrolante ĉiujn dosierojn de la sekurkopio…"
+
+#: src/backup_dialog.vala:83
+msgid "Save Encrypted Backup"
+msgstr "Konservu ĉifritan sekurkopion"
+
+#: src/backup_dialog.vala:83
+msgid "Open Encrypted Backup"
+msgstr "Malfermu ĉifritan sekurkopion"
+
+#: src/backup_dialog.vala:84
+msgid "ZIP backups"
+msgstr "ZIP-sekurkopioj"
+
+#: src/backup_dialog.vala:93
+msgid "Choose a local file or a connected USB drive"
+msgstr "Elektu lokan dosieron aŭ konektitan USB-diskon"
+
+#: src/backup_dialog.vala:119
+msgid ""
+"Encrypted backups require libzip with AES support and a Parla build with "
+"backups enabled."
+msgstr ""
+"Ĉifritaj sekurkopioj postulas libzip kun subteno por AES kaj version de "
+"Parla kompilitan kun sekurkopiado ebligita."
+
+#: src/backup_dialog.vala:120
+msgid "Choose a backup file first"
+msgstr "Unue elektu sekurkopian dosieron"
+
+#: src/backup_dialog.vala:121
+msgid "Enter the backup password"
+msgstr "Enigu la pasvorton de la sekurkopio"
+
+#: src/backup_dialog.vala:122
+msgid "The passwords do not match"
+msgstr "La pasvortoj ne kongruas"
+
+#: src/backup_dialog.vala:126
+msgid "Choose Where to Create the Restored Folder"
+msgstr "Elektu kie krei la restaŭritan dosierujon"
+
+#: src/backup_dialog.vala:129
+msgid "Choose a local folder"
+msgstr "Elektu lokan dosierujon"
+
+#: src/backup_dialog.vala:138
+msgid "Preparing account storage…"
+msgstr "Preparante konservejon de kontoj…"
+
+#: src/backup_dialog.vala:147
+#, c-format
+msgid "%u files · %s · Created %s"
+msgstr "%u dosieroj · %s · Kreita %s"
+
+#: src/backup_dialog.vala:149
+msgid ""
+"Backup saved and verified. Safely eject your USB drive before unplugging it."
+msgstr ""
+"Sekurkopio konservita kaj kontrolita. Sekure elĵetu vian USB-diskon antaŭ ol "
+"malkonekti ĝin."
+
+#: src/backup_dialog.vala:151
+msgid ""
+"Password and all backup files verified. Your current accounts were not "
+"changed."
+msgstr ""
+"Pasvorto kaj ĉiuj dosieroj de la sekurkopio kontrolitaj. Viaj nunaj kontoj "
+"restas senŝanĝaj."
+
+#: src/backup_dialog.vala:156
+msgid ""
+"Files restored and verified. Use the button below to check them with "
+"Chatmail Core and switch to this copy. Your previous accounts folder will be "
+"kept."
+msgstr ""
+"Dosieroj restaŭritaj kaj kontrolitaj. Uzu la suban butonon por kontroli ilin "
+"per Chatmail Core kaj ekuzu ĉi tiun kopion. Via antaŭa dosierujo de kontoj "
+"restos konservita."
+
+#: src/backup_dialog.vala:159
+msgid "Operation cancelled. Your current accounts were not changed."
+msgstr "Operacio nuligita. Viaj nunaj kontoj restas senŝanĝaj."
+
+#: src/backup_dialog.vala:160
+msgid "Restored files were kept at:"
+msgstr "La restaŭritaj dosieroj restas ĉe:"
+
+#: src/backup_dialog.vala:171
+msgid "Checking restored accounts with Chatmail Core…"
+msgstr "Kontrolante restaŭritajn kontojn per Chatmail Core…"
+
+#: src/backup_dialog.vala:175
+msgid ""
+"Parla is now using the restored accounts. Your previous folder has been "
+"kept. To return to it, select it in Settings → Advanced → Profile Storage "
+"Folder."
+msgstr ""
+"Parla nun uzas la restaŭritajn kontojn. Via antaŭa dosierujo restas "
+"konservita. Por reveni al ĝi, elektu ĝin en Agordoj → Altnivelaj → "
+"Konservejo de profiloj."
+
+#: src/chat_actions.vala:27
+msgid "Delete Request…"
+msgstr "Forigu peton…"
+
+#: src/chat_actions.vala:28 src/chat_info_dialog.vala:687
+msgid "Block Contact…"
+msgstr "Bloku kontakton…"
+
+#: src/chat_actions.vala:29 src/chat_info_dialog.vala:452
+msgid "Block Chat…"
+msgstr "Bloku babilon…"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 1 hour"
+msgstr "Dum 1 horo"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 8 hours"
+msgstr "Dum 8 horoj"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 1 day"
+msgstr "Dum 1 tago"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 7 days"
+msgstr "Dum 7 tagoj"
+
+#: src/chat_info_dialog.vala:6
+msgid "Forever"
+msgstr "Por ĉiam"
+
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:453 src/window.vala:1306
+msgid "Chat Details"
+msgstr "Detaloj de babilo"
+
+#: src/chat_info_dialog.vala:92
+msgid "Contact Details"
+msgstr "Detaloj de kontakto"
+
+#: src/chat_info_dialog.vala:193
+msgid "Could not change disappearing messages: "
+msgstr "Ne eblis ŝanĝi malaperajn mesaĝojn: "
+
+#: src/chat_info_dialog.vala:216
+msgid "Contact is no longer available"
+msgstr "Kontakto ne plu disponeblas"
+
+#: src/chat_info_dialog.vala:230 src/conversation_export.vala:74
+#: src/window.vala:2459 src/window.vala:3603
+msgid "Chat is no longer available"
+msgstr "Babilo ne plu disponeblas"
+
+#: src/chat_info_dialog.vala:235 src/chat_info_dialog.vala:302
+#: src/conversation_export.vala:75 src/search_results_view.vala:126
+#: src/window.vala:2422
+msgid "Chat"
+msgstr "Babilo"
+
+#: src/chat_info_dialog.vala:265
+msgid "Change Avatar"
+msgstr "Ŝanĝu profilbildon"
+
+#: src/chat_info_dialog.vala:282
+msgid "Edit contact name"
+msgstr "Redaktu nomon de kontakto"
+
+#: src/chat_info_dialog.vala:288
+msgid "Edit channel name"
+msgstr "Redaktu nomon de kanalo"
+
+#: src/chat_info_dialog.vala:288
+msgid "Edit group name"
+msgstr "Redaktu nomon de grupo"
+
+#: src/chat_info_dialog.vala:297 src/new_group_dialog.vala:21
+msgid "Channel"
+msgstr "Kanalo"
+
+#: src/chat_info_dialog.vala:298 src/new_group_dialog.vala:21
+msgid "Group"
+msgstr "Grupo"
+
+#: src/chat_info_dialog.vala:299
+msgid "Mailing List"
+msgstr "Dissendolisto"
+
+#: src/chat_info_dialog.vala:300
+msgid "Saved Messages"
+msgstr "Konservitaj mesaĝoj"
+
+#: src/chat_info_dialog.vala:301
+msgid "Device Messages"
+msgstr "Aparataj mesaĝoj"
+
+#: src/chat_info_dialog.vala:302
+msgid "Direct Chat"
+msgstr "Rekta babilo"
+
+#: src/chat_info_dialog.vala:303
+msgid " · End-to-end encrypted"
+msgstr " · Ĉifrita de unu fino ĝis la alia"
+
+#: src/chat_info_dialog.vala:312
+msgid "Compare emojis or full fingerprints with this contact"
+msgstr "Komparu emoĝiojn aŭ plenajn fingrospurojn kun ĉi tiu kontakto"
+
+#: src/chat_info_dialog.vala:317 src/compose_bar.vala:1685
+msgid "Share Contact"
+msgstr "Kunhavigu kontakton"
+
+#: src/chat_info_dialog.vala:318
+msgid "View, share or save this contact as a vCard"
+msgstr "Vidu, kunhavigu aŭ konservu ĉi tiun kontakton kiel vCard"
+
+#: src/chat_info_dialog.vala:327 src/profile_dialog.vala:1116
+msgid "Invite Link"
+msgstr "Invitligilo"
+
+#: src/chat_info_dialog.vala:328
+msgid "Share a link or QR code for others to join"
+msgstr "Kunhavigu ligilon aŭ QR-kodon por ke aliaj aliĝu"
+
+#: src/chat_info_dialog.vala:337 src/message_details_dialog.vala:252
+msgid "Disappearing messages"
+msgstr "Malaperaj mesaĝoj"
+
+#: src/chat_info_dialog.vala:338
+msgid "Applies to new messages for everyone in this chat"
+msgstr "Validas por novaj mesaĝoj por ĉiuj en ĉi tiu babilo"
+
+#. Keep unfamiliar durations exact, including Core's full uint32 range.
+#: src/chat_info_dialog.vala:358 src/ephemeral.vala:5
+msgid "Off"
+msgstr "Malŝaltita"
+
+#: src/chat_info_dialog.vala:362
+msgid "Mute notifications"
+msgstr "Silentigu sciigojn"
+
+#: src/chat_info_dialog.vala:372
+msgid "Open Chat"
+msgstr "Malfermu babilon"
+
+#: src/chat_info_dialog.vala:372
+msgid "Open this conversation"
+msgstr "Malfermu ĉi tiun konversacion"
+
+#: src/chat_info_dialog.vala:375 src/chat_row.vala:451
+#: src/gallery_dialog.vala:116 src/window.vala:1307 src/window.vala:4556
+msgid "Gallery"
+msgstr "Galerio"
+
+#: src/chat_info_dialog.vala:376
+msgid "Browse apps and media shared in this chat"
+msgstr "Foliumu aplikaĵojn kaj aŭdvidaĵojn kunhavigitajn en ĉi tiu babilo"
+
+#: src/chat_info_dialog.vala:383
+msgid "Export Conversation…"
+msgstr "Eksportu konversacion…"
+
+#: src/chat_info_dialog.vala:384
+msgid "Save messages and attachments to files"
+msgstr "Konservu mesaĝojn kaj aldonaĵojn en dosierojn"
+
+#: src/chat_info_dialog.vala:400
+#, c-format
+msgid "Members (%u)"
+msgstr "Membroj (%u)"
+
+#: src/chat_info_dialog.vala:400 src/message_row.vala:2440
+msgid "Contact"
+msgstr "Kontakto"
+
+#: src/chat_info_dialog.vala:408
+msgid "Add member"
+msgstr "Aldonu membron"
+
+#: src/chat_info_dialog.vala:442
+msgid "New Channel with Same Members"
+msgstr "Nova kanalo kun la samaj membroj"
+
+#: src/chat_info_dialog.vala:443
+msgid "New Group with Same Members"
+msgstr "Nova grupo kun la samaj membroj"
+
+#: src/chat_info_dialog.vala:444
+msgid "Start a new one without picking members again"
+msgstr "Kreu novan sen reelekti membrojn"
+
+#: src/chat_info_dialog.vala:453
+msgid "Hide this chat and new messages; keep the history"
+msgstr "Kaŝu ĉi tiun babilon kaj novajn mesaĝojn, konservu la historion"
+
+#: src/chat_info_dialog.vala:460 src/chat_row.vala:456
+#: src/profile_dialog.vala:997
+msgid "Clear Chat…"
+msgstr "Malplenigu babilon…"
+
+#: src/chat_info_dialog.vala:461
+msgid "Delete messages for this profile and keep the chat"
+msgstr "Forigu mesaĝojn por ĉi tiu profilo kaj konservu la babilon"
+
+#: src/chat_info_dialog.vala:467
+msgid "Delete Sent Messages for Everyone…"
+msgstr "Forigu senditajn mesaĝojn por ĉiuj…"
+
+#: src/chat_info_dialog.vala:468
+msgid "Ask other participants to delete messages sent by this profile"
+msgstr ""
+"Petu la aliajn partoprenantojn forigi mesaĝojn senditajn per ĉi tiu profilo"
+
+#: src/chat_info_dialog.vala:475 src/chat_row.vala:462
+msgid "Leave Channel…"
+msgstr "Forlasu kanalon…"
+
+#: src/chat_info_dialog.vala:475 src/chat_row.vala:462
+msgid "Leave Group…"
+msgstr "Forlasu grupon…"
+
+#: src/chat_info_dialog.vala:476
+msgid "Stop receiving messages, with the option to keep the history"
+msgstr "Ĉesu ricevi mesaĝojn kun la eblo konservi la historion"
+
+#: src/chat_info_dialog.vala:481 src/chat_row.vala:465
+msgid "Delete Chat…"
+msgstr "Forigu babilon…"
+
+#: src/chat_info_dialog.vala:482
+msgid "Delete the chat and its messages for this profile"
+msgstr "Forigu la babilon kaj ĝiajn mesaĝojn por ĉi tiu profilo"
+
+#: src/chat_info_dialog.vala:490 src/webxdc.vala:395
+msgid "Failed to load: "
+msgstr "Ŝargo malsukcesis: "
+
+#: src/chat_info_dialog.vala:511 src/image_viewer.vala:107
+msgid "View image"
+msgstr "Vidu bildon"
+
+#: src/chat_info_dialog.vala:542
+msgid "Open a direct conversation"
+msgstr "Malfermu rektan konversacion"
+
+#: src/chat_info_dialog.vala:561
+msgid "Could not create chat"
+msgstr "Ne eblis krei babilon"
+
+#: src/chat_info_dialog.vala:565 src/message_details_dialog.vala:589
+#: src/window.vala:1630 src/window.vala:1640 src/window.vala:3619
+msgid "Could not open chat: "
+msgstr "Ne eblis malfermi babilon: "
+
+#: src/chat_info_dialog.vala:594
+msgid "View contact details"
+msgstr "Vidu detalojn de kontakto"
+
+#: src/chat_info_dialog.vala:619
+msgid "Copy email address"
+msgstr "Kopiu retpoŝtadreson"
+
+#: src/chat_info_dialog.vala:628
+msgid "Remove from channel…"
+msgstr "Forigu el kanalo…"
+
+#: src/chat_info_dialog.vala:628
+msgid "Remove from group…"
+msgstr "Forigu el grupo…"
+
+#: src/chat_info_dialog.vala:641
+msgid "View Contact Details"
+msgstr "Vidu detalojn de kontakto"
+
+#: src/chat_info_dialog.vala:648
+msgid "Copy Email Address"
+msgstr "Kopiu retpoŝtadreson"
+
+#: src/chat_info_dialog.vala:657
+msgid "Remove from Channel…"
+msgstr "Forigu el kanalo…"
+
+#: src/chat_info_dialog.vala:657
+msgid "Remove from Group…"
+msgstr "Forigu el grupo…"
+
+#: src/chat_info_dialog.vala:684
+msgid "Unblock Contact"
+msgstr "Malbloku kontakton"
+
+#: src/chat_info_dialog.vala:685
+#, c-format
+msgid "Allow messages from %s"
+msgstr "Permesu mesaĝojn de %s"
+
+#: src/chat_info_dialog.vala:688
+#, c-format
+msgid "Block direct messages from %s and keep the history"
+msgstr "Bloku rektajn mesaĝojn de %s kaj konservu la historion"
+
+#: src/chat_info_dialog.vala:695
+msgid "this contact"
+msgstr "ĉi tiu kontakto"
+
+#: src/chat_info_dialog.vala:700
+msgid "Edit Contact Name"
+msgstr "Redaktu nomon de kontakto"
+
+#: src/chat_info_dialog.vala:701
+msgid "Leave empty to use the contact's own name."
+msgstr "Lasu malplena por uzi la propran nomon de la kontakto."
+
+#: src/chat_info_dialog.vala:701 src/chat_info_dialog.vala:739
+#: src/full_message_dialog.vala:88 src/message_details_dialog.vala:206
+#: src/profile_dialog.vala:173
+msgid "Save"
+msgstr "Konservu"
+
+#: src/chat_info_dialog.vala:702
+msgid "Contact name"
+msgstr "Nomo de kontakto"
+
+#: src/chat_info_dialog.vala:738
+msgid "Edit Channel Name"
+msgstr "Redaktu nomon de kanalo"
+
+#: src/chat_info_dialog.vala:738
+msgid "Edit Group Name"
+msgstr "Redaktu nomon de grupo"
+
+#: src/chat_info_dialog.vala:740
+msgid "Channel name"
+msgstr "Nomo de kanalo"
+
+#: src/chat_info_dialog.vala:740
+msgid "Group name"
+msgstr "Nomo de grupo"
+
+#: src/chat_info_dialog.vala:761
+#, c-format
+msgid "Remove “%s” from “%s”? They keep messages already received."
+msgstr ""
+"Ĉu forigi «%s» el «%s»? La jam ricevitaj mesaĝoj restos ĉe tiu persono."
+
+#: src/chat_info_dialog.vala:764
+msgid " They will no longer receive new messages sent to this channel."
+msgstr ""
+" Tiu persono ne plu ricevos novajn mesaĝojn senditajn al ĉi tiu kanalo."
+
+#: src/chat_info_dialog.vala:765
+msgid " They will no longer receive new group messages."
+msgstr " Tiu persono ne plu ricevos novajn grupajn mesaĝojn."
+
+#: src/chat_info_dialog.vala:766
+msgid " Group members will be notified."
+msgstr " La grupanoj ricevos sciigon."
+
+#: src/chat_info_dialog.vala:768
+msgid "Remove Subscriber?"
+msgstr "Ĉu forigi abonanton?"
+
+#: src/chat_info_dialog.vala:768
+msgid "Remove Member?"
+msgstr "Ĉu forigi membron?"
+
+#: src/chat_info_dialog.vala:770
+msgid "Remove Subscriber"
+msgstr "Forigu abonanton"
+
+#: src/chat_info_dialog.vala:770
+msgid "Remove Member"
+msgstr "Forigu membron"
+
+#: src/chat_info_dialog.vala:777
+msgid "Remove failed: "
+msgstr "Forigo malsukcesis: "
+
+#: src/chat_info_dialog.vala:859
+msgid "No sent messages can be deleted for everyone"
+msgstr "Neniu sendita mesaĝo estas forigebla por ĉiuj"
+
+#: src/chat_info_dialog.vala:860 src/chat_row.vala:589
+#: src/profile_dialog.vala:1064
+msgid "No messages to clear"
+msgstr "Neniu mesaĝo por forigi"
+
+#: src/chat_info_dialog.vala:909 src/window.vala:3521
+msgid "Channel created"
+msgstr "Kanalo kreita"
+
+#: src/chat_info_dialog.vala:909 src/window.vala:3521
+msgid "Group created"
+msgstr "Grupo kreita"
+
+#: src/chat_info_dialog.vala:930 src/chat_row.vala:616
+msgid "Chat left; history kept"
+msgstr "Babilo forlasita, historio konservita"
+
+#: src/chat_info_dialog.vala:936 src/chat_row.vala:624
+msgid "Chat left, but its history could not be deleted: "
+msgstr "Babilo forlasita, sed ne eblis forigi ĝian historion: "
+
+#: src/chat_info_dialog.vala:937 src/chat_row.vala:625
+msgid "Could not finish leaving; chat history was kept: "
+msgstr "Ne eblis fini la forlason. La babilhistorio restas konservita: "
+
+#: src/chat_info_dialog.vala:960
+msgid "Select Avatar Image"
+msgstr "Elektu profilbildon"
+
+#: src/ephemeral.vala:7
+#, c-format
+msgid "%s week"
+msgid_plural "%s weeks"
+msgstr[0] "%s semajno"
+msgstr[1] "%s semajnoj"
+
+#: src/ephemeral.vala:10
+#, c-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s tago"
+msgstr[1] "%s tagoj"
+
+#: src/ephemeral.vala:13
+#, c-format
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s horo"
+msgstr[1] "%s horoj"
+
+#: src/ephemeral.vala:16
+#, c-format
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] "%s minuto"
+msgstr[1] "%s minutoj"
+
+#: src/ephemeral.vala:18
+#, c-format
+msgid "%s second"
+msgid_plural "%s seconds"
+msgstr[0] "%s sekundo"
+msgstr[1] "%s sekundoj"
+
+#: src/chat_row.vala:224
+msgid "You were mentioned"
+msgstr "Oni menciis vin"
+
+#: src/chat_row.vala:238 src/window.vala:1119
+msgid "Notifications muted"
+msgstr "Sciigoj silentigitaj"
+
+#: src/chat_row.vala:267
+msgid "Request"
+msgstr "Peto"
+
+#: src/chat_row.vala:340
+msgid ", contact request"
+msgstr ", kontaktopeto"
+
+#: src/chat_row.vala:342
+#, c-format
+msgid ", %d unread"
+msgstr ", %d nelegitaj"
+
+#: src/chat_row.vala:343
+msgid ", mentioned you"
+msgstr ", menciis vin"
+
+#: src/chat_row.vala:344 src/message_row.vala:2482
+msgid ", pinned"
+msgstr ", alpinglita"
+
+#: src/chat_row.vala:345
+msgid ", muted"
+msgstr ", silentigita"
+
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:182
+msgid "Unpin"
+msgstr "Depinglu"
+
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:182
+msgid "Pin"
+msgstr "Alpinglu"
+
+#: src/chat_row.vala:431
+msgid "Unarchive"
+msgstr "Elarkivigu"
+
+#: src/chat_row.vala:431
+msgid "Archive"
+msgstr "Arkivigu"
+
+#: src/chat_row.vala:440
+msgid "Unmute"
+msgstr "Malsilentigu"
+
+#: src/chat_row.vala:440 src/chat_row.vala:507
+msgid "Mute"
+msgstr "Silentigu"
+
+#: src/chat_row.vala:446
+msgid "Mark as Read"
+msgstr "Marku kiel legitan"
+
+#: src/chat_row.vala:446
+msgid "Mark as Unread"
+msgstr "Marku kiel nelegitan"
+
+#: src/chat_row.vala:488 src/pinned_messages_manager.vala:109
+msgid "Failed to update pin: "
+msgstr "Ne eblis ĝisdatigi alpinglon: "
+
+#: src/chat_row.vala:499
+msgid "Chat unarchived"
+msgstr "Babilo elarkivigita"
+
+#: src/chat_row.vala:501
+msgid "Chat archived"
+msgstr "Babilo arkivigita"
+
+#: src/chat_row.vala:506
+msgid "Chat archived. New messages will unarchive it."
+msgstr "Babilo arkivigita. Novaj mesaĝoj elarkivigos ĝin."
+
+#: src/chat_row.vala:510
+msgid "Muted. Chat will stay archived."
+msgstr "Silentigita. La babilo restos arkivita."
+
+#: src/chat_row.vala:515
+msgid "Failed to update archive: "
+msgstr "Ne eblis ĝisdatigi arkivon: "
+
+#: src/chat_row.vala:524
+msgid "Chat muted"
+msgstr "Babilo silentigita"
+
+#: src/chat_row.vala:524
+msgid "Chat unmuted"
+msgstr "Babilo malsilentigita"
+
+#: src/chat_row.vala:527
+msgid "Failed to update mute: "
+msgstr "Ne eblis ĝisdatigi silentigon: "
+
+#: src/chat_row.vala:539
+msgid "Marked unread"
+msgstr "Markita kiel nelegita"
+
+#: src/chat_row.vala:539
+msgid "Marked read"
+msgstr "Markita kiel legita"
+
+#: src/chat_row.vala:541
+msgid "Failed to update unread marker: "
+msgstr "Ne eblis ĝisdatigi la markon de nelegiteco: "
+
+#: src/chat_row.vala:557 src/chat_row.vala:658
+msgid "Chat deleted"
+msgstr "Babilo forigita"
+
+#: src/chat_row.vala:570
+msgid "Chat blocked"
+msgstr "Babilo blokita"
+
+#: src/chat_row.vala:581 src/chat_row.vala:634 src/conversation_view.vala:1516
+#: src/ui_helpers.vala:333
+msgid "this chat"
+msgstr "ĉi tiu babilo"
+
+#: src/chat_row.vala:597
+msgid "Could not load messages: "
+msgstr "Ne eblis ŝargi mesaĝojn: "
+
+#: src/chat_row.vala:616
+msgid "Chat left and deleted"
+msgstr "Babilo forlasita kaj forigita"
+
+#: src/chat_row.vala:646
+msgid "Chat cleared for this profile"
+msgstr "Babilo malplenigita por ĉi tiu profilo"
+
+#: src/chat_row.vala:651 src/profile_dialog.vala:1077
+msgid "Clear failed: "
+msgstr "Malplenigo malsukcesis: "
+
+#: src/chat_row.vala:663 src/conversation_view.vala:1487
+#: src/gallery_dialog.vala:1438 src/message_actions.vala:273
+msgid "Delete failed: "
+msgstr "Forigo malsukcesis: "
+
+#: src/chat_split_view.vala:69 src/contact_picker_dialog.vala:107
+#: src/settings_dialog.vala:317 src/webxdc_manager_dialog.vala:612
+msgid "Chats"
+msgstr "Babiloj"
+
+#: src/chat_split_view.vala:70
+msgid "Conversation"
+msgstr "Konversacio"
+
+#: src/classic_email_dialog.vala:51
+msgid "Use Classic Email Address"
+msgstr "Uzu klasikan retpoŝtadreson"
+
+#: src/classic_email_dialog.vala:61
+msgid "Edit Transport"
+msgstr "Redaktu transporton"
+
+#: src/classic_email_dialog.vala:73
+msgid ""
+"Change the login and server settings for this transport. Fields left on "
+"“Automatic” are configured automatically."
+msgstr ""
+"Ŝanĝu la ensalutajn kaj servilajn agordojn por ĉi tiu transporto. Kampoj "
+"lasitaj ĉe «Aŭtomata» agordiĝos aŭtomate."
+
+#: src/classic_email_dialog.vala:75
+msgid ""
+"Sign in with an existing email account. For most providers the address and "
+"password are enough — servers are configured automatically. If your provider "
+"needs custom IMAP/SMTP servers, set them under Advanced Settings."
+msgstr ""
+"Ensalutu per ekzistanta retpoŝta konto. Ĉe la plej multaj provizantoj "
+"sufiĉas la adreso kaj pasvorto. La serviloj agordiĝos aŭtomate. Se via "
+"provizanto postulas specifajn IMAP- aŭ SMTP-servilojn, indiku ilin en "
+"«Altnivelaj agordoj»."
+
+#: src/classic_email_dialog.vala:85 src/classic_email_dialog.vala:147
+msgid "Password"
+msgstr "Pasvorto"
+
+#: src/classic_email_dialog.vala:90
+msgid "Advanced Settings"
+msgstr "Altnivelaj agordoj"
+
+#: src/classic_email_dialog.vala:101
+msgid ""
+"Sometimes IMAP needs to be enabled in the web interface of your provider "
+"first."
+msgstr "Foje necesas unue ebligi IMAP en la reta interfaco de via provizanto."
+
+#: src/classic_email_dialog.vala:110
+msgid "Save & Reconnect"
+msgstr "Konservu kaj rekonektu"
+
+#: src/classic_email_dialog.vala:110
+msgid "Sign In"
+msgstr "Ensalutu"
+
+#: src/classic_email_dialog.vala:131
+msgid "Inbox (IMAP)"
+msgstr "Ricevujo (IMAP)"
+
+#: src/classic_email_dialog.vala:132 src/classic_email_dialog.vala:134
+#: src/classic_email_dialog.vala:148 src/classic_email_dialog.vala:157
+#: src/classic_email_dialog.vala:184 src/classic_email_dialog.vala:192
+#: src/settings_dialog.vala:443
+msgid "Automatic"
+msgstr "Aŭtomata"
+
+#: src/classic_email_dialog.vala:133 src/classic_email_dialog.vala:143
+msgid "Login name"
+msgstr "Ensalutnomo"
+
+#: src/classic_email_dialog.vala:137 src/classic_email_dialog.vala:151
+msgid "Port"
+msgstr "Pordo"
+
+#: src/classic_email_dialog.vala:139 src/classic_email_dialog.vala:153
+msgid "Security"
+msgstr "Sekureco"
+
+#: src/classic_email_dialog.vala:141
+msgid "Outbox (SMTP)"
+msgstr "Sendujo (SMTP)"
+
+#: src/classic_email_dialog.vala:142 src/classic_email_dialog.vala:145
+msgid "Same as IMAP"
+msgstr "Same kiel por IMAP"
+
+#: src/classic_email_dialog.vala:155
+msgid "Certificates"
+msgstr "Atestiloj"
+
+#: src/classic_email_dialog.vala:157
+msgid "Strict"
+msgstr "Strikta"
+
+#: src/classic_email_dialog.vala:157
+msgid "Accept invalid certificates"
+msgstr "Akceptu nevalidajn atestilojn"
+
+#: src/classic_email_dialog.vala:158
+msgid "Validation"
+msgstr "Validigo"
+
+#: src/classic_email_dialog.vala:192
+msgid "Plain (no encryption)"
+msgstr "Nuda teksto (sen ĉifrado)"
+
+#: src/classic_email_dialog.vala:267
+msgid "Please enter a valid email address."
+msgstr "Bonvolu enigi validan retpoŝtadreson."
+
+#: src/classic_email_dialog.vala:271
+msgid "Please enter your password."
+msgstr "Bonvolu enigi vian pasvorton."
+
+#: src/classic_email_dialog.vala:285
+msgid "Ports must be numbers between 1 and 65535."
+msgstr "Pordoj devas esti nombroj inter 1 kaj 65535."
+
+#: src/classic_email_dialog.vala:310
+#, c-format
+msgid "Configuring %s…"
+msgstr "Agordante %s…"
+
+#. Keep the dialog open so the entered settings survive a
+#. failed attempt (wrong password, typo in a server, …).
+#: src/classic_email_dialog.vala:351
+msgid "Configuration failed: "
+msgstr "Agordado malsukcesis: "
+
+#: src/classic_email_dialog.vala:373
+msgid "Configuring…"
+msgstr "Agordante…"
+
+#: src/compose_bar.vala:41
+msgid "Type a message"
+msgstr "Tajpu mesaĝon"
+
+#: src/compose_bar.vala:42
+msgid "Type a reply"
+msgstr "Tajpu respondon"
+
+#: src/compose_bar.vala:174
+msgid "Cancel reply"
+msgstr "Nuligu respondon"
+
+#: src/compose_bar.vala:222 src/compose_bar.vala:283
+msgid "Remove attachment"
+msgstr "Forigu aldonaĵon"
+
+#: src/compose_bar.vala:237
+msgid ""
+"Long message: recipients get a shortened preview with a “Show Full Message” "
+"button, and it cannot be edited after sending"
+msgstr ""
+"Longa mesaĝo. Ricevantoj vidos mallongigitan antaŭrigardon kun la butono "
+"«Montru tutan mesaĝon». Post sendo ne eblos redakti ĝin"
+
+#: src/compose_bar.vala:254
+msgid "Attach file"
+msgstr "Aldonu dosieron"
+
+#: src/compose_bar.vala:263
+msgid "Insert emoji"
+msgstr "Enmetu emoĝion"
+
+#: src/compose_bar.vala:278 src/message_actions.vala:249
+#: src/sticker_manager_dialog.vala:325
+msgid "Emoji picker unavailable"
+msgstr "Emoĝielektilo ne disponeblas"
+
+#: src/compose_bar.vala:290
+msgid "Cancel editing"
+msgstr "Nuligu redaktadon"
+
+#: src/compose_bar.vala:365
+msgid "Send message"
+msgstr "Sendu mesaĝon"
+
+#: src/compose_bar.vala:373
+msgid "Send a sticker"
+msgstr "Sendu glumarkon"
+
+#: src/compose_bar.vala:383
+msgid "Record a voice message"
+msgstr "Registru voĉmesaĝon"
+
+#: src/compose_bar.vala:403
+msgid "Cancel voice message"
+msgstr "Nuligu voĉmesaĝon"
+
+#: src/compose_bar.vala:408 src/compose_bar.vala:904
+msgid "Preview voice message"
+msgstr "Antaŭaŭskultu voĉmesaĝon"
+
+#: src/compose_bar.vala:419 src/compose_bar.vala:865
+msgid "Stop recording"
+msgstr "Ĉesigu registradon"
+
+#: src/compose_bar.vala:423 src/compose_bar.vala:979
+#: src/message_actions.vala:107
+msgid "Transcribe"
+msgstr "Transskribu"
+
+#: src/compose_bar.vala:427
+msgid "Transcribe the recording into the message text"
+msgstr "Transskribu la registraĵon en la mesaĝtekston"
+
+#: src/compose_bar.vala:433
+msgid "Send voice message"
+msgstr "Sendu voĉmesaĝon"
+
+#: src/compose_bar.vala:883
+msgid "Finishing recording…"
+msgstr "Finante registradon…"
+
+#: src/compose_bar.vala:946
+msgid "Transcription is unavailable"
+msgstr "Transskribo ne disponeblas"
+
+#: src/compose_bar.vala:973
+msgid "No speech detected; the voice message is still attached"
+msgstr "Neniu parolo detektita. La voĉmesaĝo restas aldonita"
+
+#: src/compose_bar.vala:1025
+msgid "Recording failed: "
+msgstr "Registrado malsukcesis: "
+
+#: src/compose_bar.vala:1070 src/compose_bar.vala:1225
+#, c-format
+msgid "%d attachments"
+msgstr "%d aldonaĵoj"
+
+#: src/compose_bar.vala:1071 src/compose_bar.vala:1226
+#, c-format
+msgid "%s + %d more"
+msgstr "%s kaj %d pliaj"
+
+#: src/compose_bar.vala:1111
+msgid "Link preview"
+msgstr "Antaŭrigardo de ligilo"
+
+#: src/compose_bar.vala:1290 src/vcard_preview.vala:35
+#: src/vcard_preview.vala:49
+msgid "vCard contact"
+msgstr "Kontakto de vCard"
+
+#: src/compose_bar.vala:1501
+msgid "Edit message…"
+msgstr "Redaktu mesaĝon…"
+
+#: src/compose_bar.vala:1598 src/message_details_dialog.vala:246
+msgid "Message"
+msgstr "Mesaĝo"
+
+#: src/compose_bar.vala:1653
+msgid "Attach File…"
+msgstr "Aldonu dosieron…"
+
+#: src/compose_bar.vala:1656
+msgid "Attach App…"
+msgstr "Aldonu aplikaĵon…"
+
+#: src/compose_bar.vala:1660
+msgid "Share Contact…"
+msgstr "Kunhavigu kontakton…"
+
+#: src/compose_bar.vala:1663
+msgid "New Poll…"
+msgstr "Nova enketo…"
+
+#: src/compose_bar.vala:1705
+msgid "Select files to attach"
+msgstr "Elektu aldonotajn dosierojn"
+
+#: src/contact_picker_dialog.vala:48
+msgid "Select Destination"
+msgstr "Elektu celon"
+
+#: src/contact_picker_dialog.vala:48
+msgid "Select Contact"
+msgstr "Elektu kontakton"
+
+#: src/contact_picker_dialog.vala:58
+msgid "Open vCard…"
+msgstr "Malfermu vCard…"
+
+#: src/contact_picker_dialog.vala:74
+msgid "Destination account"
+msgstr "Cela konto"
+
+#: src/contact_picker_dialog.vala:82
+msgid "Search chats, contacts or enter email…"
+msgstr "Serĉu babilojn, kontaktojn aŭ enigu retpoŝtadreson…"
+
+#: src/contact_picker_dialog.vala:83
+msgid "Search or enter email…"
+msgstr "Serĉu aŭ enigu retpoŝtadreson…"
+
+#: src/contact_picker_dialog.vala:85 src/contact_picker_dialog.vala:88
+msgid "Search contacts…"
+msgstr "Serĉu kontaktojn…"
+
+#: src/contact_picker_dialog.vala:88
+msgid "Search chats or contacts…"
+msgstr "Serĉu babilojn aŭ kontaktojn…"
+
+#: src/contact_picker_dialog.vala:121
+msgid "Contacts"
+msgstr "Kontaktoj"
+
+#: src/contact_picker_dialog.vala:132
+msgid "To add a new contact, ask for their invite link or QR code."
+msgstr "Por aldoni novan kontakton, petu ties invitligilon aŭ QR-kodon."
+
+#: src/contact_picker_dialog.vala:185 src/window.vala:3077
+#, c-format
+msgid "Account #%d"
+msgstr "Konto n-ro %d"
+
+#: src/contact_picker_dialog.vala:277
+msgid "Failed to load contacts: "
+msgstr "Ne eblis ŝargi kontaktojn: "
+
+#: src/contact_picker_dialog.vala:358
+#, c-format
+msgid "Start chat with %s"
+msgstr "Komencu babilon kun %s"
+
+#: src/conversation_media_bar.vala:70
+msgid "Playback options"
+msgstr "Opcioj pri ludado"
+
+#: src/conversation_media_bar.vala:78
+msgid "Previous voice message"
+msgstr "Antaŭa voĉmesaĝo"
+
+#: src/conversation_media_bar.vala:82
+msgid "Next voice message"
+msgstr "Sekva voĉmesaĝo"
+
+#: src/conversation_media_bar.vala:86 src/conversation_media_bar.vala:94
+#: src/conversation_media_bar.vala:97 src/conversation_media_bar.vala:262
+msgid "Playback speed"
+msgstr "Ludrapido"
+
+#: src/conversation_media_bar.vala:127 src/video_player.vala:55
+msgid "Close player"
+msgstr "Fermu ludilon"
+
+#: src/conversation_media_bar.vala:234
+msgid "Drag to seek"
+msgstr "Trenu por salti al pozicio"
+
+#: src/conversation_media_bar.vala:236
+msgid "Seeking is unavailable with the system audio player"
+msgstr "La sistema sonludilo ne subtenas saltadon al pozicio"
+
+#: src/conversation_media_bar.vala:237
+msgid "Seeking will be available after the audio loads"
+msgstr "Post ŝargo de la sono eblos salti al pozicio"
+
+#: src/conversation_media_bar.vala:263
+msgid "Install GstPlay, mpv, or ffplay to change playback speed"
+msgstr "Instalu GstPlay, mpv aŭ ffplay por ŝanĝi la ludrapidon"
+
+#: src/conversation_media_bar.vala:309
+msgid "Sent "
+msgstr "Sendita "
+
+#: src/conversation_export.vala:78
+msgid "No messages available to export"
+msgstr "Neniu mesaĝo disponeblas por eksporto"
+
+#: src/conversation_export.vala:124 src/conversation_export.vala:138
+msgid "Could not read the chat history"
+msgstr "Ne eblis legi la babilhistorion"
+
+#: src/conversation_export_dialog.vala:20
+msgid "Export Conversation"
+msgstr "Eksportu konversacion"
+
+#: src/conversation_export_dialog.vala:20
+msgid "Export Selected Messages"
+msgstr "Eksportu elektitajn mesaĝojn"
+
+#: src/conversation_export_dialog.vala:40
+#, c-format
+msgid "%d selected message"
+msgid_plural "%d selected messages"
+msgstr[0] "%d elektita mesaĝo"
+msgstr[1] "%d elektitaj mesaĝoj"
+
+#: src/conversation_export_dialog.vala:47
+msgid "Choose one or more formats"
+msgstr "Elektu unu aŭ plurajn formatojn"
+
+#: src/conversation_export_dialog.vala:50
+msgid "JSON"
+msgstr "JSON"
+
+#: src/conversation_export_dialog.vala:50
+msgid "CSV"
+msgstr "CSV"
+
+#: src/conversation_export_dialog.vala:50
+msgid "Markdown"
+msgstr "Markdown"
+
+#: src/conversation_export_dialog.vala:50
+msgid "HTML"
+msgstr "HTML"
+
+#: src/conversation_export_dialog.vala:50
+msgid "Plain Text"
+msgstr "Simpla teksto"
+
+#: src/conversation_export_dialog.vala:59
+msgid "Include downloaded attachments"
+msgstr "Inkluzivu elŝutitajn aldonaĵojn"
+
+#: src/conversation_export_dialog.vala:86 src/conversation_view.vala:1289
+msgid "Export…"
+msgstr "Eksportu…"
+
+#: src/conversation_export_dialog.vala:94
+msgid "Saving export…"
+msgstr "Konservante eksportaĵon…"
+
+#: src/conversation_export_dialog.vala:123
+msgid "Save together in a new folder."
+msgstr "Konservu kune en nova dosierujo."
+
+#: src/conversation_export_dialog.vala:123
+msgid "Save as a single file."
+msgstr "Konservu kiel unu dosieron."
+
+#: src/conversation_export_dialog.vala:132
+msgid "Choose Where to Create the Export Folder"
+msgstr "Elektu kie krei la eksportan dosierujon"
+
+#: src/conversation_export_dialog.vala:132
+msgid "Save Conversation Export"
+msgstr "Konservu eksportitan konversacion"
+
+#: src/conversation_export_dialog.vala:148
+msgid "Reading messages…"
+msgstr "Legante mesaĝojn…"
+
+#: src/conversation_export_dialog.vala:153
+#, c-format
+msgid "%u message exported"
+msgid_plural "%u messages exported"
+msgstr[0] "%u mesaĝo eksportita"
+msgstr[1] "%u mesaĝoj eksportitaj"
+
+#: src/conversation_export_dialog.vala:156
+#, c-format
+msgid "%u message unavailable"
+msgid_plural "%u messages unavailable"
+msgstr[0] "%u mesaĝo ne disponeblas"
+msgstr[1] "%u mesaĝoj ne disponeblas"
+
+#: src/conversation_export_dialog.vala:160
+#, c-format
+msgid "Full text unavailable for %u message"
+msgid_plural "Full text unavailable for %u messages"
+msgstr[0] "Plena teksto ne disponeblas por %u mesaĝo"
+msgstr[1] "Plena teksto ne disponeblas por %u mesaĝoj"
+
+#: src/conversation_export_dialog.vala:165
+#, c-format
+msgid "%u attachment unavailable"
+msgid_plural "%u attachments unavailable"
+msgstr[0] "%u aldonaĵo ne disponeblas"
+msgstr[1] "%u aldonaĵoj ne disponeblas"
+
+#: src/conversation_export_dialog.vala:170
+msgid "Done"
+msgstr "Preta"
+
+#: src/conversation_export_dialog.vala:176
+msgid "Export failed: "
+msgstr "Eksporto malsukcesis: "
+
+#: src/conversation_view.vala:495
+msgid "Unread messages. "
+msgstr "Nelegitaj mesaĝoj. "
+
+#: src/conversation_view.vala:734
+msgid "Search in conversation…"
+msgstr "Serĉu en konversacio…"
+
+#: src/conversation_view.vala:743
+msgid "Previous match (Shift+Enter)"
+msgstr "Antaŭa trafo (Maj+Enen)"
+
+#: src/conversation_view.vala:745
+msgid "Next match (Enter)"
+msgstr "Sekva trafo (Enen)"
+
+#: src/conversation_view.vala:747
+msgid "Close search (Escape)"
+msgstr "Fermu serĉon (Esk)"
+
+#: src/conversation_view.vala:794
+msgid "Scroll to the bottom"
+msgstr "Rulumu ĝis la fino"
+
+#: src/conversation_view.vala:814 src/conversation_view.vala:2588
+msgid "Loading…"
+msgstr "Ŝargante…"
+
+#: src/conversation_view.vala:1024
+msgid "Failed to load voice message: "
+msgstr "Ne eblis ŝargi voĉmesaĝon: "
+
+#: src/conversation_view.vala:1272 src/gallery_dialog.vala:296
+#: src/message_actions.vala:123 src/message_details_dialog.vala:353
+#: src/sticker_manager_dialog.vala:383
+msgid "Delete…"
+msgstr "Forigu…"
+
+#: src/conversation_view.vala:1281 src/message_row.vala:750
+msgid "Forward"
+msgstr "Plusendu"
+
+#: src/conversation_view.vala:1340
+msgid "Accept"
+msgstr "Akceptu"
+
+#: src/conversation_view.vala:1360
+msgid "Accept this group invitation to reply, or delete the request."
+msgstr "Akceptu ĉi tiun grupinviton por respondi aŭ forigu la peton."
+
+#: src/conversation_view.vala:1361
+msgid "Accept this chat request, or block it and keep its history."
+msgstr "Akceptu ĉi tiun babilpeton aŭ bloku ĝin kaj konservu ĝian historion."
+
+#: src/conversation_view.vala:1504
+msgid "Failed to accept request: "
+msgstr "Ne eblis akcepti peton: "
+
+#: src/conversation_view.vala:1529
+msgid "Could not dismiss request: "
+msgstr "Ne eblis malakcepti peton: "
+
+#: src/conversation_view.vala:1753 src/search_results_view.vala:51
+msgid "Searching…"
+msgstr "Serĉante…"
+
+#: src/conversation_view.vala:1754
+msgid "Search failed"
+msgstr "Serĉo malsukcesis"
+
+#: src/conversation_view.vala:1756
+msgid "No matches"
+msgstr "Neniu trafo"
+
+#: src/conversation_view.vala:1757 src/gallery_dialog.vala:1536
+#, c-format
+msgid "%d of %d"
+msgstr "%d el %d"
+
+#: src/conversation_view.vala:1851 src/conversation_view.vala:1877
+msgid "Full message unavailable"
+msgstr "La plena mesaĝo ne disponeblas"
+
+#: src/conversation_view.vala:1854 src/conversation_view.vala:1879
+msgid "Full message failed: "
+msgstr "Ŝargo de plena mesaĝo malsukcesis: "
+
+#: src/conversation_view.vala:2238 src/conversation_view.vala:2441
+msgid "Failed to load messages: "
+msgstr "Ne eblis ŝargi mesaĝojn: "
+
+#: src/conversation_view.vala:2422
+msgid "Failed to load earlier messages: "
+msgstr "Ne eblis ŝargi pli fruajn mesaĝojn: "
+
+#: src/conversation_view.vala:2493
+msgid "Failed to load message: "
+msgstr "Ne eblis ŝargi mesaĝon: "
+
+#: src/conversation_view.vala:2509 src/window.vala:2454
+msgid "Message is no longer available"
+msgstr "Mesaĝo ne plu disponeblas"
+
+#: src/conversation_view.vala:2719 src/window.vala:2708
+msgid "Failed to load app: "
+msgstr "Ne eblis ŝargi aplikaĵon: "
+
+#: src/conversation_view.vala:2725
+msgid "The app file is not downloaded"
+msgstr "La aplikaĵa dosiero ne estas elŝutita"
+
+#: src/conversation_view.vala:2815
+msgid "No message ID returned"
+msgstr "Neniu mesaĝidentigilo ricevita"
+
+#. Poll creation can fail after posting the app. Never retry it here.
+#: src/conversation_view.vala:2820
+msgid "Send failed: "
+msgstr "Sendo malsukcesis: "
+
+#: src/conversation_view.vala:2823
+msgid "Send failed"
+msgstr "Sendo malsukcesis"
+
+#: src/conversation_view.vala:2826
+msgid "Discard"
+msgstr "Forĵetu"
+
+#: src/conversation_view.vala:2828 src/gallery_dialog.vala:688
+#: src/message_actions.vala:71 src/message_details_dialog.vala:282
+#: src/message_details_dialog.vala:302
+msgid "Retry"
+msgstr "Reprovu"
+
+#: src/conversation_view.vala:2929
+msgid ""
+"Save or send your draft before backing up with this Chatmail Core version"
+msgstr ""
+"Konservu aŭ sendu vian malneton antaŭ sekurkopiado per ĉi tiu versio de "
+"Chatmail Core"
+
+#: src/conversation_view.vala:2937
+msgid ""
+"Could not save a draft. Your conversation has been kept open; try again "
+"before backing up."
+msgstr ""
+"Ne eblis konservi malneton. Via konversacio restas malfermita. Reprovu antaŭ "
+"sekurkopiado."
+
+#: src/conversation_view.vala:3038 src/window.vala:2305
+msgid "Attach failed: cannot attach here"
+msgstr "Aldono malsukcesis ĉar ĉi tie ne eblas aldoni dosieron"
+
+#: src/conversation_view.vala:3043
+msgid "Attach failed: file not found"
+msgstr "Aldono malsukcesis ĉar la dosiero ne troviĝis"
+
+#: src/conversation_view.vala:3061 src/window.vala:2292 src/window.vala:3776
+#: src/window.vala:3819
+msgid "Attach failed: "
+msgstr "Aldono malsukcesis: "
+
+#: src/conversation_view.vala:3287 src/gallery_dialog.vala:942
+msgid "File not available"
+msgstr "Dosiero ne disponeblas"
+
+#: src/conversation_view.vala:3323
+msgid "Preview failed: "
+msgstr "Antaŭrigardo malsukcesis: "
+
+#: src/conversation_view.vala:3333
+msgid "File is empty"
+msgstr "Dosiero estas malplena"
+
+#: src/file_drop.vala:164
+msgid "unsupported drop data"
+msgstr "nesubtenataj demetitaj datumoj"
+
+#: src/full_message_dialog.vala:39
+#, c-format
+msgid "Message %d"
+msgstr "Mesaĝo %d"
+
+#: src/full_message_dialog.vala:79
+msgid "Edit message"
+msgstr "Redaktu mesaĝon"
+
+#: src/full_message_dialog.vala:172 src/full_message_dialog.vala:181
+msgid "Reading settings"
+msgstr "Legaj agordoj"
+
+#: src/full_message_dialog.vala:187
+msgid "Text size"
+msgstr "Teksta grando"
+
+#: src/full_message_dialog.vala:222
+msgid "Render Markdown"
+msgstr "Bildigu Markdown"
+
+#: src/full_message_dialog.vala:227
+msgid "Format headings, emphasis, code, and links"
+msgstr "Formatu titolojn, emfazon, kodon kaj ligilojn"
+
+#: src/full_message_dialog.vala:269 src/message_details_dialog.vala:179
+msgid "Edit Message"
+msgstr "Redaktu mesaĝon"
+
+#: src/full_message_dialog.vala:316 src/message_details_dialog.vala:560
+msgid "Saving…"
+msgstr "Konservante…"
+
+#: src/full_message_dialog.vala:330 src/full_message_dialog.vala:332
+#: src/message_actions.vala:408 src/message_details_dialog.vala:572
+#: src/message_details_dialog.vala:574
+msgid "Edit failed: "
+msgstr "Redakto malsukcesis: "
+
+#: src/gallery_dialog.vala:143 src/ui_helpers.vala:561
+msgid "Images"
+msgstr "Bildoj"
+
+#: src/gallery_dialog.vala:147
+msgid "No Images"
+msgstr "Neniuj bildoj"
+
+#: src/gallery_dialog.vala:148
+msgid "Images shared in this chat will appear here"
+msgstr "Bildoj kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:149
+msgid "Save all images to a folder…"
+msgstr "Konservu ĉiujn bildojn en dosierujon…"
+
+#: src/gallery_dialog.vala:152 src/sticker_manager_dialog.vala:19
+#: src/window.vala:3677
+msgid "Stickers"
+msgstr "Glumarkoj"
+
+#: src/gallery_dialog.vala:156
+msgid "No Stickers"
+msgstr "Neniuj glumarkoj"
+
+#: src/gallery_dialog.vala:157
+msgid "Stickers shared in this chat will appear here"
+msgstr "Glumarkoj kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:158
+msgid "Save all stickers to a folder…"
+msgstr "Konservu ĉiujn glumarkojn en dosierujon…"
+
+#: src/gallery_dialog.vala:162 src/message_details_dialog.vala:640
+msgid "Video"
+msgstr "Video"
+
+#: src/gallery_dialog.vala:165
+msgid "No Videos"
+msgstr "Neniuj videoj"
+
+#: src/gallery_dialog.vala:166
+msgid "Videos shared in this chat will appear here"
+msgstr "Videoj kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:167
+msgid "Save all videos to a folder…"
+msgstr "Konservu ĉiujn videojn en dosierujon…"
+
+#: src/gallery_dialog.vala:170 src/gallery_dialog.vala:1112
+#: src/message_details_dialog.vala:641
+msgid "Audio"
+msgstr "Sono"
+
+#: src/gallery_dialog.vala:173
+msgid "No Audio"
+msgstr "Neniu sono"
+
+#: src/gallery_dialog.vala:174
+msgid "Audio files and voice messages will appear here"
+msgstr "Sondosieroj kaj voĉmesaĝoj aperos ĉi tie"
+
+#: src/gallery_dialog.vala:175
+msgid "Save all audio files to a folder…"
+msgstr "Konservu ĉiujn sondosierojn en dosierujon…"
+
+#: src/gallery_dialog.vala:178
+msgid "Files"
+msgstr "Dosieroj"
+
+#: src/gallery_dialog.vala:181
+msgid "No Files"
+msgstr "Neniuj dosieroj"
+
+#: src/gallery_dialog.vala:182
+msgid "Documents and other files shared in this chat will appear here"
+msgstr ""
+"Dokumentoj kaj aliaj dosieroj kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:183
+msgid "Save all files to a folder…"
+msgstr "Konservu ĉiujn dosierojn en dosierujon…"
+
+#: src/gallery_dialog.vala:187 src/settings_dialog.vala:673
+msgid "Links"
+msgstr "Ligiloj"
+
+#: src/gallery_dialog.vala:190
+msgid "No Links"
+msgstr "Neniuj ligiloj"
+
+#: src/gallery_dialog.vala:191
+msgid "Links shared in this chat will appear here"
+msgstr "Ligiloj kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:192 src/gallery_dialog.vala:1458
+msgid "Save all to a folder…"
+msgstr "Konservu ĉion en dosierujon…"
+
+#: src/gallery_dialog.vala:196 src/webxdc_manager_dialog.vala:64
+#: src/webxdc_manager_dialog.vala:117 src/window.vala:3678
+msgid "Apps"
+msgstr "Aplikaĵoj"
+
+#: src/gallery_dialog.vala:199
+msgid "No Apps"
+msgstr "Neniuj aplikaĵoj"
+
+#: src/gallery_dialog.vala:200
+msgid "Delta Chat apps shared in this chat will appear here"
+msgstr "Aplikaĵoj de Delta Chat kunhavigitaj en ĉi tiu babilo aperos ĉi tie"
+
+#: src/gallery_dialog.vala:201
+msgid "Save all apps to a folder…"
+msgstr "Konservu ĉiujn aplikaĵojn en dosierujon…"
+
+#: src/gallery_dialog.vala:254
+msgid "More"
+msgstr "Pli"
+
+#: src/gallery_dialog.vala:289 src/gallery_dialog.vala:1357
+#: src/message_actions.vala:53 src/message_details_dialog.vala:360
+#: src/webxdc_bar.vala:170
+msgid "Forward…"
+msgstr "Plusendu…"
+
+#: src/gallery_dialog.vala:293
+msgid "Save…"
+msgstr "Konservu…"
+
+#: src/gallery_dialog.vala:297
+msgid "Delete selected messages and their attachments"
+msgstr "Forigu elektitajn mesaĝojn kaj iliajn aldonaĵojn"
+
+#: src/gallery_dialog.vala:512
+#, c-format
+msgid "%u message selected"
+msgid_plural "%u messages selected"
+msgstr[0] "%u mesaĝo elektita"
+msgstr[1] "%u mesaĝoj elektitaj"
+
+#: src/gallery_dialog.vala:687
+msgid "Could not load media: "
+msgstr "Ne eblis ŝargi aŭdvidaĵojn: "
+
+#: src/gallery_dialog.vala:1098 src/message_actions.vala:294
+#: src/message_details_dialog.vala:492 src/message_details_dialog.vala:520
+#: src/message_row.vala:2420 src/pinned_messages_manager.vala:137
+#: src/pinned_messages_manager.vala:146 src/webxdc.vala:317
+msgid "You"
+msgstr "Vi"
+
+#: src/gallery_dialog.vala:1112
+msgid "Voice message"
+msgstr "Voĉmesaĝo"
+
+#: src/gallery_dialog.vala:1131
+#, c-format
+msgid "%s (+%d more)"
+msgstr "%s (kaj %d pliaj)"
+
+#: src/gallery_dialog.vala:1213 src/webxdc_manager_dialog.vala:215
+#: src/window.vala:2568
+msgid "App"
+msgstr "Aplikaĵo"
+
+#: src/gallery_dialog.vala:1250 src/webxdc_manager_dialog.vala:812
+msgid "Could not open link: "
+msgstr "Ne eblis malfermi ligilon: "
+
+#: src/gallery_dialog.vala:1329
+msgid "Open Link"
+msgstr "Malfermu ligilon"
+
+#: src/gallery_dialog.vala:1332 src/profile_dialog.vala:1134
+msgid "Copy Link"
+msgstr "Kopiu ligilon"
+
+#: src/gallery_dialog.vala:1335
+msgid "Link copied"
+msgstr "Ligilo kopiita"
+
+#: src/gallery_dialog.vala:1349 src/message_actions.vala:96
+msgid "Open with System App"
+msgstr "Malfermu per sistema aplikaĵo"
+
+#: src/gallery_dialog.vala:1363
+msgid "Select…"
+msgstr "Elektu…"
+
+#: src/gallery_dialog.vala:1368
+msgid "View in Conversation"
+msgstr "Vidu en konversacio"
+
+#: src/gallery_dialog.vala:1395 src/message_actions.vala:115
+msgid "Add Sticker…"
+msgstr "Aldonu glumarkon…"
+
+#: src/gallery_dialog.vala:1395 src/message_actions.vala:115
+msgid "Save as Sticker…"
+msgstr "Konservu kiel glumarkon…"
+
+#: src/gallery_dialog.vala:1403
+msgid "Delete Message…"
+msgstr "Forigu mesaĝon…"
+
+#: src/gallery_dialog.vala:1435
+#, c-format
+msgid "%d message deleted"
+msgid_plural "%d messages deleted"
+msgstr[0] "%d mesaĝo forigita"
+msgstr[1] "%d mesaĝoj forigitaj"
+
+#: src/gallery_dialog.vala:1484
+msgid "No downloaded files to save"
+msgstr "Neniuj elŝutitaj dosieroj por konservi"
+
+#: src/gallery_dialog.vala:1488
+msgid "Select Folder"
+msgstr "Elektu dosierujon"
+
+#: src/gallery_dialog.vala:1497
+msgid "Folder selection failed: "
+msgstr "Elekto de dosierujo malsukcesis: "
+
+#: src/gallery_dialog.vala:1516
+msgid "Saving Files"
+msgstr "Konservante dosierojn"
+
+#: src/gallery_dialog.vala:1557
+#, c-format
+msgid "Saving cancelled — %d file saved"
+msgid_plural "Saving cancelled — %d files saved"
+msgstr[0] "Konservado nuligita — %d dosiero konservita"
+msgstr[1] "Konservado nuligita — %d dosieroj konservitaj"
+
+#: src/gallery_dialog.vala:1560
+#, c-format
+msgid "Saved %d file"
+msgid_plural "Saved %d files"
+msgstr[0] "%d dosiero konservita"
+msgstr[1] "%d dosieroj konservitaj"
+
+#: src/gallery_dialog.vala:1562
+#, c-format
+msgid ", %d failed"
+msgstr ", %d malsukcesis"
+
+#: src/gallery_dialog.vala:1563
+#, c-format
+msgid ", %d not downloaded"
+msgstr ", %d ne elŝutitaj"
+
+#: src/image_viewer.vala:42
+msgid "Previous image"
+msgstr "Antaŭa bildo"
+
+#: src/image_viewer.vala:50
+msgid "Next image"
+msgstr "Sekva bildo"
+
+#: src/image_viewer.vala:253
+msgid "Cannot open image: "
+msgstr "Ne eblas malfermi bildon: "
+
+#: src/image_viewer.vala:273
+msgid "Save image"
+msgstr "Konservu bildon"
+
+#: src/localization.vala:20
+msgid "System Language"
+msgstr "Sistema lingvo"
+
+#: src/message_actions.vala:49 src/message_details_dialog.vala:367
+#: src/message_row.vala:749
+msgid "Reply"
+msgstr "Respondu"
+
+#: src/message_actions.vala:65
+msgid "Edit"
+msgstr "Redaktu"
+
+#: src/message_actions.vala:78
+msgid "Select Messages"
+msgstr "Elektu mesaĝojn"
+
+#: src/message_actions.vala:83
+msgid "Details..."
+msgstr "Detaloj…"
+
+#: src/message_actions.vala:91
+msgid "Save file"
+msgstr "Konservu dosieron"
+
+#: src/message_actions.vala:158
+msgid "More emojis…"
+msgstr "Pli da emoĝioj…"
+
+#: src/message_actions.vala:165 src/message_actions.vala:176
+msgid "Remove reaction"
+msgstr "Forigu reagon"
+
+#: src/message_actions.vala:165 src/message_row.vala:748
+msgid "React"
+msgstr "Reagu"
+
+#: src/message_actions.vala:220
+msgid "Reaction failed: "
+msgstr "Reago malsukcesis: "
+
+#: src/message_actions.vala:241
+msgid "Could not refresh reactions: "
+msgstr "Ne eblis refreŝigi reagojn: "
+
+#: src/message_actions.vala:295 src/pinned_messages_manager.vala:177
+msgid "(attachment)"
+msgstr "(aldonaĵo)"
+
+#: src/message_actions.vala:318
+msgid "Forward To"
+msgstr "Plusendu al"
+
+#: src/message_actions.vala:355
+msgid "Message forwarded"
+msgstr "Mesaĝo plusendita"
+
+#: src/message_actions.vala:355
+msgid "Messages forwarded"
+msgstr "Mesaĝoj plusenditaj"
+
+#: src/message_actions.vala:357 src/message_actions.vala:396
+msgid "Forward failed: "
+msgstr "Plusendo malsukcesis: "
+
+#: src/message_actions.vala:434
+msgid "Could not refresh message: "
+msgstr "Ne eblis refreŝigi mesaĝon: "
+
+#: src/message_actions.vala:448
+msgid "Could not retry message: "
+msgstr "Ne eblis reprovi sendi mesaĝon: "
+
+#: src/message_details_dialog.vala:35
+msgid "Message Details"
+msgstr "Detaloj de mesaĝo"
+
+#: src/message_details_dialog.vala:116
+msgid "Timer not started"
+msgstr "Temporizilo ankoraŭ ne startis"
+
+#: src/message_details_dialog.vala:117 src/message_details_dialog.vala:266
+#: src/message_details_dialog.vala:610 src/message_details_dialog.vala:623
+#: src/webxdc_manager_dialog.vala:335
+msgid "Unknown"
+msgstr "Nekonata"
+
+#. Older engines may not provide this metadata. Do not
+#. infer expiry from the chat's timer or the sent date.
+#: src/message_details_dialog.vala:123
+msgid "Expiry information unavailable"
+msgstr "Informoj pri eksvalidiĝo ne disponeblas"
+
+#: src/message_details_dialog.vala:139
+msgid "Show contact details"
+msgstr "Montru detalojn de kontakto"
+
+#: src/message_details_dialog.vala:164
+msgid "Outgoing message"
+msgstr "Eliranta mesaĝo"
+
+#: src/message_details_dialog.vala:164
+msgid "Incoming message"
+msgstr "Envenanta mesaĝo"
+
+#: src/message_details_dialog.vala:220
+msgid "Reactions"
+msgstr "Reagoj"
+
+#: src/message_details_dialog.vala:225
+msgid "No reactions"
+msgstr "Neniuj reagoj"
+
+#: src/message_details_dialog.vala:225
+msgid "Nobody has reacted to this message yet."
+msgstr "Ankoraŭ neniu reagis al ĉi tiu mesaĝo."
+
+#: src/message_details_dialog.vala:249
+msgid "Message ID"
+msgstr "Identigilo de mesaĝo"
+
+#: src/message_details_dialog.vala:250
+msgid "Chat ID"
+msgstr "Identigilo de babilo"
+
+#: src/message_details_dialog.vala:251
+msgid "Sent"
+msgstr "Sendita"
+
+#: src/message_details_dialog.vala:253
+msgid "Expires"
+msgstr "Eksvalidiĝos"
+
+#: src/message_details_dialog.vala:257
+msgid "Direction"
+msgstr "Direkto"
+
+#: src/message_details_dialog.vala:257
+msgid "Outgoing"
+msgstr "Eliranta"
+
+#: src/message_details_dialog.vala:257
+msgid "Incoming"
+msgstr "Envenanta"
+
+#: src/message_details_dialog.vala:258
+msgid "Delivery"
+msgstr "Livero"
+
+#: src/message_details_dialog.vala:260 src/ui_helpers.vala:89
+msgid "Error"
+msgstr "Eraro"
+
+#: src/message_details_dialog.vala:263
+msgid "Type"
+msgstr "Tipo"
+
+#: src/message_details_dialog.vala:264
+msgid "Flags"
+msgstr "Flagoj"
+
+#: src/message_details_dialog.vala:265
+msgid "Sender contact ID"
+msgstr "Identigilo de la kontakto de la sendinto"
+
+#: src/message_details_dialog.vala:270
+msgid "Sender address"
+msgstr "Adreso de sendinto"
+
+#: src/message_details_dialog.vala:274
+msgid "Override sender"
+msgstr "Anstataŭiga sendinto"
+
+#: src/message_details_dialog.vala:278
+msgid "Download state"
+msgstr "Elŝuta stato"
+
+#: src/message_details_dialog.vala:294
+msgid "Retrying…"
+msgstr "Reprovante…"
+
+#: src/message_details_dialog.vala:309 src/save_folder.vala:12
+msgid "Attachment"
+msgstr "Aldonaĵo"
+
+#: src/message_details_dialog.vala:313
+msgid "File name"
+msgstr "Dosiernomo"
+
+#: src/message_details_dialog.vala:316
+msgid "MIME type"
+msgstr "MIME-tipo"
+
+#: src/message_details_dialog.vala:319
+msgid "Size"
+msgstr "Grando"
+
+#: src/message_details_dialog.vala:322
+msgid "Local path"
+msgstr "Loka dosierindiko"
+
+#: src/message_details_dialog.vala:323
+msgid "Local copy"
+msgstr "Loka kopio"
+
+#: src/message_details_dialog.vala:324 src/settings_dialog.vala:402
+msgid "Available"
+msgstr "Disponebla"
+
+#: src/message_details_dialog.vala:324 src/message_details_dialog.vala:629
+msgid "Not downloaded"
+msgstr "Ne elŝutita"
+
+#: src/message_details_dialog.vala:332
+msgid "Reply Context"
+msgstr "Kunteksto de respondo"
+
+#: src/message_details_dialog.vala:336
+msgid "Quoted message ID"
+msgstr "Identigilo de citita mesaĝo"
+
+#: src/message_details_dialog.vala:340
+msgid "Quoted sender"
+msgstr "Citita sendinto"
+
+#: src/message_details_dialog.vala:343
+msgid "Quoted text"
+msgstr "Citita teksto"
+
+#: src/message_details_dialog.vala:407 src/message_details_dialog.vala:654
+#: src/settings_dialog.vala:118 src/settings_dialog.vala:134
+msgid "None"
+msgstr "Neniu"
+
+#: src/message_details_dialog.vala:415 src/message_row.vala:2379
+#, c-format
+msgid "%d reaction"
+msgid_plural "%d reactions"
+msgstr[0] "%d reago"
+msgstr[1] "%d reagoj"
+
+#: src/message_details_dialog.vala:511 src/message_row.vala:2432
+#: src/message_row.vala:2445
+#, c-format
+msgid "Contact %d"
+msgstr "Kontakto %d"
+
+#: src/message_details_dialog.vala:512 src/message_row.vala:2446
+msgid "Unknown user"
+msgstr "Nekonata uzanto"
+
+#: src/message_details_dialog.vala:533
+msgid "Unknown sender"
+msgstr "Nekonata sendinto"
+
+#: src/message_details_dialog.vala:568
+msgid "Saved"
+msgstr "Konservita"
+
+#: src/message_details_dialog.vala:617
+msgid "Received"
+msgstr "Ricevita"
+
+#: src/message_details_dialog.vala:619 src/message_row.vala:1508
+msgid "Read"
+msgstr "Legita"
+
+#: src/message_details_dialog.vala:620 src/message_row.vala:1512
+msgid "Delivered"
+msgstr "Liverita"
+
+#: src/message_details_dialog.vala:621
+msgid "Pending"
+msgstr "Atendanta"
+
+#: src/message_details_dialog.vala:622
+msgid "Draft"
+msgstr "Malneto"
+
+#: src/message_details_dialog.vala:623
+#, c-format
+msgid "State %d"
+msgstr "Stato %d"
+
+#: src/message_details_dialog.vala:628
+msgid "Downloaded"
+msgstr "Elŝutita"
+
+#: src/message_details_dialog.vala:630
+msgid "Downloading…"
+msgstr "Elŝutante…"
+
+#: src/message_details_dialog.vala:631
+msgid "Download failed"
+msgstr "Elŝuto malsukcesis"
+
+#: src/message_details_dialog.vala:637 src/message_details_dialog.vala:651
+#: src/message_row.vala:2463
+msgid "Info"
+msgstr "Informoj"
+
+#: src/message_details_dialog.vala:639
+msgid "Image"
+msgstr "Bildo"
+
+#: src/message_details_dialog.vala:642
+msgid "File"
+msgstr "Dosiero"
+
+#: src/message_details_dialog.vala:643
+msgid "Text"
+msgstr "Teksto"
+
+#: src/message_details_dialog.vala:648
+msgid "Forwarded"
+msgstr "Plusendita"
+
+#: src/message_details_dialog.vala:649 src/message_row.vala:562
+msgid "Edited"
+msgstr "Redaktita"
+
+#: src/message_details_dialog.vala:650 src/message_row.vala:1536
+msgid "Pinned"
+msgstr "Alpinglita"
+
+#: src/message_details_dialog.vala:653
+msgid "Full message action"
+msgstr "Ago por plena mesaĝo"
+
+#: src/message_row.vala:485
+msgid "(edited)"
+msgstr "(redaktita)"
+
+#: src/message_row.vala:751
+msgid "Pin / Unpin"
+msgstr "Alpinglu / depinglu"
+
+#: src/message_row.vala:752
+msgid "More actions"
+msgstr "Pliaj agoj"
+
+#: src/message_row.vala:790
+msgid "Select message, "
+msgstr "Elektu mesaĝon, "
+
+#: src/message_row.vala:842
+msgid "View contact card"
+msgstr "Vidu kontaktokarton"
+
+#: src/message_row.vala:891 src/message_row.vala:926
+msgid "Webxdc app options"
+msgstr "Opcioj de aplikaĵo de Webxdc"
+
+#: src/message_row.vala:910
+msgid "Webxdc app · download only"
+msgstr "Aplikaĵo de Webxdc · nur elŝuto"
+
+#: src/message_row.vala:912
+msgid "Webxdc app · disabled in Settings"
+msgstr "Aplikaĵo de Webxdc · malŝaltita en Agordoj"
+
+#: src/message_row.vala:913
+msgid "Webxdc app · choose an action"
+msgstr "Aplikaĵo de Webxdc · elektu agon"
+
+#: src/message_row.vala:1011
+#, c-format
+msgid "View profile for %s"
+msgstr "Vidu profilon de %s"
+
+#: src/message_row.vala:1077
+msgid "Photo"
+msgstr "Foto"
+
+#: src/message_row.vala:1337
+msgid "↪ Forwarded by "
+msgstr "↪ Plusendita de "
+
+#: src/message_row.vala:1338
+msgid "↪ Forwarded"
+msgstr "↪ Plusendita"
+
+#: src/message_row.vala:1353
+msgid "This message was edited"
+msgstr "Ĉi tiu mesaĝo estis redaktita"
+
+#: src/message_row.vala:1387
+msgid "Answer call"
+msgstr "Respondu vokon"
+
+#: src/message_row.vala:1405
+msgid "Play video"
+msgstr "Ludu videon"
+
+#: src/message_row.vala:1406 src/message_row.vala:1657
+msgid "Download attachment"
+msgstr "Elŝutu aldonaĵon"
+
+#: src/message_row.vala:1504
+msgid "Sending failed"
+msgstr "Sendo malsukcesis"
+
+#: src/message_row.vala:1516
+msgid "Sending…"
+msgstr "Sendante…"
+
+#: src/message_row.vala:1640
+msgid "Loading full message…"
+msgstr "Ŝargante plenan mesaĝon…"
+
+#: src/message_row.vala:1642
+msgid "Downloading attachment..."
+msgstr "Elŝutante aldonaĵon…"
+
+#: src/message_row.vala:1643
+msgid "Downloading full message..."
+msgstr "Elŝutante plenan mesaĝon…"
+
+#: src/message_row.vala:1658
+msgid "Download full message"
+msgstr "Elŝutu plenan mesaĝon"
+
+#: src/message_row.vala:1660
+msgid "Collapse"
+msgstr "Malvastigu"
+
+#: src/message_row.vala:1661
+msgid "Expand"
+msgstr "Vastigu"
+
+#: src/message_row.vala:1676
+msgid "View full message"
+msgstr "Vidu plenan mesaĝon"
+
+#: src/message_row.vala:1898
+msgid "Mark unchecked"
+msgstr "Malmarku"
+
+#: src/message_row.vala:1899
+msgid "Mark checked"
+msgstr "Marku"
+
+#: src/message_row.vala:2279
+msgid "Show reactions"
+msgstr "Montru reagojn"
+
+#: src/message_row.vala:2474
+msgid ", sending failed"
+msgstr ", sendo malsukcesis"
+
+#: src/message_row.vala:2475
+msgid ", read"
+msgstr ", legita"
+
+#: src/message_row.vala:2476
+msgid ", delivered"
+msgstr ", liverita"
+
+#: src/message_row.vala:2477
+msgid ", sending"
+msgstr ", sendata"
+
+#: src/message_row.vala:2478
+msgid ", sent"
+msgstr ", sendita"
+
+#: src/message_row.vala:2480
+msgid ", forwarded"
+msgstr ", plusendita"
+
+#: src/message_row.vala:2481
+msgid ", edited"
+msgstr ", redaktita"
+
+#: src/message_row.vala:2484
+msgid ", replying to "
+msgstr ", responde al "
+
+#: src/message_row.vala:2485
+msgid "a message"
+msgstr "mesaĝo"
+
+#: src/message_row.vala:2488
+#, c-format
+msgid "%d photo"
+msgid_plural "%d photos"
+msgstr[0] "%d foto"
+msgstr[1] "%d fotoj"
+
+#: src/message_row.vala:2496
+msgid "empty message"
+msgstr "malplena mesaĝo"
+
+#: src/message_row.vala:2500
+msgid ", reactions: "
+msgstr ", reagoj: "
+
+#: src/message_row.vala:2506
+#, c-format
+msgid "contact %s"
+msgstr "kontakto %s"
+
+#: src/message_row.vala:2508
+#, c-format
+msgid "app %s"
+msgstr "aplikaĵo %s"
+
+#: src/message_row.vala:2511
+msgid "sticker"
+msgstr "glumarko"
+
+#: src/message_row.vala:2513
+msgid "photo"
+msgstr "foto"
+
+#: src/message_row.vala:2514
+msgid "video"
+msgstr "video"
+
+#: src/message_row.vala:2515
+msgid "voice message"
+msgstr "voĉmesaĝo"
+
+#: src/message_row.vala:2516
+msgid "audio"
+msgstr "sono"
+
+#: src/message_row.vala:2517
+#, c-format
+msgid "file %s"
+msgstr "dosiero %s"
+
+#: src/message_row.vala:2532
+msgid "Unread messages"
+msgstr "Nelegitaj mesaĝoj"
+
+#: src/new_group_dialog.vala:22 src/window.vala:3674
+msgid "New Channel"
+msgstr "Nova kanalo"
+
+#: src/new_group_dialog.vala:22 src/window.vala:3673
+msgid "New Group"
+msgstr "Nova grupo"
+
+#: src/new_group_dialog.vala:30 src/sticker_manager_dialog.vala:145
+msgid "Create"
+msgstr "Kreu"
+
+#: src/new_group_dialog.vala:49
+msgid "Set Avatar"
+msgstr "Agordu profilbildon"
+
+#. Name
+#: src/new_group_dialog.vala:58
+msgid "Channel Name"
+msgstr "Nomo de kanalo"
+
+#: src/new_group_dialog.vala:58
+msgid "Group Name"
+msgstr "Nomo de grupo"
+
+#: src/new_group_dialog.vala:64
+msgid "My Channel"
+msgstr "Mia kanalo"
+
+#: src/new_group_dialog.vala:65
+msgid "My Group"
+msgstr "Mia grupo"
+
+#: src/new_group_dialog.vala:75
+msgid ""
+"Only you can write in a channel. Members read messages without seeing each "
+"other."
+msgstr ""
+"Nur vi povas skribi en kanalo. Membroj legas mesaĝojn sen vidi unu la alian."
+
+#: src/new_group_dialog.vala:77
+msgid ""
+"After creating the channel, open Chat Details and select Invite Link to "
+"invite subscribers."
+msgstr ""
+"Post kreo de la kanalo, malfermu «Detaloj de babilo» kaj elektu "
+"«Invitligilo» por inviti abonantojn."
+
+#: src/new_group_dialog.vala:105
+msgid "Members"
+msgstr "Membroj"
+
+#. Add member button — opens contact picker
+#: src/new_group_dialog.vala:113
+msgid "Add Member…"
+msgstr "Aldonu membron…"
+
+#: src/new_group_dialog.vala:153
+#, c-format
+msgid "Remove %s"
+msgstr "Forigu %s"
+
+#: src/new_group_dialog.vala:211
+msgid "Select Channel Avatar"
+msgstr "Elektu bildon de kanalo"
+
+#: src/new_group_dialog.vala:211
+msgid "Select Group Avatar"
+msgstr "Elektu bildon de grupo"
+
+#: src/pinned_messages_manager.vala:84
+msgid "Failed to update pin: RPC is not connected"
+msgstr "Ne eblis ĝisdatigi alpinglon ĉar RPC ne estas konektita"
+
+#: src/platform_macos.m:421
+msgid ""
+"Microphone access is restricted on this Mac (Screen Time or a management "
+"profile)"
+msgstr ""
+"Aliro al la mikrofono estas limigita en ĉi tiu Mac (ekrantempo aŭ administra "
+"profilo)"
+
+#: src/platform_macos.m:434
+msgid ""
+"Microphone access is turned off for Parla. Allow it in System Settings › "
+"Privacy & Security › Microphone"
+msgstr ""
+"Aliro al la mikrofono estas malŝaltita por Parla. Permesu ĝin en Sistemaj "
+"agordoj › Privateco kaj sekureco › Mikrofono"
+
+#: src/platform_macos.m:448
+msgid "No microphone is connected to this Mac"
+msgstr "Neniu mikrofono estas konektita al ĉi tiu Mac"
+
+#: src/platform_macos.m:466
+msgid "Could not set up the AAC encoder"
+msgstr "Ne eblis agordi la AAC-kodilon"
+
+#: src/platform_macos.m:471
+msgid "Could not start capturing from the default microphone"
+msgstr "Ne eblis komenci registradon per la defaŭlta mikrofono"
+
+#. Stopped while the permission prompt was still open.
+#: src/platform_macos.m:483
+msgid "Recording stopped before the microphone was ready"
+msgstr "Registrado ĉesis antaŭ ol la mikrofono estis preta"
+
+#: src/platform_macos.m:495
+msgid "The microphone stopped delivering audio"
+msgstr "La mikrofono ĉesis liveri sonon"
+
+#: src/platform_macos.m:496
+msgid "The voice message could not be written"
+msgstr "Ne eblis skribi la voĉmesaĝon"
+
+#: src/platform_macos.m:505
+msgid "The AAC encoder failed"
+msgstr "La AAC-kodilo malsukcesis"
+
+#: src/poll_card.vala:48 src/poll_card.vala:248
+msgid "Stop Poll"
+msgstr "Finu enketon"
+
+#: src/poll_card.vala:81
+#, c-format
+msgid "%u answer"
+msgid_plural "%u answers"
+msgstr[0] "%u respondo"
+msgstr[1] "%u respondoj"
+
+#: src/poll_card.vala:82
+#, c-format
+msgid "%u vote"
+msgid_plural "%u votes"
+msgstr[0] "%u voĉo"
+msgstr[1] "%u voĉoj"
+
+#: src/poll_card.vala:86
+msgid "Final results"
+msgstr "Finaj rezultoj"
+
+#: src/poll_card.vala:87
+msgid "Anonymous quiz"
+msgstr "Anonima kvizo"
+
+#: src/poll_card.vala:87
+msgid "Public quiz"
+msgstr "Publika kvizo"
+
+#: src/poll_card.vala:88
+msgid "Anonymous poll · Multiple answers"
+msgstr "Anonima enketo · Pluraj respondoj"
+
+#: src/poll_card.vala:89
+msgid "Public poll · Multiple answers"
+msgstr "Publika enketo · Pluraj respondoj"
+
+#: src/poll_card.vala:90
+msgid "Anonymous poll"
+msgstr "Anonima enketo"
+
+#: src/poll_card.vala:90
+msgid "Public poll"
+msgstr "Publika enketo"
+
+#: src/poll_card.vala:110
+msgid "Quiz answers are final."
+msgstr "Kvizrespondoj estas definitivaj."
+
+#: src/poll_card.vala:133
+msgid "Vote"
+msgstr "Voĉdonu"
+
+#: src/poll_card.vala:170
+msgid "Your answer was incorrect"
+msgstr "Via respondo estis malĝusta"
+
+#: src/poll_card.vala:171
+msgid "Your answer was correct"
+msgstr "Via respondo estis ĝusta"
+
+#: src/poll_card.vala:172 src/poll_dialog.vala:23
+msgid "Correct answer"
+msgstr "Ĝusta respondo"
+
+#: src/poll_card.vala:172
+msgid "Your vote"
+msgstr "Via voĉo"
+
+#: src/poll_card.vala:192
+msgid "View voters"
+msgstr "Vidu voĉdonintojn"
+
+#: src/poll_card.vala:199
+msgid "Retract Vote"
+msgstr "Retiru voĉon"
+
+#: src/poll_card.vala:246
+msgid "Stop Poll?"
+msgstr "Ĉu fini enketon?"
+
+#: src/poll_card.vala:247
+msgid "Everyone will see the final results. Voting cannot be reopened."
+msgstr "Ĉiuj vidos la finajn rezultojn. Ne eblos rekomenci la voĉdonadon."
+
+#: src/poll_card.vala:258
+msgid "Could not update poll: "
+msgstr "Ne eblis ĝisdatigi enketon: "
+
+#: src/poll_dialog.vala:28
+msgid "Remove option"
+msgstr "Forigu opcion"
+
+#: src/poll_dialog.vala:34
+msgid "New Poll"
+msgstr "Nova enketo"
+
+#: src/poll_dialog.vala:39
+msgid "Send"
+msgstr "Sendu"
+
+#: src/poll_dialog.vala:49
+msgid "Ask a question"
+msgstr "Faru demandon"
+
+#: src/poll_dialog.vala:56
+msgid "Poll options"
+msgstr "Opcioj de enketo"
+
+#: src/poll_dialog.vala:62
+msgid "Add an Option"
+msgstr "Aldonu opcion"
+
+#: src/poll_dialog.vala:67
+msgid "Anonymous voting"
+msgstr "Anonima voĉdonado"
+
+#: src/poll_dialog.vala:73
+msgid "Multiple answers"
+msgstr "Pluraj respondoj"
+
+#: src/poll_dialog.vala:76
+msgid "Quiz mode"
+msgstr "Kviza reĝimo"
+
+#: src/poll_dialog.vala:80
+msgid "Select the correct answer above. Quiz answers are final."
+msgstr "Elektu la ĝustan respondon supre. Kvizrespondoj estas definitivaj."
+
+#: src/poll_dialog.vala:87
+msgid "Explanation (optional)"
+msgstr "Klarigo (nedeviga)"
+
+#: src/poll_dialog.vala:102
+msgid "Voter names are hidden"
+msgstr "La nomoj de voĉdonintoj estas kaŝitaj"
+
+#: src/poll_dialog.vala:103
+msgid "Everyone can see who voted for each option"
+msgstr "Ĉiuj povas vidi, kiu voĉdonis por ĉiu opcio"
+
+#: src/poll_dialog.vala:158
+#, c-format
+msgid "Option %d"
+msgstr "Opcio %d"
+
+#: src/poll_dialog.vala:162
+#, c-format
+msgid "Mark option %d as correct"
+msgstr "Marku opcion %d kiel ĝustan"
+
+#: src/poll_dialog.vala:164
+#, c-format
+msgid "Remove option %d"
+msgstr "Forigu opcion %d"
+
+#: src/poll_session.vala:38 src/settings.vala:558
+msgid "Could not create the settings folder"
+msgstr "Ne eblis krei la agordan dosierujon"
+
+#: src/poll_session.vala:43
+msgid "Could not read the anonymous voting ID"
+msgstr "Ne eblis legi la identigilon de anonima voĉdonado"
+
+#: src/poll_session.vala:99
+msgid "Profile changed"
+msgstr "Profilo ŝanĝiĝis"
+
+#: src/poll_session.vala:101
+msgid "Poll action is no longer available"
+msgstr "Enketa ago ne plu disponeblas"
+
+#: src/poll_session.vala:116
+msgid "Invalid poll"
+msgstr "Nevalida enketo"
+
+#: src/poll_session.vala:121
+msgid "Could not send poll"
+msgstr "Ne eblis sendi enketon"
+
+#: src/poll_session.vala:125
+#, c-format
+msgid "Poll app sent as #%d, but the question could not be added: %s"
+msgstr ""
+"Enketa aplikaĵo sendita kiel n-ro %d, sed ne eblis aldoni la demandon: %s"
+
+#: src/poll_session.vala:134
+msgid "Could not identify the poll app"
+msgstr "Ne eblis identigi la enketan aplikaĵon"
+
+#: src/poll_session.vala:136
+msgid "Missing poll creator ID"
+msgstr "Mankas identigilo de la kreinto de la enketo"
+
+#: src/profile_dialog.vala:97
+msgid "Profile"
+msgstr "Profilo"
+
+#: src/profile_dialog.vala:109 src/profile_dialog.vala:1116
+msgid "Invite Code"
+msgstr "Invitkodo"
+
+#: src/profile_dialog.vala:110
+msgid "Show a contact invite QR code"
+msgstr "Montru QR-kodon por kontaktinvito"
+
+#: src/profile_dialog.vala:110
+msgid "Share your contact"
+msgstr "Kunhavigu viajn kontaktinformojn"
+
+#: src/profile_dialog.vala:113
+msgid "Share or save your vCard"
+msgstr "Kunhavigu aŭ konservu vian vCard"
+
+#: src/profile_dialog.vala:113
+msgid "Share your contact as a VCF file"
+msgstr "Kunhavigu viajn kontaktinformojn kiel VCF-dosieron"
+
+#: src/profile_dialog.vala:125 src/relay_picker.vala:236
+msgid "Relays"
+msgstr "Plusendaj serviloj"
+
+#: src/profile_dialog.vala:126
+msgid "Manage chatmail relays for this profile"
+msgstr "Administru plusendajn servilojn de Chatmail por ĉi tiu profilo"
+
+#: src/profile_dialog.vala:126
+msgid "Manage the servers used by this profile"
+msgstr "Administru la servilojn uzatajn de ĉi tiu profilo"
+
+#: src/profile_dialog.vala:129
+msgid "Add Second Device…"
+msgstr "Aldonu duan aparaton…"
+
+#: src/profile_dialog.vala:130
+msgid "Show a setup QR code for another device"
+msgstr "Montru agordan QR-kodon por alia aparato"
+
+#: src/profile_dialog.vala:131
+msgid "Use this profile on another device"
+msgstr "Uzu ĉi tiun profilon en alia aparato"
+
+#: src/profile_dialog.vala:135 src/profile_dialog.vala:524
+msgid "Blocked Contacts"
+msgstr "Blokitaj kontaktoj"
+
+#: src/profile_dialog.vala:135
+msgid "Unblock contacts, channels and mailing lists"
+msgstr "Malbloku kontaktojn, kanalojn kaj dissendolistojn"
+
+#: src/profile_dialog.vala:136
+msgid "Manage blocked contacts for this profile"
+msgstr "Administru blokitajn kontaktojn de ĉi tiu profilo"
+
+#: src/profile_dialog.vala:142
+msgid "Remove Profile…"
+msgstr "Forigu profilon…"
+
+#: src/profile_dialog.vala:143
+msgid "Remove this profile from this device"
+msgstr "Forigu ĉi tiun profilon de ĉi tiu aparato"
+
+#: src/profile_dialog.vala:143
+msgid "Remove the profile and its messages from this device"
+msgstr "Forigu la profilon kaj ĝiajn mesaĝojn de ĉi tiu aparato"
+
+#: src/profile_dialog.vala:190
+msgid "Change Profile Picture…"
+msgstr "Ŝanĝu profilbildon…"
+
+#: src/profile_dialog.vala:213
+msgid "Name"
+msgstr "Nomo"
+
+#: src/profile_dialog.vala:217
+msgid "About this profile"
+msgstr "Pri ĉi tiu profilo"
+
+#: src/profile_dialog.vala:218
+msgid "Bio"
+msgstr "Biografio"
+
+#: src/profile_dialog.vala:224
+msgid "Email"
+msgstr "Retpoŝto"
+
+#: src/profile_dialog.vala:259
+msgid "Make Default"
+msgstr "Faru defaŭlta"
+
+#: src/profile_dialog.vala:262
+msgid "Open This Profile When Parla Starts"
+msgstr "Malfermu ĉi tiun profilon ĉe lanĉo de Parla"
+
+#: src/profile_dialog.vala:277
+msgid "Read Receipts"
+msgstr "Legokonfirmoj"
+
+#: src/profile_dialog.vala:281
+msgid ""
+"Let contacts know when their messages have been read. This setting syncs to "
+"other devices using this profile."
+msgstr ""
+"Sciigu kontaktojn kiam iliaj mesaĝoj estas legitaj. Ĉi tiu agordo "
+"sinkroniĝas kun aliaj aparatoj uzantaj ĉi tiun profilon."
+
+#: src/profile_dialog.vala:300 src/profile_dialog.vala:338
+#: src/settings_dialog.vala:930 src/settings_dialog.vala:931
+#: src/settings_dialog.vala:997 src/window.vala:3843
+msgid "No active profile"
+msgstr "Neniu aktiva profilo"
+
+#: src/profile_dialog.vala:314
+msgid "Unable to read read receipt setting"
+msgstr "Ne eblas legi la agordon pri legokonfirmoj"
+
+#: src/profile_dialog.vala:329
+msgid ""
+"Contacts can see when their messages have been read. This setting syncs to "
+"other devices using this profile."
+msgstr ""
+"Kontaktoj povas vidi kiam iliaj mesaĝoj estas legitaj. Ĉi tiu agordo "
+"sinkroniĝas kun aliaj aparatoj uzantaj ĉi tiun profilon."
+
+#: src/profile_dialog.vala:330
+msgid ""
+"Read receipts are not sent. This setting syncs to other devices using this "
+"profile."
+msgstr ""
+"Legokonfirmoj ne estas sendataj. Ĉi tiu agordo sinkroniĝas kun aliaj "
+"aparatoj uzantaj ĉi tiun profilon."
+
+#: src/profile_dialog.vala:355
+msgid "Failed to save read receipt setting: "
+msgstr "Ne eblis konservi la agordon pri legokonfirmoj: "
+
+#: src/profile_dialog.vala:383
+msgid "This profile opens when Parla starts"
+msgstr "Ĉi tiu profilo malfermiĝas ĉe lanĉo de Parla"
+
+#: src/profile_dialog.vala:384
+msgid "Open this profile automatically when Parla starts"
+msgstr "Aŭtomate malfermu ĉi tiun profilon ĉe lanĉo de Parla"
+
+#: src/profile_dialog.vala:391
+msgid "Storage and Connection"
+msgstr "Konservejo kaj konekto"
+
+#: src/profile_dialog.vala:398
+msgid "Checking connection…"
+msgstr "Kontrolante konekton…"
+
+#: src/profile_dialog.vala:407
+msgid "Loading server quota…"
+msgstr "Ŝargante servilan kvoton…"
+
+#: src/profile_dialog.vala:414
+msgid "Refresh storage and connectivity"
+msgstr "Refreŝigu informojn pri konservejo kaj konekto"
+
+#: src/profile_dialog.vala:421 src/profile_dialog.vala:670
+msgid "Storage Details"
+msgstr "Detaloj de konservejo"
+
+#: src/profile_dialog.vala:422
+msgid "Show Storage by Chat"
+msgstr "Montru spacuzon laŭ babilo"
+
+#: src/profile_dialog.vala:476
+msgid "Connection details unavailable"
+msgstr "Detaloj de konekto ne disponeblas"
+
+#: src/profile_dialog.vala:483
+msgid "Connected; all background work is done"
+msgstr "Konektita, ĉiuj fonaj taskoj finiĝis"
+
+#: src/profile_dialog.vala:484
+msgid "Connected; sending or syncing messages"
+msgstr "Konektita, sendante aŭ sinkronigante mesaĝojn"
+
+#: src/profile_dialog.vala:485
+msgid "Connecting to the server"
+msgstr "Konektante al la servilo"
+
+#: src/profile_dialog.vala:486 src/window.vala:2944 src/window.vala:4697
+#: src/window.vala:4725
+msgid "Not connected"
+msgstr "Nekonektita"
+
+#: src/profile_dialog.vala:487
+msgid "Connection state unknown"
+msgstr "Nekonata stato de konekto"
+
+#: src/profile_dialog.vala:534
+msgid "No blocked contacts"
+msgstr "Neniuj blokitaj kontaktoj"
+
+#: src/profile_dialog.vala:545
+msgid "Unblock"
+msgstr "Malbloku"
+
+#: src/profile_dialog.vala:574
+msgid "Could not load blocked contacts: "
+msgstr "Ne eblis ŝargi blokitajn kontaktojn: "
+
+#: src/profile_dialog.vala:584
+msgid "this profile"
+msgstr "ĉi tiu profilo"
+
+#: src/profile_dialog.vala:587
+msgid "Remove Profile from This Device?"
+msgstr "Ĉu forigi profilon de ĉi tiu aparato?"
+
+#: src/profile_dialog.vala:588
+#, c-format
+msgid ""
+"Remove \"%s\" from this device, including its chats, contacts, downloaded "
+"attachments and keys? This does not delete the server account, backups or "
+"files saved elsewhere. Other devices and other participants keep their "
+"data.\n"
+"\n"
+"Without a backup or another device using this profile, access to it will be "
+"lost. This cannot be undone."
+msgstr ""
+"Ĉu forigi «%s» de ĉi tiu aparato kune kun ĝiaj babiloj, kontaktoj, elŝutitaj "
+"aldonaĵoj kaj ŝlosiloj? Tio ne forigos la servilan konton, sekurkopiojn aŭ "
+"dosierojn konservitajn aliloke. Aliaj aparatoj kaj aliaj partoprenantoj "
+"konservos siajn datumojn.\n"
+"\n"
+"Sen sekurkopio aŭ alia aparato uzanta ĉi tiun profilon, vi perdos aliron al "
+"ĝi. Ne eblos malfari tion."
+
+#: src/profile_dialog.vala:589
+msgid "Remove Profile"
+msgstr "Forigu profilon"
+
+#: src/profile_dialog.vala:608
+msgid "Select Avatar"
+msgstr "Elektu profilbildon"
+
+#: src/profile_dialog.vala:678
+msgid "Rescan storage usage"
+msgstr "Reskanu spacuzon"
+
+#: src/profile_dialog.vala:685
+msgid "Server Quota"
+msgstr "Servila kvoto"
+
+#: src/profile_dialog.vala:691
+msgid "Loading quota…"
+msgstr "Ŝargante kvoton…"
+
+#: src/profile_dialog.vala:694
+msgid "Local Copies"
+msgstr "Lokaj kopioj"
+
+#: src/profile_dialog.vala:702 src/profile_dialog.vala:754
+#: src/profile_dialog.vala:756
+msgid "Scanning local files…"
+msgstr "Skanante lokajn dosierojn…"
+
+#: src/profile_dialog.vala:709 src/profile_dialog.vala:715
+#: src/settings_dialog.vala:507
+msgid "Free Disk Space"
+msgstr "Libera diskospaco"
+
+#: src/profile_dialog.vala:717
+msgid "Checking free space…"
+msgstr "Kontrolante liberan spacon…"
+
+#: src/profile_dialog.vala:719
+msgid ""
+"Available on the disk holding this profile, shared with other files and apps."
+msgstr ""
+"Disponebla sur la disko de ĉi tiu profilo, komuna al aliaj dosieroj kaj "
+"aplikaĵoj."
+
+#: src/profile_dialog.vala:724
+msgid "Chats by Storage Size"
+msgstr "Babiloj laŭ spacuzo"
+
+#: src/profile_dialog.vala:726
+msgid "Preparing scan…"
+msgstr "Preparante skanadon…"
+
+#: src/profile_dialog.vala:753
+msgid "Scanning chats…"
+msgstr "Skanante babilojn…"
+
+#: src/profile_dialog.vala:791
+msgid "Server quota unavailable: "
+msgstr "Servila kvoto ne disponeblas: "
+
+#: src/profile_dialog.vala:806
+#, c-format
+msgid "Downloaded message files: %.0f%%"
+msgstr "Elŝutitaj mesaĝdosieroj: %.0f%%"
+
+#: src/profile_dialog.vala:807
+msgid "Local storage total unavailable"
+msgstr "Totala loka spacuzo ne disponeblas"
+
+#: src/profile_dialog.vala:810
+#, c-format
+msgid "%s known attachment payload"
+msgstr "%s da konataj aldonaĵaj datumoj"
+
+#: src/profile_dialog.vala:814
+msgid "No downloaded files found in chats"
+msgstr "Neniuj elŝutitaj dosieroj troviĝis en babiloj"
+
+#: src/profile_dialog.vala:815
+#, c-format
+msgid "%d chat with local or attached files"
+msgid_plural "%d chats with local or attached files"
+msgstr[0] "%d babilo kun lokaj aŭ aldonitaj dosieroj"
+msgstr[1] "%d babiloj kun lokaj aŭ aldonitaj dosieroj"
+
+#: src/profile_dialog.vala:819
+msgid "Storage scan failed: "
+msgstr "Skanado de konservejo malsukcesis: "
+
+#: src/profile_dialog.vala:820 src/profile_dialog.vala:821
+msgid "Local storage scan incomplete"
+msgstr "Skanado de loka konservejo nekompleta"
+
+#: src/profile_dialog.vala:835
+msgid "Could not load chats for storage scan"
+msgstr "Ne eblis ŝargi babilojn por skani la konservejon"
+
+#: src/profile_dialog.vala:854
+#, c-format
+msgid "Scanning %s…"
+msgstr "Skanante %s…"
+
+#: src/profile_dialog.vala:873
+#, c-format
+msgid "Chat #%d"
+msgstr "Babilo n-ro %d"
+
+#: src/profile_dialog.vala:1004
+#, c-format
+msgid "%s local · %s attached · %s · %s"
+msgstr "%s loke · %s aldonite · %s · %s"
+
+#: src/profile_dialog.vala:1007
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d dosiero"
+msgstr[1] "%d dosieroj"
+
+#: src/profile_dialog.vala:1009
+#, c-format
+msgid "%d message"
+msgid_plural "%d messages"
+msgstr[0] "%d mesaĝo"
+msgstr[1] "%d mesaĝoj"
+
+#: src/profile_dialog.vala:1030 src/ui_helpers.vala:301
+msgid "Clear Chat?"
+msgstr "Ĉu malplenigi babilon?"
+
+#: src/profile_dialog.vala:1031
+#, c-format
+msgid ""
+"Choose which messages to clear from “%s”. You can review the number of "
+"messages before deleting them."
+msgstr ""
+"Elektu kiujn mesaĝojn forigi el «%s». Vi povos kontroli la nombron de "
+"mesaĝoj antaŭ ol forigi ilin."
+
+#: src/profile_dialog.vala:1033
+msgid "Keep recent messages"
+msgstr "Konservu lastatempajn mesaĝojn"
+
+#: src/profile_dialog.vala:1037 src/profile_dialog.vala:1042
+msgid "Days to keep"
+msgstr "Nombro de konservotaj tagoj"
+
+#: src/profile_dialog.vala:1049
+msgid "Review Messages"
+msgstr "Kontrolu mesaĝojn"
+
+#: src/profile_dialog.vala:1065
+msgid "No messages match the selected age range."
+msgstr "Neniu mesaĝo kongruas kun la elektita aĝintervalo."
+
+#: src/profile_dialog.vala:1121
+msgid "Preparing invite code…"
+msgstr "Preparante invitkodon…"
+
+#: src/profile_dialog.vala:1128 src/profile_dialog.vala:1189
+msgid "Deactivate Link"
+msgstr "Malaktivigu ligilon"
+
+#: src/profile_dialog.vala:1153
+msgid "Share the invite link below."
+msgstr "Kunhavigu la suban invitligilon."
+
+#: src/profile_dialog.vala:1154
+msgid "Share this QR code or invite link to let others join."
+msgstr "Kunhavigu ĉi tiun QR-kodon aŭ invitligilon por ke aliaj aliĝu."
+
+#: src/profile_dialog.vala:1155
+msgid "Share this QR code with another user, or copy the invite link below."
+msgstr ""
+"Kunhavigu ĉi tiun QR-kodon kun alia uzanto aŭ kopiu la suban invitligilon."
+
+#: src/profile_dialog.vala:1157
+msgid "Invite link is ready, but the QR image could not be rendered: "
+msgstr "La invitligilo estas preta, sed ne eblis bildigi la QR-kodon: "
+
+#: src/profile_dialog.vala:1194
+msgid "Activate Link"
+msgstr "Aktivigu ligilon"
+
+#: src/profile_dialog.vala:1198
+msgid "This invite link is deactivated — activate it to let others join."
+msgstr "Ĉi tiu invitligilo estas malaktiva — aktivigu ĝin por ke aliaj aliĝu."
+
+#: src/profile_dialog.vala:1207
+msgid "Deactivating…"
+msgstr "Malaktivigante…"
+
+#: src/profile_dialog.vala:1207
+msgid "Activating…"
+msgstr "Aktivigante…"
+
+#: src/profile_dialog.vala:1214
+msgid "Could not update the invite link: "
+msgstr "Ne eblis ĝisdatigi la invitligilon: "
+
+#: src/profile_dialog.vala:1223
+msgid "Invite code creation failed: "
+msgstr "Kreo de invitkodo malsukcesis: "
+
+#: src/profile_dialog.vala:1240
+msgid "Add Second Device"
+msgstr "Aldonu duan aparaton"
+
+#: src/profile_dialog.vala:1245
+msgid "Preparing account…"
+msgstr "Preparante konton…"
+
+#: src/profile_dialog.vala:1247
+msgid "Copy Text"
+msgstr "Kopiu tekston"
+
+#: src/profile_dialog.vala:1281
+msgid "Scan this QR code with the second device, or copy the text below."
+msgstr "Skanu ĉi tiun QR-kodon per la dua aparato aŭ kopiu la suban tekston."
+
+#: src/profile_dialog.vala:1282
+msgid "QR text is ready, but the image could not be rendered: "
+msgstr "La teksto de la QR-kodo estas preta, sed ne eblis bildigi ĝin: "
+
+#: src/profile_dialog.vala:1286
+msgid "Second-device setup failed: "
+msgstr "Agordado de dua aparato malsukcesis: "
+
+#: src/quick_switch_dialog.vala:13
+msgid "Switch Chat"
+msgstr "Ŝanĝu babilon"
+
+#: src/quick_switch_dialog.vala:28
+msgid "Type to filter chats…"
+msgstr "Tajpu por filtri babilojn…"
+
+#: src/relay_picker.vala:15
+msgid "Default"
+msgstr "Defaŭlta"
+
+#: src/relay_picker.vala:16
+msgid "German"
+msgstr "Germana lingvo"
+
+#: src/relay_picker.vala:17
+msgid "Poland"
+msgstr "Pollando"
+
+#: src/relay_picker.vala:18 src/relay_picker.vala:19
+msgid "Italy"
+msgstr "Italio"
+
+#: src/relay_picker.vala:20 src/relay_picker.vala:31
+msgid "Falkenstein, Germany"
+msgstr "Falkenstein, Germanio"
+
+#: src/relay_picker.vala:21
+msgid "Santa Clara, USA"
+msgstr "Santa Clara, Usono"
+
+#: src/relay_picker.vala:22
+msgid "Nuremberg, Germany"
+msgstr "Nurenbergo, Germanio"
+
+#: src/relay_picker.vala:23
+msgid "Roubaix, France"
+msgstr "Roubaix, Francio"
+
+#: src/relay_picker.vala:24
+msgid "Quebec, Canada"
+msgstr "Kebekio, Kanado"
+
+#: src/relay_picker.vala:25
+msgid "Melbourne, Australia"
+msgstr "Melburno, Aŭstralio"
+
+#: src/relay_picker.vala:26
+msgid "Johannesburg, South Africa"
+msgstr "Johanesburgo, Sud-Afriko"
+
+#: src/relay_picker.vala:27
+msgid "Bangalore, India"
+msgstr "Bangaloro, Barato"
+
+#: src/relay_picker.vala:28
+msgid "Orastie, Romania"
+msgstr "Orăștie, Rumanio"
+
+#: src/relay_picker.vala:29
+msgid "Warsaw, Poland"
+msgstr "Varsovio, Pollando"
+
+#: src/relay_picker.vala:30
+msgid "Helsinki, Finland"
+msgstr "Helsinko, Finnlando"
+
+#: src/relay_picker.vala:32
+msgid "Prague, Czechia"
+msgstr "Prago, Ĉeĥio"
+
+#: src/relay_picker.vala:33
+msgid "Zug, Switzerland"
+msgstr "Zug, Svislando"
+
+#: src/relay_picker.vala:34
+msgid "Lviv, Ukraine"
+msgstr "Lvivo, Ukrainio"
+
+#: src/relay_picker.vala:35
+msgid "Iceland/Japan/Kenya/South Africa"
+msgstr "Islando/Japanio/Kenjo/Sud-Afriko"
+
+#: src/relay_picker.vala:36
+msgid "Gravelines, France"
+msgstr "Gravelines, Francio"
+
+#: src/relay_picker.vala:37
+msgid "Frankfurt, Germany"
+msgstr "Frankfurto, Germanio"
+
+#: src/relay_picker.vala:38
+msgid "Elk Grove Village, USA"
+msgstr "Elk Grove Village, Usono"
+
+#: src/relay_picker.vala:39
+msgid "Ashburn, USA"
+msgstr "Ashburn, Usono"
+
+#: src/relay_picker.vala:40
+msgid "Roon, Netherlands"
+msgstr "Roon, Nederlando"
+
+#: src/relay_picker.vala:67
+msgid "Automatic (recommended)"
+msgstr "Aŭtomata (rekomendata)"
+
+#: src/relay_picker.vala:81
+msgid "Custom server name"
+msgstr "Propra servilnomo"
+
+#: src/relay_picker.vala:98
+msgid "Discover from Contacts"
+msgstr "Trovu per kontaktoj"
+
+#: src/relay_picker.vala:102
+msgid "Scan contacts on your other profiles and add the relays they use."
+msgstr ""
+"Skanu kontaktojn en viaj aliaj profiloj kaj aldonu la plusendajn servilojn, "
+"kiujn ili uzas."
+
+#: src/relay_picker.vala:114
+msgid "Scanning…"
+msgstr "Skanante…"
+
+#: src/relay_picker.vala:122
+msgid "Failed to scan contacts: "
+msgstr "Ne eblis skani kontaktojn: "
+
+#: src/relay_picker.vala:128
+#, c-format
+msgid "Found %d new relay"
+msgid_plural "Found %d new relays"
+msgstr[0] "Troviĝis %d nova plusenda servilo"
+msgstr[1] "Troviĝis %d novaj plusendaj serviloj"
+
+#: src/relay_picker.vala:130
+msgid "No new relays"
+msgstr "Neniuj novaj plusendaj serviloj"
+
+#: src/relay_picker.vala:186
+#, c-format
+msgid "%d contact"
+msgid_plural "%d contacts"
+msgstr[0] "%d kontakto"
+msgstr[1] "%d kontaktoj"
+
+#: src/relay_picker.vala:252
+msgid ""
+"Transports configured for this profile. Add more relays to receive messages "
+"on additional addresses."
+msgstr ""
+"Transportoj agorditaj por ĉi tiu profilo. Aldonu pliajn plusendajn servilojn "
+"por ricevi mesaĝojn ĉe pliaj adresoj."
+
+#: src/relay_picker.vala:263
+msgid "No transports configured."
+msgstr "Neniuj transportoj agorditaj."
+
+#: src/relay_picker.vala:278 src/relay_picker.vala:288
+msgid "Add Relay"
+msgstr "Aldonu plusendan servilon"
+
+#: src/relay_picker.vala:319
+msgid "Failed to load transports: "
+msgstr "Ne eblis ŝargi transportojn: "
+
+#: src/relay_picker.vala:359
+msgid "Edit password and server settings"
+msgstr "Redaktu pasvorton kaj servilajn agordojn"
+
+#: src/relay_picker.vala:368
+msgid "Remove this relay"
+msgstr "Forigu ĉi tiun plusendan servilon"
+
+#: src/relay_picker.vala:387
+msgid "Remove Relay"
+msgstr "Forigu plusendan servilon"
+
+#: src/relay_picker.vala:388
+#, c-format
+msgid ""
+"Remove transport \"%s\"? The profile will no longer receive messages on this "
+"address."
+msgstr ""
+"Ĉu forigi transporton «%s»? La profilo ne plu ricevos mesaĝojn ĉe ĉi tiu "
+"adreso."
+
+#: src/relay_picker.vala:389
+msgid "Remove"
+msgstr "Forigu"
+
+#: src/relay_picker.vala:399
+msgid "Failed to remove relay: "
+msgstr "Ne eblis forigi plusendan servilon: "
+
+#: src/relay_picker.vala:416
+msgid "Failed to add relay: "
+msgstr "Ne eblis aldoni plusendan servilon: "
+
+#: src/rpc_installer.vala:211 src/rpc_installer.vala:481
+msgid "Unable to create TLS connection"
+msgstr "Ne eblas krei TLS-konekton"
+
+#: src/rpc_installer.vala:253
+#, c-format
+msgid "GitHub returned HTTP status %d"
+msgstr "GitHub resendis HTTP-staton %d"
+
+#: src/rpc_installer.vala:258 src/rpc_installer.vala:384
+msgid "GitHub response did not include a release tag"
+msgstr "La respondo de GitHub ne enhavis eldonetikedon"
+
+#: src/rpc_installer.vala:270
+msgid "Update Parla to update the bundled Chatmail Core."
+msgstr "Ĝisdatigu Parla por ĝisdatigi la inkluzivitan Chatmail Core."
+
+#: src/rpc_installer.vala:278
+msgid "No prebuilt deltachat-rpc-server is published for this platform"
+msgstr ""
+"Neniu antaŭkompilita deltachat-rpc-server estas publikigita por ĉi tiu "
+"platformo"
+
+#: src/rpc_installer.vala:307
+msgid "Could not install the server binary"
+msgstr "Ne eblis instali la plenumeblan servilan dosieron"
+
+#: src/rpc_installer.vala:328
+msgid "curl exited unsuccessfully"
+msgstr "curl finiĝis malsukcese"
+
+#: src/rpc_installer.vala:335 src/rpc_installer.vala:392
+msgid "curl is required to download"
+msgstr "Elŝutado postulas curl"
+
+#: src/rpc_installer.vala:379
+msgid "GitHub response did not include a release redirect"
+msgstr "La respondo de GitHub ne enhavis alidirekton al eldono"
+
+#: src/rpc_installer.vala:445
+#, c-format
+msgid "Could not make the server executable: %s"
+msgstr "Ne eblis igi la servilon plenumebla: %s"
+
+#: src/rpc_installer.vala:449
+#, c-format
+msgid "Installed server is not executable: %s"
+msgstr "La instalita servilo ne estas plenumebla: %s"
+
+#: src/rpc_installer.vala:459
+msgid "Too many HTTP redirects"
+msgstr "Tro da HTTP-alidirektoj"
+
+#: src/rpc_installer.vala:526
+#, c-format
+msgid "Redirect (%d) without a Location header"
+msgstr "Alidirekto (%d) sen kapo Location"
+
+#: src/rpc_installer.vala:536
+#, c-format
+msgid "Download failed with HTTP status %d"
+msgstr "Elŝuto malsukcesis kun HTTP-stato %d"
+
+#: src/rpc_installer.vala:559
+#, c-format
+msgid "Download truncated (%s of %s bytes)"
+msgstr "Elŝuto interrompita (%s el %s bajtoj)"
+
+#: src/rpc_transport.vala:51 src/rpc_transport.vala:172
+msgid "Account storage is being closed"
+msgstr "La konservejo de kontoj fermiĝas"
+
+#: src/rpc_transport.vala:106 src/rpc_transport.vala:145
+msgid "RPC server failed to start"
+msgstr "RPC-servilo ne startis"
+
+#: src/rpc_transport.vala:115 src/rpc_transport.vala:116
+msgid "RPC server pipes are unavailable"
+msgstr "Duktoj de RPC-servilo ne disponeblas"
+
+#: src/rpc_transport.vala:130
+msgid "RPC server is not responding"
+msgstr "RPC-servilo ne respondas"
+
+#: src/rpc_transport.vala:138
+msgid "RPC connection changed during startup"
+msgstr "RPC-konekto ŝanĝiĝis dum starto"
+
+#: src/rpc_transport.vala:166
+msgid "RPC client stopped"
+msgstr "RPC-kliento haltis"
+
+#: src/rpc_transport.vala:185 src/rpc_transport.vala:189
+#: src/rpc_transport.vala:192 src/rpc_transport.vala:203
+msgid "Account process stopped unexpectedly"
+msgstr "Konta procezo haltis neatendite"
+
+#: src/rpc_transport.vala:198
+msgid "Account process did not shut down cleanly"
+msgstr "Konta procezo ne finiĝis ĝuste"
+
+#: src/rpc_transport.vala:209
+msgid "The account process did not finish closing. No backup was created."
+msgstr "La konta procezo ne finfermiĝis. Neniu sekurkopio estis kreita."
+
+#. Also releases event pollers. A failed shutdown aborts the backup.
+#: src/rpc_transport.vala:215
+msgid "Account storage closed"
+msgstr "Konservejo de kontoj fermita"
+
+#: src/rpc_transport.vala:270
+msgid "RPC client not connected"
+msgstr "RPC-kliento ne konektita"
+
+#: src/rpc_transport.vala:325
+msgid "RPC server closed"
+msgstr "RPC-servilo fermita"
+
+#: src/rpc_transport.vala:354
+msgid "Unknown RPC error"
+msgstr "Nekonata RPC-eraro"
+
+#: src/rpc_transport.vala:366
+msgid "RPC read failed: "
+msgstr "Legado per RPC malsukcesis: "
+
+#. The server reads UTF-8 lines and exits on a decoding error.
+#. Fail just this call if e.g. a native path contains invalid bytes.
+#: src/rpc_transport.vala:392
+msgid "RPC request contains invalid UTF-8"
+msgstr "RPC-peto enhavas nevalidan UTF-8"
+
+#: src/rpc_transport.vala:401
+msgid "RPC writer is unavailable"
+msgstr "RPC-skribilo ne disponeblas"
+
+#: src/rpc_transport.vala:421
+msgid "RPC writer failed: "
+msgstr "RPC-skribilo malsukcesis: "
+
+#: src/rpc_transport.vala:428 src/rpc_transport.vala:456
+msgid "RPC connection changed"
+msgstr "RPC-konekto ŝanĝiĝis"
+
+#: src/rpc_transport.vala:435
+msgid "Incomplete RPC request write"
+msgstr "Nekompleta skribo de RPC-peto"
+
+#: src/rpc_transport.vala:439
+msgid "RPC write failed: "
+msgstr "Skribado per RPC malsukcesis: "
+
+#: src/search_results_view.vala:21 src/search_results_view.vala:77
+msgid "Messages in selected profile"
+msgstr "Mesaĝoj en elektita profilo"
+
+#: src/search_results_view.vala:25 src/search_results_view.vala:53
+msgid "Type to search messages"
+msgstr "Tajpu por serĉi mesaĝojn"
+
+#: src/search_results_view.vala:40
+msgid "Load more results"
+msgstr "Ŝargu pliajn rezultojn"
+
+#: src/search_results_view.vala:52
+msgid "Search failed: "
+msgstr "Serĉo malsukcesis: "
+
+#: src/search_results_view.vala:54
+msgid "No messages found"
+msgstr "Neniuj mesaĝoj trovitaj"
+
+#: src/search_results_view.vala:55
+msgid "1,000+ results · newest matches shown"
+msgstr "Pli ol 1 000 rezultoj · plej novaj trafoj montrataj"
+
+#: src/search_results_view.vala:56
+#, c-format
+msgid "%d results"
+msgstr "%d rezultoj"
+
+#: src/search_results_view.vala:84
+#, c-format
+msgid "Messages in %s"
+msgstr "Mesaĝoj en %s"
+
+#: src/search_results_view.vala:84
+msgid "selected profile"
+msgstr "elektita profilo"
+
+#: src/search_results_view.vala:163
+msgid "Archived"
+msgstr "Arkivita"
+
+#: src/search_results_view.vala:177
+msgid "Results are no longer available"
+msgstr "Rezultoj ne plu disponeblas"
+
+#: src/settings.vala:573
+#, c-format
+msgid ""
+"The restored folder was selected, but durable settings storage could not be "
+"confirmed: %s"
+msgstr ""
+"La restaŭrita dosierujo estis elektita, sed ne eblis konfirmi konstantan "
+"konservadon de agordoj: %s"
+
+#: src/settings_dialog.vala:55 src/window.vala:3680
+msgid "Settings"
+msgstr "Agordoj"
+
+#: src/settings_dialog.vala:60
+msgid "General"
+msgstr "Ĝeneralaj"
+
+#: src/settings_dialog.vala:66
+msgid "Advanced"
+msgstr "Altnivelaj"
+
+#: src/settings_dialog.vala:88
+msgid "Account Backups"
+msgstr "Sekurkopioj de kontoj"
+
+#: src/settings_dialog.vala:89
+msgid ""
+"Password-protected copies of all accounts, messages, and attachments. Save "
+"them to your computer or a USB drive."
+msgstr ""
+"Kopioj de ĉiuj kontoj, mesaĝoj kaj aldonaĵoj protektataj per pasvorto. "
+"Konservu ilin en via komputilo aŭ sur USB-disko."
+
+#: src/settings_dialog.vala:90
+msgid "Create Encrypted Backup…"
+msgstr "Kreu ĉifritan sekurkopion…"
+
+#: src/settings_dialog.vala:90
+msgid "Check Backup…"
+msgstr "Kontrolu sekurkopion…"
+
+#: src/settings_dialog.vala:90
+msgid "Restore Backup…"
+msgstr "Restaŭru sekurkopion…"
+
+#: src/settings_dialog.vala:106 src/settings_dialog.vala:110
+msgid "Appearance"
+msgstr "Aspekto"
+
+#: src/settings_dialog.vala:108 src/settings_dialog.vala:206
+msgid "System"
+msgstr "Sistema"
+
+#: src/settings_dialog.vala:108
+msgid "Light"
+msgstr "Hela"
+
+#: src/settings_dialog.vala:108
+msgid "Dark"
+msgstr "Malhela"
+
+#: src/settings_dialog.vala:110
+msgid "Use the system style or choose light or dark"
+msgstr "Uzu la sisteman stilon aŭ elektu helan aŭ malhelan stilon"
+
+#: src/settings_dialog.vala:118
+msgid "Adaptive"
+msgstr "Adaptiĝema"
+
+#: src/settings_dialog.vala:121
+msgid "Code highlighting"
+msgstr "Sintaksa emfazado"
+
+#: src/settings_dialog.vala:121
+msgid "Color scheme for code blocks in messages"
+msgstr "Kolorskemo por kodblokoj en mesaĝoj"
+
+#: src/settings_dialog.vala:126
+msgid "Bubbles"
+msgstr "Vezikoj"
+
+#: src/settings_dialog.vala:126
+msgid "Compact"
+msgstr "Kompakta"
+
+#: src/settings_dialog.vala:126
+msgid "Rows"
+msgstr "Vicoj"
+
+#: src/settings_dialog.vala:128
+msgid "Message layout"
+msgstr "Aranĝo de mesaĝoj"
+
+#: src/settings_dialog.vala:128
+msgid "Choose how messages are arranged"
+msgstr "Elektu kiel aranĝi mesaĝojn"
+
+#: src/settings_dialog.vala:134
+msgid "Other People"
+msgstr "Aliaj homoj"
+
+#: src/settings_dialog.vala:134
+msgid "Everyone"
+msgstr "Ĉiuj"
+
+#: src/settings_dialog.vala:137
+msgid "Profile pictures"
+msgstr "Profilbildoj"
+
+#: src/settings_dialog.vala:137
+msgid "Choose whose picture appears beside message bubbles"
+msgstr "Elektu kies bildo aperu apud mesaĝvezikoj"
+
+#: src/settings_dialog.vala:145
+msgid "Show profile pictures in direct chats"
+msgstr "Montru profilbildojn en rektaj babiloj"
+
+#: src/settings_dialog.vala:146
+msgid "Apply the profile picture setting to direct chats too"
+msgstr "Apliku la agordon pri profilbildoj ankaŭ al rektaj babiloj"
+
+#: src/settings_dialog.vala:159
+msgid "Message font"
+msgstr "Tiparo de mesaĝoj"
+
+#: src/settings_dialog.vala:160
+msgid "Use the system font or choose another family, style and size"
+msgstr "Uzu la sisteman tiparon aŭ elektu alian familion, stilon kaj grandon"
+
+#: src/settings_dialog.vala:164
+msgid "Choose Font"
+msgstr "Elektu tiparon"
+
+#: src/settings_dialog.vala:166 src/settings_dialog.vala:450
+msgid "Choose…"
+msgstr "Elektu…"
+
+#: src/settings_dialog.vala:167
+msgid "Choose a font family, style and size"
+msgstr "Elektu tiparfamilion, stilon kaj grandon"
+
+#: src/settings_dialog.vala:172
+msgid "Reset font settings to defaults"
+msgstr "Restarigu defaŭltajn tiparagordojn"
+
+#: src/settings_dialog.vala:183
+msgid "Accent color"
+msgstr "Akcenta koloro"
+
+#: src/settings_dialog.vala:184
+msgid "Override the system accent color"
+msgstr "Anstataŭigu la sisteman akcentan koloron"
+
+#: src/settings_dialog.vala:195
+msgid "Use system accent color"
+msgstr "Uzu la sisteman akcentan koloron"
+
+#: src/settings_dialog.vala:206
+msgid "Solid"
+msgstr "Unukolora"
+
+#: src/settings_dialog.vala:206
+msgid "Gradient"
+msgstr "Gradiento"
+
+#: src/settings_dialog.vala:209
+msgid "Background color"
+msgstr "Fona koloro"
+
+#: src/settings_dialog.vala:210
+msgid "Tint the window background with a solid color or a gradient"
+msgstr "Kolorigu la fenestran fonon per unu koloro aŭ gradiento"
+
+#: src/settings_dialog.vala:235 src/settings_dialog.vala:243
+msgid "Language"
+msgstr "Lingvo"
+
+#: src/settings_dialog.vala:244
+msgid "Choose the language used by Parla"
+msgstr "Elektu la lingvon de Parla"
+
+#: src/settings_dialog.vala:255
+msgid "Close to Change Language?"
+msgstr "Ĉu fermi por ŝanĝi lingvon?"
+
+#: src/settings_dialog.vala:256
+msgid "Close Parla, then reopen it to apply the new language."
+msgstr "Fermu Parla kaj remalfermu ĝin por uzi la novan lingvon."
+
+#: src/settings_dialog.vala:260
+msgid "Restart to Change Language?"
+msgstr "Ĉu relanĉi por ŝanĝi lingvon?"
+
+#: src/settings_dialog.vala:261
+msgid "Parla needs to restart to apply the new language."
+msgstr "Parla devas relanĉiĝi por uzi la novan lingvon."
+
+#: src/settings_dialog.vala:263 src/settings_dialog.vala:305
+msgid "Restart"
+msgstr "Relanĉu"
+
+#: src/settings_dialog.vala:281 src/settings_dialog.vala:289
+msgid "Accessibility"
+msgstr "Alirebleco"
+
+#: src/settings_dialog.vala:282
+msgid "Long press to right-click"
+msgstr "Longa premo por dekstra klako"
+
+#: src/settings_dialog.vala:283
+msgid ""
+"Hold a finger or the primary mouse button to open context menus. Enabled by "
+"default on Phosh."
+msgstr ""
+"Tenu fingron aŭ la ĉefan musbutonon premita por malfermi kuntekstajn "
+"menuojn. Defaŭlte ebligita en Phosh."
+
+#: src/settings_dialog.vala:290
+msgid "Screen Reader Support"
+msgstr "Subteno por ekranlegiloj"
+
+#: src/settings_dialog.vala:292
+msgid "Accessibility support is disabled in this build"
+msgstr "Subteno por alirebleco estas malŝaltita en ĉi tiu versio"
+
+#: src/settings_dialog.vala:296
+msgid ""
+"Allow screen readers and other assistive tools to access Parla. Requires a "
+"restart."
+msgstr ""
+"Permesu al ekranlegiloj kaj aliaj helpiloj aliri Parla. Necesas relanĉo."
+
+#: src/settings_dialog.vala:301
+msgid "Close Parla, then reopen it to apply accessibility changes"
+msgstr "Fermu Parla kaj remalfermu ĝin por apliki ŝanĝojn de alirebleco"
+
+#: src/settings_dialog.vala:304
+msgid "Restart Parla to apply accessibility changes"
+msgstr "Relanĉu Parla por apliki ŝanĝojn de alirebleco"
+
+#: src/settings_dialog.vala:320
+msgid "Reply to Message"
+msgstr "Respondu al mesaĝo"
+
+#: src/settings_dialog.vala:320
+msgid "React with ❤️"
+msgstr "Reagu per ❤️"
+
+#: src/settings_dialog.vala:320
+msgid "React with 👍"
+msgstr "Reagu per 👍"
+
+#: src/settings_dialog.vala:321
+msgid "Show Contact Details"
+msgstr "Montru detalojn de kontakto"
+
+#: src/settings_dialog.vala:321
+msgid "Show Message Menu"
+msgstr "Montru mesaĝmenuon"
+
+#: src/settings_dialog.vala:321
+msgid "Do Nothing"
+msgstr "Faru nenion"
+
+#: src/settings_dialog.vala:327
+msgid "Double-click action"
+msgstr "Ago ĉe duobla klako"
+
+#: src/settings_dialog.vala:328
+msgid "Action when a message is double-clicked or Enter is pressed on its row"
+msgstr "Ago ĉe duobla klako sur mesaĝo aŭ premo de Enen en ĝia vico"
+
+#: src/settings_dialog.vala:335
+msgid "Format Text"
+msgstr "Formatu tekston"
+
+#: src/settings_dialog.vala:335
+msgid "Hide Formatting Marks"
+msgstr "Kaŝu formatajn markojn"
+
+#: src/settings_dialog.vala:336
+msgid "Show Original Text"
+msgstr "Montru originalan tekston"
+
+#: src/settings_dialog.vala:339
+msgid "Message formatting"
+msgstr "Formatado de mesaĝoj"
+
+#: src/settings_dialog.vala:339
+msgid "Choose how Markdown formatting is displayed"
+msgstr "Elektu kiel montri Markdown-formatadon"
+
+#: src/settings_dialog.vala:346
+msgid "Send with Shift+Enter"
+msgstr "Sendu per Maj+Enen"
+
+#: src/settings_dialog.vala:347
+msgid "Enter inserts a new line; Shift+Enter sends the message"
+msgstr "Enen enmetas novan linion, Maj+Enen sendas la mesaĝon"
+
+#: src/settings_dialog.vala:352
+msgid "Use External Audio Tools"
+msgstr "Uzu eksterajn sonilojn"
+
+#: src/settings_dialog.vala:353
+msgid "Use installed audio programs for voice playback and recording"
+msgstr "Uzu instalitajn sonprogramojn por ludi kaj registri voĉon"
+
+#: src/settings_dialog.vala:362
+msgid "Keep Running in Background"
+msgstr "Daŭrigu funkciadon fone"
+
+#: src/settings_dialog.vala:364
+msgid ""
+"Closing the window keeps Parla running as a menu bar icon; the Dock icon "
+"stays visible and notifications still appear"
+msgstr ""
+"Post fermo de la fenestro Parla plu funkcias kun piktogramo en la menubreto. "
+"La piktogramo en Dock restas videbla kaj sciigoj plu aperas"
+
+#: src/settings_dialog.vala:366
+msgid ""
+"Closing the window keeps Parla running in the status bar; notifications "
+"still appear"
+msgstr ""
+"Post fermo de la fenestro Parla plu funkcias en la statobreto kaj sciigoj "
+"plu aperas"
+
+#: src/settings_dialog.vala:373
+msgid "Animate Stickers"
+msgstr "Animaciu glumarkojn"
+
+#: src/settings_dialog.vala:374
+msgid "Play stickers automatically; click a sticker to pause or resume"
+msgstr "Aŭtomate ludu glumarkojn. Klaku glumarkon por paŭzigi aŭ daŭrigi"
+
+#: src/settings_dialog.vala:384
+msgid "Never"
+msgstr "Neniam"
+
+#: src/settings_dialog.vala:385
+msgid "Unlimited"
+msgstr "Senlima"
+
+#: src/settings_dialog.vala:388
+msgid "Automatic download limit"
+msgstr "Limo por aŭtomata elŝuto"
+
+#: src/settings_dialog.vala:389
+msgid ""
+"Download attachments up to this size for all profiles; larger files can be "
+"downloaded manually"
+msgstr ""
+"Elŝutu aldonaĵojn ĝis ĉi tiu grando por ĉiuj profiloj. Pli grandajn "
+"dosierojn eblas elŝuti permane"
+
+#: src/settings_dialog.vala:399
+msgid "Voice transcription"
+msgstr "Voĉtransskribo"
+
+#: src/settings_dialog.vala:400
+msgid "Transcribe voice messages on this device with Whisper"
+msgstr "Transskribu voĉmesaĝojn en ĉi tiu aparato per Whisper"
+
+#: src/settings_dialog.vala:400
+msgid "Install Whisper to transcribe voice messages on this device"
+msgstr "Instalu Whisper por transskribi voĉmesaĝojn en ĉi tiu aparato"
+
+#: src/settings_dialog.vala:402
+msgid "Not found"
+msgstr "Ne trovita"
+
+#: src/settings_dialog.vala:410
+msgid "Open images in full screen"
+msgstr "Malfermu bildojn tutekrane"
+
+#: src/settings_dialog.vala:411
+msgid "Press Esc or q to close the image viewer"
+msgstr "Premu Esk aŭ q por fermi la bildrigardilon"
+
+#: src/settings_dialog.vala:418
+msgid "Notifications"
+msgstr "Sciigoj"
+
+#: src/settings_dialog.vala:420 src/tray_icon.vala:172 src/tray_macos.m:308
+msgid "Message Notifications"
+msgstr "Mesaĝaj sciigoj"
+
+#: src/settings_dialog.vala:421
+msgid "Show notifications for new messages when Parla is not the active window"
+msgstr ""
+"Montru sciigojn pri novaj mesaĝoj kiam Parla ne estas la aktiva fenestro"
+
+#: src/settings_dialog.vala:427
+msgid "Call Notifications"
+msgstr "Vokaj sciigoj"
+
+#: src/settings_dialog.vala:428
+msgid "Play a ringtone and show a desktop notification for incoming calls"
+msgstr "Ludu voksonon kaj montru labortablan sciigon por envenantaj vokoj"
+
+#: src/settings_dialog.vala:434
+msgid "Show Message Content"
+msgstr "Montru mesaĝenhavon"
+
+#: src/settings_dialog.vala:435
+msgid "Include message text and attachment names in notifications"
+msgstr "Inkluzivu mesaĝtekston kaj nomojn de aldonaĵoj en sciigoj"
+
+#: src/settings_dialog.vala:441
+msgid "Chatmail Core"
+msgstr "Chatmail Core"
+
+#: src/settings_dialog.vala:443
+msgid "Custom"
+msgstr "Propra"
+
+#: src/settings_dialog.vala:444
+msgid "Source"
+msgstr "Fonto"
+
+#: src/settings_dialog.vala:451 src/settings_dialog.vala:1074
+msgid "Choose a Chatmail Core binary"
+msgstr "Elektu plenumeblan dosieron de Chatmail Core"
+
+#: src/settings_dialog.vala:455
+msgid "Check for Updates"
+msgstr "Serĉu ĝisdatigojn"
+
+#: src/settings_dialog.vala:456
+msgid "Check for a new Chatmail Core version"
+msgstr "Serĉu novan version de Chatmail Core"
+
+#: src/settings_dialog.vala:457
+msgid "Check"
+msgstr "Kontrolu"
+
+#: src/settings_dialog.vala:458
+msgid "Check for the latest Chatmail Core release"
+msgstr "Serĉu la plej novan eldonon de Chatmail Core"
+
+#: src/settings_dialog.vala:465
+msgid "Check for Updates on Startup"
+msgstr "Serĉu ĝisdatigojn ĉe lanĉo"
+
+#: src/settings_dialog.vala:466
+msgid "Notify when a newer Parla or Chatmail Core version is available"
+msgstr "Sciigu kiam pli nova versio de Parla aŭ Chatmail Core disponeblas"
+
+#: src/settings_dialog.vala:473
+msgid "Startup update checks are managed by your installation"
+msgstr "Via instalaĵo administras serĉadon de ĝisdatigoj ĉe lanĉo"
+
+#: src/settings_dialog.vala:483
+msgid "Profile Storage Folder"
+msgstr "Konservejo de profiloj"
+
+#: src/settings_dialog.vala:487
+msgid "Choose a different folder"
+msgstr "Elektu alian dosierujon"
+
+#: src/settings_dialog.vala:494
+msgid "Use the default folder"
+msgstr "Uzu la defaŭltan dosierujon"
+
+#: src/settings_dialog.vala:508
+msgid "Check Free Space on Startup"
+msgstr "Kontrolu liberan spacon ĉe lanĉo"
+
+#: src/settings_dialog.vala:509
+msgid "Warn when the disk holding your messages is running low"
+msgstr "Avertu kiam restas malmulte da spaco sur la disko de viaj mesaĝoj"
+
+#: src/settings_dialog.vala:513
+msgid "Warn Below (GB)"
+msgstr "Avertu sub (GB)"
+
+#: src/settings_dialog.vala:514
+msgid "Open Storage Details from the warning to free up space"
+msgstr "Malfermu «Detaloj de konservejo» el la averto por liberigi spacon"
+
+#: src/settings_dialog.vala:525
+msgid "Network"
+msgstr "Reto"
+
+#: src/settings_dialog.vala:528
+msgid "Use Proxy"
+msgstr "Uzu prokurilon"
+
+#: src/settings_dialog.vala:529
+msgid "Route this profile through the configured proxy"
+msgstr "Direktu la trafikon de ĉi tiu profilo tra la agordita prokurilo"
+
+#: src/settings_dialog.vala:537
+msgid "Proxy URL"
+msgstr "Retadreso de prokurilo"
+
+#: src/settings_dialog.vala:538 src/settings_dialog.vala:952
+msgid "socks5://, http://, https://, or ss://"
+msgstr "socks5://, http://, https:// aŭ ss://"
+
+#: src/settings_dialog.vala:557 src/settings_dialog.vala:559
+#: src/settings_dialog.vala:1354
+msgid "Reset Settings"
+msgstr "Restarigu agordojn"
+
+#: src/settings_dialog.vala:560
+msgid ""
+"Restore Parla’s preferences and close the app; profiles and messages are kept"
+msgstr ""
+"Restarigu la agordojn de Parla kaj fermu la aplikaĵon. Profiloj kaj mesaĝoj "
+"restos konservitaj"
+
+#: src/settings_dialog.vala:561
+msgid "Reset…"
+msgstr "Restarigu…"
+
+#: src/settings_dialog.vala:564
+msgid "Reset Settings and Close Parla"
+msgstr "Restarigu agordojn kaj fermu Parla"
+
+#: src/settings_dialog.vala:574 src/settings_dialog.vala:578
+#: src/settings_dialog.vala:589
+msgid "In-Chat Apps"
+msgstr "Enbabilaj aplikaĵoj"
+
+#: src/settings_dialog.vala:579
+msgid "In-chat apps are unavailable in this version of Parla"
+msgstr "Enbabilaj aplikaĵoj ne disponeblas en ĉi tiu versio de Parla"
+
+#: src/settings_dialog.vala:580
+msgid "Unavailable"
+msgstr "Nedisponebla"
+
+#: src/settings_dialog.vala:590
+msgid "Open interactive apps shared in chats (Webxdc, experimental)"
+msgstr ""
+"Malfermu interagajn aplikaĵojn kunhavigitajn en babiloj (Webxdc, "
+"eksperimenta)"
+
+#: src/settings_dialog.vala:595
+msgid "Follow the Current Chat"
+msgstr "Sekvu la nunan babilon"
+
+#: src/settings_dialog.vala:596
+msgid "Hide app windows when switching to another chat"
+msgstr "Kaŝu aplikaĵajn fenestrojn ĉe ŝanĝo al alia babilo"
+
+#: src/settings_dialog.vala:601
+msgid "Realtime Channels"
+msgstr "Realtempaj kanaloj"
+
+#: src/settings_dialog.vala:602
+msgid "Let apps exchange live data with other participants in the chat"
+msgstr ""
+"Permesu al aplikaĵoj interŝanĝi datumojn realtempe kun aliaj partoprenantoj "
+"en la babilo"
+
+#: src/settings_dialog.vala:607
+msgid "Internet Access"
+msgstr "Interreta aliro"
+
+#: src/settings_dialog.vala:608
+msgid ""
+"Allow apps to contact websites, which can reveal your IP address and app data"
+msgstr ""
+"Permesu al aplikaĵoj kontakti retejojn, kio povas malkaŝi vian IP-adreson "
+"kaj aplikaĵajn datumojn"
+
+#: src/settings_dialog.vala:613
+msgid "WebAssembly"
+msgstr "WebAssembly"
+
+#: src/settings_dialog.vala:614
+msgid "Allow apps to compile and run WebAssembly"
+msgstr "Permesu al aplikaĵoj kompili kaj ruli WebAssembly"
+
+#: src/settings_dialog.vala:619
+msgid "WebGL"
+msgstr "WebGL"
+
+#: src/settings_dialog.vala:621
+msgid "macOS may still allow 3D graphics when this is turned off"
+msgstr "macOS eble plu permesos tridimensiajn grafikaĵojn post malŝalto"
+
+#: src/settings_dialog.vala:622
+msgid "Allow apps to access accelerated 3D graphics"
+msgstr "Permesu al aplikaĵoj uzi akcelitajn tridimensiajn grafikaĵojn"
+
+#: src/settings_dialog.vala:629
+msgid "Hardware Acceleration"
+msgstr "Aparatara akcelo"
+
+#: src/settings_dialog.vala:630
+msgid "Use the graphics processor to display apps"
+msgstr "Uzu la grafikan procesoron por montri aplikaĵojn"
+
+#: src/settings_dialog.vala:637
+msgid "Developer Tools"
+msgstr "Programistaj iloj"
+
+#: src/settings_dialog.vala:638
+msgid "Open the browser inspector and JavaScript console when apps start"
+msgstr ""
+"Malfermu la retumilan inspektilon kaj la konzolon de JavaScript ĉe lanĉo de "
+"aplikaĵoj"
+
+#: src/settings_dialog.vala:644
+msgid "Restrict App Permissions"
+msgstr "Limigu permesojn de aplikaĵoj"
+
+#: src/settings_dialog.vala:645
+msgid ""
+"Turn off realtime channels, internet access, advanced graphics, WebAssembly, "
+"and developer tools; running apps will close"
+msgstr ""
+"Malŝaltu realtempajn kanalojn, interretan aliron, altnivelajn grafikaĵojn, "
+"WebAssembly kaj programistajn ilojn. Rulantaj aplikaĵoj fermiĝos"
+
+#: src/settings_dialog.vala:646
+msgid "Restrict"
+msgstr "Limigu"
+
+#: src/settings_dialog.vala:665
+msgid "In-chat app permissions restricted"
+msgstr "Permesoj de enbabilaj aplikaĵoj limigitaj"
+
+#: src/settings_dialog.vala:676
+msgid "Link Previews"
+msgstr "Antaŭrigardoj de ligiloj"
+
+#: src/settings_dialog.vala:677
+msgid ""
+"Attach a preview image when pasting a link. Parla contacts the website from "
+"this device; previews can be removed before sending"
+msgstr ""
+"Aldonu antaŭrigardan bildon ĉe algluo de ligilo. Parla kontaktas la retejon "
+"de ĉi tiu aparato. Antaŭ sendo vi povas forigi antaŭrigardojn"
+
+#: src/settings_dialog.vala:682
+msgid "Remove Link Tracking"
+msgstr "Forigu spuradon el ligiloj"
+
+#: src/settings_dialog.vala:683
+msgid "Remove known tracking information from pasted links"
+msgstr "Forigu konatajn spurajn informojn el algluitaj ligiloj"
+
+#: src/settings_dialog.vala:691
+msgid "Use a Custom Filter List"
+msgstr "Uzu propran filtrilliston"
+
+#: src/settings_dialog.vala:692
+msgid ""
+"Replace the built-in rules with a uBlock Origin or AdGuard list that "
+"supports $removeparam. The list is downloaded through the active profile and "
+"refreshed automatically"
+msgstr ""
+"Anstataŭigu la enkonstruitajn regulojn per listo de uBlock Origin aŭ AdGuard "
+"kiu subtenas $removeparam. La listo estas elŝutata per la aktiva profilo kaj "
+"aŭtomate ĝisdatigata"
+
+#: src/settings_dialog.vala:697
+msgid "Filter list address"
+msgstr "Adreso de filtrillisto"
+
+#: src/settings_dialog.vala:701
+msgid "Set Address…"
+msgstr "Agordu adreson…"
+
+#: src/settings_dialog.vala:710
+msgid "Download the list again"
+msgstr "Elŝutu la liston denove"
+
+#: src/settings_dialog.vala:744
+msgid "No list configured"
+msgstr "Neniu listo agordita"
+
+#: src/settings_dialog.vala:753
+msgid "Not downloaded yet"
+msgstr "Ankoraŭ ne elŝutita"
+
+#: src/settings_dialog.vala:755
+#, c-format
+msgid "%d rules"
+msgstr "%d reguloj"
+
+#: src/settings_dialog.vala:757
+#, c-format
+msgid ", version %s"
+msgstr ", versio %s"
+
+#: src/settings_dialog.vala:760
+#, c-format
+msgid ", updated %s"
+msgstr ", ĝisdatigita %s"
+
+#: src/settings_dialog.vala:770
+msgid "Filter List URL"
+msgstr "Retadreso de filtrillisto"
+
+#: src/settings_dialog.vala:771
+msgid ""
+"Address of a uBlock Origin or AdGuard filter list with $removeparam rules, "
+"for example the AdGuard URL Tracking filter."
+msgstr ""
+"Adreso de filtrillisto de uBlock Origin aŭ AdGuard kun reguloj $removeparam, "
+"ekzemple la filtrilo URL Tracking de AdGuard."
+
+#: src/settings_dialog.vala:773
+msgid "Download"
+msgstr "Elŝutu"
+
+#: src/settings_dialog.vala:779
+msgid "The filter list URL must start with http(s)://"
+msgstr "La retadreso de la filtrillisto devas komenciĝi per http(s)://"
+
+#: src/settings_dialog.vala:800
+#, c-format
+msgid "Filter list updated: %d rules"
+msgstr "Filtrillisto ĝisdatigita: %d reguloj"
+
+#: src/settings_dialog.vala:801
+msgid "Filter list updated"
+msgstr "Filtrillisto ĝisdatigita"
+
+#: src/settings_dialog.vala:903
+msgid "System default"
+msgstr "Sistema defaŭlto"
+
+#: src/settings_dialog.vala:950 src/settings_dialog.vala:1043
+msgid "Enabled for current profile"
+msgstr "Ebligita por la nuna profilo"
+
+#: src/settings_dialog.vala:951 src/settings_dialog.vala:1044
+msgid "Disabled for current profile"
+msgstr "Malebligita por la nuna profilo"
+
+#: src/settings_dialog.vala:955
+msgid "Unable to read proxy settings"
+msgstr "Ne eblas legi agordojn de prokurilo"
+
+#: src/settings_dialog.vala:982
+msgid "Invalid proxy URL: "
+msgstr "Nevalida retadreso de prokurilo: "
+
+#: src/settings_dialog.vala:987
+#, c-format
+msgid ""
+"Invalid proxy URL: %s\n"
+"%s"
+msgstr ""
+"Nevalida retadreso de prokurilo: %s\n"
+"%s"
+
+#: src/settings_dialog.vala:1009
+msgid "Enter a proxy URL before enabling the proxy."
+msgstr "Enigu retadreson de prokurilo antaŭ ol ebligi la prokurilon."
+
+#: src/settings_dialog.vala:1048
+msgid "Proxy settings saved"
+msgstr "Agordoj de prokurilo konservitaj"
+
+#: src/settings_dialog.vala:1050
+msgid "Failed to save proxy settings: "
+msgstr "Ne eblis konservi agordojn de prokurilo: "
+
+#: src/settings_dialog.vala:1073
+msgid "No custom binary selected"
+msgstr "Neniu propra plenumebla dosiero elektita"
+
+#: src/settings_dialog.vala:1076
+msgid "Custom path is not executable"
+msgstr "La propra dosierindiko ne kondukas al plenumebla dosiero"
+
+#: src/settings_dialog.vala:1079 src/settings_dialog.vala:1086
+msgid "Checking version…"
+msgstr "Kontrolante version…"
+
+#: src/settings_dialog.vala:1087
+msgid "Chatmail Core not found"
+msgstr "Chatmail Core ne trovita"
+
+#: src/settings_dialog.vala:1089
+msgid "Install Chatmail Core or choose a custom binary"
+msgstr "Instalu Chatmail Core aŭ elektu propran plenumeblan dosieron"
+
+#: src/settings_dialog.vala:1127 src/settings_dialog.vala:1131
+msgid "Unable to read version"
+msgstr "Ne eblas legi version"
+
+#: src/settings_dialog.vala:1139 src/webxdc.vala:394 src/window.vala:4683
+#: src/window.vala:4701
+msgid "Dismiss"
+msgstr "Fermu"
+
+#: src/settings_dialog.vala:1152
+msgid "Checking for updates…"
+msgstr "Serĉante ĝisdatigojn…"
+
+#: src/settings_dialog.vala:1159
+msgid "Could not parse the latest Chatmail Core version"
+msgstr "Ne eblis analizi la plej novan version de Chatmail Core"
+
+#: src/settings_dialog.vala:1164
+#, c-format
+msgid "Chatmail Core is up to date: %s"
+msgstr "Chatmail Core estas ĝisdata: %s"
+
+#. Parla doesn't control the active binary, so it can't
+#. overwrite it — point at the release instead.
+#: src/settings_dialog.vala:1178 src/settings_dialog.vala:1187
+#: src/settings_dialog.vala:1200
+msgid "Update Available"
+msgstr "Ĝisdatigo disponeblas"
+
+#: src/settings_dialog.vala:1179
+#, c-format
+msgid ""
+"Chatmail Core %s is available. Parla doesn't manage the active binary, so "
+"open its release page to update it manually."
+msgstr ""
+"Chatmail Core %s disponeblas. Parla ne administras la uzatan plenumeblan "
+"dosieron. Malfermu la eldonpaĝon por ĝisdatigi ĝin permane."
+
+#: src/settings_dialog.vala:1180 src/settings_dialog.vala:1189
+msgid "View Release"
+msgstr "Vidu eldonon"
+
+#: src/settings_dialog.vala:1188
+#, c-format
+msgid ""
+"Chatmail Core %s is available, but no prebuilt binary exists for this "
+"platform."
+msgstr ""
+"Chatmail Core %s disponeblas, sed mankas antaŭkompilita dosiero por ĉi tiu "
+"platformo."
+
+#: src/settings_dialog.vala:1196
+#, c-format
+msgid "Chatmail Core %s is available to install."
+msgstr "Chatmail Core %s estas instalebla."
+
+#: src/settings_dialog.vala:1197
+#, c-format
+msgid "Chatmail Core %s is available (installed: %s)."
+msgstr "Chatmail Core %s disponeblas (instalita: %s)."
+
+#: src/settings_dialog.vala:1201
+msgid "Install"
+msgstr "Instalu"
+
+#: src/settings_dialog.vala:1201 src/window.vala:1833
+msgid "Update"
+msgstr "Ĝisdatigu"
+
+#: src/settings_dialog.vala:1206
+msgid "Update check failed: "
+msgstr "Serĉo de ĝisdatigoj malsukcesis: "
+
+#: src/settings_dialog.vala:1230
+msgid "Chatmail Core source saved"
+msgstr "Fonto de Chatmail Core konservita"
+
+#: src/settings_dialog.vala:1237
+msgid "Locate a Chatmail Core binary"
+msgstr "Trovu plenumeblan dosieron de Chatmail Core"
+
+#: src/settings_dialog.vala:1252
+msgid "Chatmail Core binary saved"
+msgstr "Plenumebla dosiero de Chatmail Core konservita"
+
+#: src/settings_dialog.vala:1255
+msgid "Selected file is not an executable binary."
+msgstr "La elektita dosiero ne estas plenumebla programo."
+
+#: src/settings_dialog.vala:1269
+msgid ""
+"Changing this folder switches the profiles Parla opens; existing data is not "
+"moved"
+msgstr ""
+"Ŝanĝo de ĉi tiu dosierujo ŝanĝas kiujn profilojn Parla malfermas. "
+"Ekzistantaj datumoj ne translokiĝas"
+
+#: src/settings_dialog.vala:1276
+msgid "Choose Profile Storage Folder"
+msgstr "Elektu konservejon de profiloj"
+
+#: src/settings_dialog.vala:1291
+msgid "Profile storage folder changed"
+msgstr "Konservejo de profiloj ŝanĝita"
+
+#: src/settings_dialog.vala:1316
+#, c-format
+msgid "Downloading… %.0f%%"
+msgstr "Elŝutante… %.0f%%"
+
+#: src/settings_dialog.vala:1319
+#, c-format
+msgid "Downloading… %.1f MB"
+msgstr "Elŝutante… %.1f MB"
+
+#: src/settings_dialog.vala:1332
+msgid "Chatmail Core installed"
+msgstr "Chatmail Core instalita"
+
+#: src/settings_dialog.vala:1336 src/window.vala:1757 src/window.vala:1795
+msgid "Download failed: "
+msgstr "Elŝuto malsukcesis: "
+
+#: src/settings_dialog.vala:1349 src/window.vala:1822
+msgid "Unable to open download page: "
+msgstr "Ne eblas malfermi elŝutpaĝon: "
+
+#: src/settings_dialog.vala:1355
+msgid ""
+"Restore Parla’s preferences and close the app? Profiles and messages are "
+"kept. If a custom profile storage folder is in use, select it again after "
+"restarting."
+msgstr ""
+"Ĉu restarigi la agordojn de Parla kaj fermi la aplikaĵon? Profiloj kaj "
+"mesaĝoj restos konservitaj. Se vi uzas propran konservejon de profiloj, "
+"elektu ĝin denove post relanĉo."
+
+#: src/settings_dialog.vala:1356
+msgid "Reset and Close"
+msgstr "Restarigu kaj fermu"
+
+#: src/sticker_manager_dialog.vala:39
+msgid "Create a new sticker pack"
+msgstr "Kreu novan glumarkaron"
+
+#: src/sticker_manager_dialog.vala:57
+msgid "Rename the selected pack"
+msgstr "Alinomu la elektitan aron"
+
+#: src/sticker_manager_dialog.vala:64
+msgid "Delete the selected pack and all of its stickers"
+msgstr "Forigu la elektitan aron kaj ĉiujn ĝiajn glumarkojn"
+
+#: src/sticker_manager_dialog.vala:69
+msgid "Import Sticker…"
+msgstr "Importu glumarkon…"
+
+#: src/sticker_manager_dialog.vala:116
+msgid "Select a Sticker for the Pack"
+msgstr "Elektu glumarkon por la aro"
+
+#: src/sticker_manager_dialog.vala:122
+msgid "Select a supported image or TGS sticker."
+msgstr "Elektu subtenatan bildon aŭ TGS-glumarkon."
+
+#: src/sticker_manager_dialog.vala:124
+msgid "Select a supported image."
+msgstr "Elektu subtenatan bildon."
+
+#: src/sticker_manager_dialog.vala:137 src/sticker_manager_dialog.vala:203
+msgid "Could not add sticker: "
+msgstr "Ne eblis aldoni glumarkon: "
+
+#: src/sticker_manager_dialog.vala:144
+msgid "New Sticker Pack"
+msgstr "Nova glumarkaro"
+
+#: src/sticker_manager_dialog.vala:145
+msgid "Name for the new sticker pack."
+msgstr "Nomo por la nova glumarkaro."
+
+#: src/sticker_manager_dialog.vala:145
+msgid "Pack name"
+msgstr "Nomo de aro"
+
+#: src/sticker_manager_dialog.vala:160
+msgid "Add Sticker"
+msgstr "Aldonu glumarkon"
+
+#: src/sticker_manager_dialog.vala:161
+msgid "Choose a sticker pack."
+msgstr "Elektu glumarkaron."
+
+#: src/sticker_manager_dialog.vala:163 src/window.vala:3884
+msgid "Add"
+msgstr "Aldonu"
+
+#: src/sticker_manager_dialog.vala:170
+msgid "New pack…"
+msgstr "Nova aro…"
+
+#: src/sticker_manager_dialog.vala:175
+msgid "New pack name"
+msgstr "Nomo de nova aro"
+
+#: src/sticker_manager_dialog.vala:196
+msgid "Enter a name for the new sticker pack"
+msgstr "Enigu nomon por la nova glumarkaro"
+
+#: src/sticker_manager_dialog.vala:215
+msgid "TGS stickers are not supported in this build."
+msgstr "Ĉi tiu versio ne subtenas TGS-glumarkojn."
+
+#: src/sticker_manager_dialog.vala:219
+#, c-format
+msgid "Sticker added to \"%s\""
+msgstr "Glumarko aldonita al «%s»"
+
+#: src/sticker_manager_dialog.vala:220 src/sticker_manager_dialog.vala:370
+#, c-format
+msgid "Sticker is already in \"%s\""
+msgstr "Glumarko jam estas en «%s»"
+
+#: src/sticker_manager_dialog.vala:275
+msgid "No sticker packs yet. Import an image to create one."
+msgstr "Ankoraŭ neniuj glumarkaroj. Importu bildon por krei aron."
+
+#: src/sticker_manager_dialog.vala:280
+msgid "This pack has no stickers yet."
+msgstr "Ĉi tiu aro ankoraŭ ne havas glumarkojn."
+
+#: src/sticker_manager_dialog.vala:305
+msgid "Emoji associated with this sticker"
+msgstr "Emoĝio ligita al ĉi tiu glumarko"
+
+#: src/sticker_manager_dialog.vala:335
+msgid "Could not set emoji: "
+msgstr "Ne eblis agordi emoĝion: "
+
+#: src/sticker_manager_dialog.vala:349
+msgid "Copy File Path"
+msgstr "Kopiu dosierindikon"
+
+#: src/sticker_manager_dialog.vala:353
+msgid "File path copied"
+msgstr "Dosierindiko kopiita"
+
+#: src/sticker_manager_dialog.vala:364
+#, c-format
+msgid "Move to \"%s\""
+msgstr "Movu al «%s»"
+
+#: src/sticker_manager_dialog.vala:369
+#, c-format
+msgid "Sticker moved to \"%s\""
+msgstr "Glumarko movita al «%s»"
+
+#: src/sticker_manager_dialog.vala:373
+msgid "Could not move sticker: "
+msgstr "Ne eblis movi glumarkon: "
+
+#: src/sticker_manager_dialog.vala:392
+msgid "Delete Sticker?"
+msgstr "Ĉu forigi glumarkon?"
+
+#: src/sticker_manager_dialog.vala:393
+#, c-format
+msgid "Delete this sticker from \"%s\"? This cannot be undone."
+msgstr "Ĉu forigi ĉi tiun glumarkon el «%s»? Ne eblos malfari tion."
+
+#: src/sticker_manager_dialog.vala:395
+msgid "Delete"
+msgstr "Forigu"
+
+#: src/sticker_manager_dialog.vala:404
+msgid "Rename Sticker Pack"
+msgstr "Alinomu glumarkaron"
+
+#: src/sticker_manager_dialog.vala:405
+#, c-format
+msgid "New name for the pack \"%s\"."
+msgstr "Nova nomo por la aro «%s»."
+
+#: src/sticker_manager_dialog.vala:405
+msgid "Rename"
+msgstr "Alinomu"
+
+#: src/sticker_manager_dialog.vala:412
+msgid "Could not rename pack: "
+msgstr "Ne eblis alinomi aron: "
+
+#: src/sticker_manager_dialog.vala:433
+msgid "Delete Sticker Pack?"
+msgstr "Ĉu forigi glumarkaron?"
+
+#: src/sticker_manager_dialog.vala:434
+#, c-format
+msgid "Delete the pack \"%s\" and all of its stickers? This cannot be undone."
+msgstr ""
+"Ĉu forigi la aron «%s» kaj ĉiujn ĝiajn glumarkojn? Ne eblos malfari tion."
+
+#: src/sticker_manager_dialog.vala:436
+msgid "Delete Pack"
+msgstr "Forigu aron"
+
+#: src/sticker_picker.vala:66
+msgid ""
+"No stickers yet. Import an image from the Stickers menu or save an image as "
+"a sticker from a chat."
+msgstr ""
+"Ankoraŭ neniuj glumarkoj. Importu bildon per la menuo «Glumarkoj» aŭ "
+"konservu bildon el babilo kiel glumarkon."
+
+#: src/sticker_picker.vala:149
+msgid "All stickers"
+msgstr "Ĉiuj glumarkoj"
+
+#: src/sticker_store.vala:110
+msgid "Select a regular sticker file"
+msgstr "Elektu ordinaran glumarkan dosieron"
+
+#: src/sticker_store.vala:181
+#, c-format
+msgid "Could not rename %s"
+msgstr "Ne eblis alinomi %s"
+
+#: src/storage_quota.vala:40
+#, c-format
+msgid "%s free of %s"
+msgstr "%s liberaj el %s"
+
+#: src/storage_quota.vala:41
+msgid "Free disk space unavailable"
+msgstr "Informoj pri libera diskospaco ne disponeblas"
+
+#: src/storage_quota.vala:66
+#, c-format
+msgid "%s downloaded message files · local profile total unavailable"
+msgstr ""
+"%s da elŝutitaj mesaĝdosieroj · totala loka spacuzo de profilo ne disponeblas"
+
+#: src/storage_quota.vala:69
+#, c-format
+msgid "%s profile and other data · %s downloaded message files · %s total"
+msgstr ""
+"%s da profilaj kaj aliaj datumoj · %s da elŝutitaj mesaĝdosieroj · %s entute"
+
+#: src/storage_quota.vala:136
+msgid "Server quota has not been reported yet."
+msgstr "La servila kvoto ankoraŭ ne estas raportita."
+
+#: src/storage_quota.vala:137
+#, c-format
+msgid "%s used · %s left of %s"
+msgstr "%s uzataj · %s restas el %s"
+
+#: src/touch_text_menu.vala:55
+msgid "Cut"
+msgstr "Eltondu"
+
+#: src/touch_text_menu.vala:57
+msgid "Copy"
+msgstr "Kopiu"
+
+#: src/touch_text_menu.vala:59
+msgid "Paste"
+msgstr "Algluu"
+
+#: src/touch_text_menu.vala:60
+msgid "Select All"
+msgstr "Elektu ĉion"
+
+#: src/tray_icon.vala:171
+msgid "Minimize to tray"
+msgstr "Minimumigu al la sistempleto"
+
+#: src/tray_icon.vala:171 src/tray_macos.m:279
+msgid "Show Parla"
+msgstr "Montru Parla"
+
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Online"
+msgstr "Konektiĝu"
+
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Offline"
+msgstr "Malkonektiĝu"
+
+#: src/tray_icon.vala:174 src/window.vala:3684
+msgid "Quit"
+msgstr "Ĉesu"
+
+#: src/tray_macos.m:279
+msgid "Hide Parla"
+msgstr "Kaŝu Parla"
+
+#: src/tray_macos.m:325
+msgid "Quit Parla"
+msgstr "Fermu Parla"
+
+#: src/video_player.vala:100 src/video_macos.m:92
+msgid "Could not play video"
+msgstr "Ne eblis ludi videon"
+
+#: src/video_player.vala:152
+msgid "Save video"
+msgstr "Konservu videon"
+
+#: src/webxdc.vala:361
+msgid "Webxdc app error"
+msgstr "Eraro de aplikaĵo de Webxdc"
+
+#: src/webxdc.vala:362
+msgid "This Webxdc app could not start"
+msgstr "Ĉi tiu aplikaĵo de Webxdc ne povis starti"
+
+#: src/webxdc.vala:378
+msgid "Enable Web developer tools in Settings → Advanced for full diagnostics."
+msgstr ""
+"Ebligu retprogramistajn ilojn en Agordoj → Altnivelaj por plena diagnozo."
+
+#: src/webxdc.vala:392
+msgid "This Webxdc app encountered an error"
+msgstr "Ĉi tiu aplikaĵo de Webxdc renkontis eraron"
+
+#: src/webxdc.vala:393
+msgid "Unknown JavaScript error"
+msgstr "Nekonata eraro de JavaScript"
+
+#: src/webxdc.vala:396
+msgid "Unhandled promise rejection: "
+msgstr "Netraktita malakcepto de promeso: "
+
+#: src/webxdc_bar.vala:119
+msgid "Webxdc app"
+msgstr "Aplikaĵo de Webxdc"
+
+#: src/webxdc_bar.vala:133
+msgid "Raise app window"
+msgstr "Malfonigu aplikaĵan fenestron"
+
+#: src/webxdc_bar.vala:138
+msgid "Minimize or restore app window"
+msgstr "Minimumigu aŭ restarigu aplikaĵan fenestron"
+
+#: src/webxdc_bar.vala:145 src/webxdc_bar.vala:191
+msgid "Stop app"
+msgstr "Haltigu aplikaĵon"
+
+#: src/webxdc_bar.vala:166
+msgid "View in conversation"
+msgstr "Vidu en konversacio"
+
+#: src/webxdc_bar.vala:176
+msgid "Save to disk…"
+msgstr "Konservu sur diskon…"
+
+#: src/webxdc_manager_dialog.vala:70
+msgid "Search apps…"
+msgstr "Serĉu aplikaĵojn…"
+
+#: src/webxdc_manager_dialog.vala:93
+msgid "No Apps Yet"
+msgstr "Ankoraŭ neniuj aplikaĵoj"
+
+#: src/webxdc_manager_dialog.vala:94
+msgid "Webxdc apps shared in any chat of any profile will appear here"
+msgstr ""
+"Aplikaĵoj de Webxdc kunhavigitaj en iu ajn babilo de iu ajn profilo aperos "
+"ĉi tie"
+
+#: src/webxdc_manager_dialog.vala:172
+#, c-format
+msgid "Profile %d"
+msgstr "Profilo %d"
+
+#: src/webxdc_manager_dialog.vala:246
+#, c-format
+msgid "Chat %d"
+msgstr "Babilo %d"
+
+#: src/webxdc_manager_dialog.vala:334
+msgid "Me"
+msgstr "Mi"
+
+#: src/webxdc_manager_dialog.vala:407
+msgid "Remove from favorites"
+msgstr "Forigu el ŝatataj"
+
+#: src/webxdc_manager_dialog.vala:407
+msgid "Add to favorites"
+msgstr "Aldonu al ŝatataj"
+
+#: src/webxdc_manager_dialog.vala:437
+msgid "No apps match the search"
+msgstr "Neniu aplikaĵo kongruas kun la serĉo"
+
+#: src/webxdc_manager_dialog.vala:451
+#, c-format
+msgid "%u chat"
+msgid_plural "%u chats"
+msgstr[0] "%u babilo"
+msgstr[1] "%u babiloj"
+
+#: src/webxdc_manager_dialog.vala:526
+#, c-format
+msgid "Shared by %s"
+msgstr "Kunhavigita de %s"
+
+#: src/webxdc_manager_dialog.vala:528
+#, c-format
+msgid "First seen %s"
+msgstr "Unue vidita %s"
+
+#: src/webxdc_manager_dialog.vala:532
+msgid "Requests internet access"
+msgstr "Petas interretan aliron"
+
+#: src/webxdc_manager_dialog.vala:549
+msgid "Post to Current Chat"
+msgstr "Afiŝu en nuna babilo"
+
+#: src/webxdc_manager_dialog.vala:557
+msgid "Run"
+msgstr "Rulu"
+
+#: src/webxdc_manager_dialog.vala:563
+msgid "New Chat…"
+msgstr "Nova babilo…"
+
+#: src/webxdc_manager_dialog.vala:566
+msgid "Share and start this app in a chat with a contact"
+msgstr "Kunhavigu kaj lanĉu ĉi tiun aplikaĵon en babilo kun kontakto"
+
+#: src/webxdc_manager_dialog.vala:570
+msgid "Save to Disk…"
+msgstr "Konservu sur diskon…"
+
+#: src/webxdc_manager_dialog.vala:581
+msgid "Description"
+msgstr "Priskribo"
+
+#: src/webxdc_manager_dialog.vala:584
+msgid "Document"
+msgstr "Dokumento"
+
+#: src/webxdc_manager_dialog.vala:587
+msgid "Source Code"
+msgstr "Fontkodo"
+
+#: src/webxdc_manager_dialog.vala:598
+msgid "Used by"
+msgstr "Uzata de"
+
+#: src/webxdc_manager_dialog.vala:599
+#, c-format
+msgid "%u person"
+msgid_plural "%u people"
+msgstr[0] "%u persono"
+msgstr[1] "%u personoj"
+
+#: src/webxdc_manager_dialog.vala:603 src/window.vala:3682
+msgid "About"
+msgstr "Pri"
+
+#: src/webxdc_manager_dialog.vala:664
+msgid "Running"
+msgstr "Rulanta"
+
+#: src/webxdc_manager_dialog.vala:675
+msgid "Run in this chat"
+msgstr "Rulu en ĉi tiu babilo"
+
+#: src/webxdc_manager_dialog.vala:707
+msgid "Start in a new chat…"
+msgstr "Lanĉu en nova babilo…"
+
+#: src/webxdc_manager_dialog.vala:732 src/window.vala:2312
+msgid "Attach failed: chat is unavailable"
+msgstr "Aldono malsukcesis ĉar la babilo ne disponeblas"
+
+#: src/webxdc_manager_dialog.vala:754
+msgid "The app file has not been downloaded yet"
+msgstr "La aplikaĵa dosiero ankoraŭ ne estas elŝutita"
+
+#: src/webxdc_manager_dialog.vala:769
+msgid "Start App With…"
+msgstr "Lanĉu aplikaĵon kun…"
+
+#: src/webxdc_manager_dialog.vala:789
+msgid "Could not share the app"
+msgstr "Ne eblis kunhavigi la aplikaĵon"
+
+#: src/webxdc_manager_dialog.vala:792
+msgid "App shared into the chat"
+msgstr "Aplikaĵo kunhavigita en la babilo"
+
+#: src/webxdc_manager_dialog.vala:802
+msgid "Could not share the app: "
+msgstr "Ne eblis kunhavigi la aplikaĵon: "
+
+#: src/window.vala:19 src/window.vala:31 src/window.vala:53
+msgid "Account storage is busy"
+msgstr "La konservejo de kontoj estas okupata"
+
+#: src/window.vala:55
+msgid ""
+"DC_ACCOUNTS_PATH fixes the active folder for this installation. The restored "
+"copy is saved, but this setting prevents switching to it."
+msgstr ""
+"DC_ACCOUNTS_PATH fiksas la aktivan dosierujon por ĉi tiu instalaĵo. La "
+"restaŭrita kopio estas konservita, sed ĉi tiu agordo malebligas transiron al "
+"ĝi."
+
+#: src/window.vala:263
+msgid "RPC not ready"
+msgstr "RPC ne preta"
+
+#: src/window.vala:314
+msgid "Another call is in progress"
+msgstr "Alia voko jam okazas"
+
+#: src/window.vala:367 src/window.vala:376 src/window.vala:1103
+#: src/window.vala:1882
+msgid "Select a chat"
+msgstr "Elektu babilon"
+
+#. Reset any error widget left from a previous failed attempt.
+#: src/window.vala:391 src/window.vala:1162 src/window.vala:1381
+#: src/window.vala:1682
+msgid "Welcome to Parla"
+msgstr "Bonvenon al Parla"
+
+#: src/window.vala:392
+msgid "Create a profile or bring an existing one to this device."
+msgstr "Kreu profilon aŭ transigu ekzistantan al ĉi tiu aparato."
+
+#: src/window.vala:394
+msgid "Set Up Profile"
+msgstr "Agordu profilon"
+
+#: src/window.vala:627
+msgid "Wait for the backup operation to finish, or cancel it first"
+msgstr "Atendu ĝis la fino de la sekurkopia operacio aŭ unue nuligu ĝin"
+
+#: src/window.vala:668
+msgid "Select a chat before dropping a file"
+msgstr "Elektu babilon antaŭ ol demeti dosieron"
+
+#: src/window.vala:762
+msgid "Failed to change mail sync mode: "
+msgstr "Ne eblis ŝanĝi la reĝimon de poŝta sinkronigo: "
+
+#: src/window.vala:901
+#, c-format
+msgid "Profile Menu (%s)"
+msgstr "Profilmenuo (%s)"
+
+#: src/window.vala:912
+msgid "Main Menu"
+msgstr "Ĉefa menuo"
+
+#: src/window.vala:923
+msgid "Search chats or messages…"
+msgstr "Serĉu babilojn aŭ mesaĝojn…"
+
+#: src/window.vala:1144
+#, c-format
+msgid "Search in conversation (%s)"
+msgstr "Serĉu en konversacio (%s)"
+
+#: src/window.vala:1163 src/window.vala:1382
+msgid "Select a chat to start messaging"
+msgstr "Elektu babilon por komenci mesaĝadon"
+
+#: src/window.vala:1225
+msgid "Open Storage Details for the current profile"
+msgstr "Malfermu detalojn de konservejo por la nuna profilo"
+
+#: src/window.vala:1239
+msgid "Open Parla on GitHub"
+msgstr "Malfermu Parla ĉe GitHub"
+
+#: src/window.vala:1276
+#, c-format
+msgid "Low disk space · %s free"
+msgstr "Malmulta diskospaco · %s liberaj"
+
+#: src/window.vala:1306
+msgid "Profile Details"
+msgstr "Detaloj de profilo"
+
+#: src/window.vala:1310
+msgid "Start voice call"
+msgstr "Komencu voĉvokon"
+
+#: src/window.vala:1312
+msgid "Start video call"
+msgstr "Komencu videovokon"
+
+#: src/window.vala:1334
+msgid "Profiles"
+msgstr "Profiloj"
+
+#: src/window.vala:1347
+msgid "Airplane Mode"
+msgstr "Aviadila reĝimo"
+
+#: src/window.vala:1348
+msgid "Pause mail sync for all profiles"
+msgstr "Paŭzigu poŝtan sinkronigon por ĉiuj profiloj"
+
+#: src/window.vala:1391 src/window.vala:1672 src/core_session.vala:30
+msgid "RPC server not found"
+msgstr "RPC-servilo ne trovita"
+
+#: src/window.vala:1397
+msgid "Cannot connect - account store is already in use"
+msgstr "Ne eblas konektiĝi — la konservejo de kontoj jam estas uzata"
+
+#: src/window.vala:1399
+msgid ""
+"The Delta Chat account store is already in use.\n"
+"\n"
+"Close the other Delta Chat or Parla process, then restart this app."
+msgstr ""
+"La konservejo de kontoj de Delta Chat jam estas uzata.\n"
+"\n"
+"Fermu la alian procezon de Delta Chat aŭ Parla kaj relanĉu ĉi tiun aplikaĵon."
+
+#: src/window.vala:1401
+msgid "Account store is already in use"
+msgstr "La konservejo de kontoj jam estas uzata"
+
+#: src/window.vala:1403
+msgid "RPC server error: "
+msgstr "Eraro de RPC-servilo: "
+
+#: src/window.vala:1404
+msgid ""
+"Failed to start RPC server:\n"
+"\n"
+msgstr ""
+"Ne eblis startigi RPC-servilon:\n"
+"\n"
+
+#: src/window.vala:1405
+msgid "Cannot reach RPC server"
+msgstr "Ne eblas atingi RPC-servilon"
+
+#: src/window.vala:1414
+msgid "The Delta Chat engine disconnected"
+msgstr "La motoro de Delta Chat malkonektiĝis"
+
+#: src/window.vala:1417
+msgid "Disconnected — "
+msgstr "Malkonektita — "
+
+#: src/window.vala:1445
+msgid "Syncing…"
+msgstr "Sinkronigante…"
+
+#: src/window.vala:1446
+msgid "Offline"
+msgstr "Senrete"
+
+#: src/window.vala:1544
+msgid "New mention"
+msgstr "Nova mencio"
+
+#: src/window.vala:1545
+msgid "Mentioned you"
+msgstr "Menciis vin"
+
+#: src/window.vala:1677
+msgid "Configured path is missing or not executable:\n"
+msgstr "La agordita dosiero mankas aŭ ne estas plenumebla:\n"
+
+#: src/window.vala:1679
+msgid ""
+"\n"
+"\n"
+"Download the engine to use it instead."
+msgstr ""
+"\n"
+"\n"
+"Elŝutu la motoron por uzi ĝin anstataŭe."
+
+#: src/window.vala:1684
+msgid ""
+"Parla needs the Delta Chat engine to connect.\n"
+"Download it once to get started."
+msgstr ""
+"Parla bezonas la motoron de Delta Chat por konektiĝi.\n"
+"Elŝutu ĝin unufoje por komenci."
+
+#: src/window.vala:1687
+msgid "Delta Chat engine required"
+msgstr "Necesas la motoro de Delta Chat"
+
+#: src/window.vala:1689
+msgid ""
+"No prebuilt deltachat-rpc-server is available for this\n"
+"architecture. Install it manually (see docs/rpc-server.md)\n"
+"or choose a binary in Settings."
+msgstr ""
+"Neniu antaŭkompilita deltachat-rpc-server disponeblas por ĉi tiu\n"
+"arkitekturo. Instalu ĝin permane (vidu docs/rpc-server.md)\n"
+"aŭ elektu plenumeblan dosieron en Agordoj."
+
+#: src/window.vala:1699
+msgid "Download & start"
+msgstr "Elŝutu kaj startigu"
+
+#: src/window.vala:1706 src/window.vala:1714
+msgid "Open Settings…"
+msgstr "Malfermu agordojn…"
+
+#: src/window.vala:1720
+msgid "deltachat-rpc-server not found"
+msgstr "deltachat-rpc-server ne trovita"
+
+#: src/window.vala:1734
+msgid "Downloading Delta Chat engine…"
+msgstr "Elŝutante motoron de Delta Chat…"
+
+#: src/window.vala:1738
+msgid "Setting up Parla"
+msgstr "Agordante Parla"
+
+#: src/window.vala:1746
+#, c-format
+msgid "Downloading Delta Chat engine… %.0f%% (%.1f MB)"
+msgstr "Elŝutante motoron de Delta Chat… %.0f%% (%.1f MB)"
+
+#: src/window.vala:1749
+#, c-format
+msgid "Downloading Delta Chat engine… %.1f MB"
+msgstr "Elŝutante motoron de Delta Chat… %.1f MB"
+
+#: src/window.vala:1768
+msgid "Delta Chat engine installed"
+msgstr "Motoro de Delta Chat instalita"
+
+#: src/window.vala:1779
+msgid "Filter list disabled"
+msgstr "Filtrillisto malŝaltita"
+
+#: src/window.vala:1781
+msgid "No filter list URL configured"
+msgstr "Neniu retadreso de filtrillisto agordita"
+
+#: src/window.vala:1783
+msgid "Not connected: the list is downloaded through the active account"
+msgstr "Nekonektita. La listo estas elŝutata per la aktiva konto"
+
+#: src/window.vala:1801
+msgid "The downloaded file contains no $removeparam rules"
+msgstr "La elŝutita dosiero ne enhavas regulojn $removeparam"
+
+#: src/window.vala:1803
+msgid "Could not save the filter list"
+msgstr "Ne eblis konservi la filtrilliston"
+
+#: src/window.vala:1813
+#, c-format
+msgid "Parla %s available"
+msgstr "Parla %s disponeblas"
+
+#: src/window.vala:1831
+#, c-format
+msgid "Delta Chat engine update available: %s"
+msgstr "Ĝisdatigo de la motoro de Delta Chat disponeblas: %s"
+
+#: src/window.vala:1839
+msgid "Updating Delta Chat engine…"
+msgstr "Ĝisdatigante motoron de Delta Chat…"
+
+#: src/window.vala:1843
+msgid "Update installed"
+msgstr "Ĝisdatigo instalita"
+
+#: src/window.vala:1846
+msgid "Update failed: "
+msgstr "Ĝisdatigo malsukcesis: "
+
+#: src/window.vala:1871
+msgid "Connecting"
+msgstr "Konektante"
+
+#: src/window.vala:1872
+msgid "Starting Delta Chat engine…"
+msgstr "Startigante motoron de Delta Chat…"
+
+#: src/window.vala:1885 src/window.vala:4046
+msgid "Select a chat to start messaging."
+msgstr "Elektu babilon por komenci mesaĝadon."
+
+#: src/window.vala:1984 src/window.vala:1985
+msgid "Back to Chats"
+msgstr "Reen al babiloj"
+
+#: src/window.vala:1989
+#, c-format
+msgid "Archived Chats (%d)"
+msgstr "Arkivitaj babiloj (%d)"
+
+#: src/window.vala:1990
+msgid "Show Archived Chats"
+msgstr "Montru arkivitajn babilojn"
+
+#: src/window.vala:2165
+msgid "Failed to load chats: "
+msgstr "Ne eblis ŝargi babilojn: "
+
+#: src/window.vala:2464
+msgid "Cannot open search result: "
+msgstr "Ne eblas malfermi serĉrezulton: "
+
+#: src/window.vala:2539
+msgid "Could not open file: "
+msgstr "Ne eblis malfermi dosieron: "
+
+#: src/window.vala:2553
+msgid "File saved"
+msgstr "Dosiero konservita"
+
+#: src/window.vala:2556
+msgid "Save failed: "
+msgstr "Konservado malsukcesis: "
+
+#: src/window.vala:2576
+msgid "Cannot Start Webxdc App"
+msgstr "Ne eblas lanĉi aplikaĵon de Webxdc"
+
+#: src/window.vala:2577
+#, c-format
+msgid ""
+"This version of Parla was built without Webxdc support, so it cannot start "
+"“%s”. You can still download the .xdc file."
+msgstr ""
+"Ĉi tiu versio de Parla estis kompilita sen subteno por Webxdc, do ĝi ne "
+"povas lanĉi «%s». Vi tamen povas elŝuti la dosieron .xdc."
+
+#: src/window.vala:2581
+msgid "In-Chat Apps Are Disabled"
+msgstr "Enbabilaj aplikaĵoj estas malŝaltitaj"
+
+#: src/window.vala:2582
+#, c-format
+msgid ""
+"In-chat apps are turned off in Settings, so Parla cannot start “%s”. You can "
+"still download the .xdc file."
+msgstr ""
+"Enbabilaj aplikaĵoj estas malŝaltitaj en Agordoj, do Parla ne povas lanĉi "
+"«%s». Vi tamen povas elŝuti la dosieron .xdc."
+
+#: src/window.vala:2586
+msgid "Open Webxdc App?"
+msgstr "Ĉu malfermi aplikaĵon de Webxdc?"
+
+#: src/window.vala:2587
+#, c-format
+msgid "Start “%s” in Parla, or download its .xdc file without opening it."
+msgstr "Lanĉu «%s» en Parla aŭ elŝutu ĝian dosieron .xdc sen malfermi ĝin."
+
+#: src/window.vala:2593
+msgid "Download File"
+msgstr "Elŝutu dosieron"
+
+#: src/window.vala:2595
+msgid "Start App"
+msgstr "Lanĉu aplikaĵon"
+
+#: src/window.vala:2645 src/window.vala:2724
+msgid "In-chat apps are disabled in Settings"
+msgstr "Enbabilaj aplikaĵoj estas malŝaltitaj en Agordoj"
+
+#: src/window.vala:2679 src/window.vala:2697 src/window.vala:2747
+msgid "The app file is not available for download"
+msgstr "La aplikaĵa dosiero ne estas elŝutebla"
+
+#: src/window.vala:2687 src/window.vala:2752
+msgid "Downloading app…"
+msgstr "Elŝutante aplikaĵon…"
+
+#: src/window.vala:2700 src/window.vala:2743
+msgid "The app file is still downloading"
+msgstr "La elŝuto de la aplikaĵa dosiero ankoraŭ daŭras"
+
+#: src/window.vala:2707 src/window.vala:2762
+msgid "App download failed: "
+msgstr "Elŝuto de aplikaĵo malsukcesis: "
+
+#: src/window.vala:2720
+msgid "This build of Parla has no Webxdc support"
+msgstr "Ĉi tiu versio de Parla ne subtenas Webxdc"
+
+#: src/window.vala:2760
+msgid "The app file has not finished downloading"
+msgstr "La elŝuto de la aplikaĵa dosiero ankoraŭ ne finiĝis"
+
+#: src/window.vala:2891
+#, c-format
+msgid "Disappearing messages: %s"
+msgstr "Malaperaj mesaĝoj: %s"
+
+#: src/window.vala:2945
+msgid "Open Settings to configure the RPC server"
+msgstr "Malfermu Agordojn por agordi la RPC-servilon"
+
+#: src/window.vala:2979
+msgid "No profiles"
+msgstr "Neniuj profiloj"
+
+#: src/window.vala:2980
+msgid "Add a profile to get started"
+msgstr "Aldonu profilon por komenci"
+
+#: src/window.vala:2991
+msgid "Error loading accounts"
+msgstr "Eraro dum ŝargo de kontoj"
+
+#: src/window.vala:3031 src/window.vala:3169
+msgid "Add Profile"
+msgstr "Aldonu profilon"
+
+#: src/window.vala:3079
+msgid "Unconfigured account"
+msgstr "Neagordita konto"
+
+#: src/window.vala:3113
+msgid "Edit profile"
+msgstr "Redaktu profilon"
+
+#: src/window.vala:3122
+msgid "Not configured"
+msgstr "Ne agordita"
+
+#: src/window.vala:3148
+msgid "Create new profile"
+msgstr "Kreu novan profilon"
+
+#: src/window.vala:3148
+msgid "Pick a chatmail relay and create a new account"
+msgstr "Elektu plusendan servilon de Chatmail kaj kreu novan konton"
+
+#: src/window.vala:3149
+msgid "Import from another device"
+msgstr "Importu el alia aparato"
+
+#: src/window.vala:3149
+msgid "Link to an existing profile on the same network"
+msgstr "Ligu al ekzistanta profilo en la sama reto"
+
+#: src/window.vala:3150
+msgid "Use classic email address"
+msgstr "Uzu klasikan retpoŝtadreson"
+
+#: src/window.vala:3150
+msgid "Sign in with an existing email account"
+msgstr "Ensalutu per ekzistanta retpoŝta konto"
+
+#: src/window.vala:3151
+msgid "Use invitation code"
+msgstr "Uzu invitkodon"
+
+#: src/window.vala:3151
+msgid "Join via a dcaccount: link or QR code"
+msgstr "Aliĝu per ligilo dcaccount: aŭ QR-kodo"
+
+#: src/window.vala:3171
+msgid "Choose how you want to add a profile."
+msgstr "Elektu kiel aldoni profilon."
+
+#: src/window.vala:3248 src/window.vala:3270
+msgid "Profile created"
+msgstr "Profilo kreita"
+
+#: src/window.vala:3269
+msgid "Profile created and invitation accepted"
+msgstr "Profilo kreita kaj invito akceptita"
+
+#: src/window.vala:3285
+msgid "Profile imported"
+msgstr "Profilo importita"
+
+#: src/window.vala:3304
+msgid "Unable to update attachment downloads: "
+msgstr "Ne eblas ĝisdatigi elŝutojn de aldonaĵoj: "
+
+#: src/window.vala:3325 src/core_session.vala:48
+msgid "Connection setup error: "
+msgstr "Eraro dum agordado de konekto: "
+
+#: src/window.vala:3370
+msgid "Profile deleted; switched profile"
+msgstr "Profilo forigita kaj alia profilo elektita"
+
+#: src/window.vala:3371
+msgid "Profile deleted"
+msgstr "Profilo forigita"
+
+#: src/window.vala:3396
+msgid "Failed to select another profile: "
+msgstr "Ne eblis elekti alian profilon: "
+
+#: src/window.vala:3494
+msgid "Chat created with "
+msgstr "Babilo kreita kun "
+
+#: src/window.vala:3496
+msgid "Failed to create chat: "
+msgstr "Ne eblis krei babilon: "
+
+#: src/window.vala:3672
+msgid "New Chat"
+msgstr "Nova babilo"
+
+#: src/window.vala:3675 src/window.vala:3848
+msgid "Use Invite Link"
+msgstr "Uzu invitligilon"
+
+#: src/window.vala:3681 src/window.vala:4597
+msgid "Shortcuts"
+msgstr "Klavkombinoj"
+
+#: src/window.vala:3736
+msgid "Invite link will open once a profile is ready"
+msgstr "La invitligilo malfermiĝos tuj kiam profilo estos preta"
+
+#: src/window.vala:3746
+msgid "Contact file will open once a profile is ready"
+msgstr "La kontaktdosiero malfermiĝos tuj kiam profilo estos preta"
+
+#: src/window.vala:3759 src/window.vala:3771
+msgid "Select a Webxdc file"
+msgstr "Elektu dosieron de Webxdc"
+
+#: src/window.vala:3782
+msgid "Webxdc files will open once a profile is ready"
+msgstr "Dosieroj de Webxdc malfermiĝos tuj kiam profilo estos preta"
+
+#: src/window.vala:3793
+msgid "Attach Webxdc To"
+msgstr "Aldonu Webxdc al"
+
+#: src/window.vala:3825
+msgid "Open Contact File"
+msgstr "Malfermu kontaktdosieron"
+
+#: src/window.vala:3827
+msgid "vCard files"
+msgstr "Dosieroj vCard"
+
+#: src/window.vala:3856
+msgid "Paste a Delta Chat invite link."
+msgstr "Algluu invitligilon de Delta Chat."
+
+#: src/window.vala:3864
+msgid "https://i.delta.chat/#..."
+msgstr "https://i.delta.chat/#..."
+
+#: src/window.vala:3927
+msgid "Checking invite link…"
+msgstr "Kontrolante invitligilon…"
+
+#: src/window.vala:3932
+msgid "This is not a valid invite link."
+msgstr "Ĉi tiu invitligilo ne validas."
+
+#: src/window.vala:3949
+msgid "Accepting invite link…"
+msgstr "Akceptante invitligilon…"
+
+#: src/window.vala:3954
+msgid "Invite link accepted"
+msgstr "Invitligilo akceptita"
+
+#. Our own link, currently inactive — activate it so others
+#. can join.
+#: src/window.vala:3963
+msgid "Activating your invite link…"
+msgstr "Aktivigante vian invitligilon…"
+
+#: src/window.vala:3965
+msgid ""
+"This is your own invite link. It is now active — share it with others so "
+"they can join."
+msgstr ""
+"Ĉi tiu estas via propra invitligilo. Ĝi nun estas aktiva — kunhavigu ĝin kun "
+"aliaj por ke ili aliĝu."
+
+#. Our own link, already active. Nothing to join — just tell
+#. the user it is ready to share.
+#: src/window.vala:3974
+msgid ""
+"This is your own invite link and it is active. Share it with others so they "
+"can join."
+msgstr ""
+"Ĉi tiu estas via propra invitligilo kaj ĝi estas aktiva. Kunhavigu ĝin kun "
+"aliaj por ke ili aliĝu."
+
+#: src/window.vala:3979
+msgid "This is not a contact, group, or channel invite link."
+msgstr "Ĉi tiu ligilo ne estas invito al kontakto, grupo aŭ kanalo."
+
+#: src/window.vala:3983
+msgid "Invite link failed: "
+msgstr "Invitligilo malsukcesis: "
+
+#: src/window.vala:4180
+#, c-format
+msgid "Back to Chats (%s)"
+msgstr "Reen al babiloj (%s)"
+
+#: src/window.vala:4181
+#, c-format
+msgid "Show Sidebar (%s)"
+msgstr "Montru flankpanelon (%s)"
+
+#: src/window.vala:4181
+#, c-format
+msgid "Hide Sidebar (%s)"
+msgstr "Kaŝu flankpanelon (%s)"
+
+#: src/window.vala:4548
+msgid "New chat"
+msgstr "Nova babilo"
+
+#: src/window.vala:4549
+msgid "New group"
+msgstr "Nova grupo"
+
+#: src/window.vala:4550
+msgid "New channel"
+msgstr "Nova kanalo"
+
+#: src/window.vala:4551
+msgid "Open settings"
+msgstr "Malfermu agordojn"
+
+#: src/window.vala:4552
+msgid "Increase font size"
+msgstr "Pligrandigu tiparon"
+
+#: src/window.vala:4553
+msgid "Decrease font size"
+msgstr "Malpligrandigu tiparon"
+
+#: src/window.vala:4554
+msgid "Reset font size"
+msgstr "Restarigu tipargrandon"
+
+#: src/window.vala:4555
+msgid "Open chat info"
+msgstr "Malfermu informojn pri babilo"
+
+#: src/window.vala:4557
+msgid "Search in conversation"
+msgstr "Serĉu en konversacio"
+
+#: src/window.vala:4558
+msgid "Search chats and messages"
+msgstr "Serĉu babilojn kaj mesaĝojn"
+
+#: src/window.vala:4559
+msgid "Quick switch chat"
+msgstr "Rapide ŝanĝu babilon"
+
+#: src/window.vala:4560 src/window.vala:4569
+msgid "Focus message entry"
+msgstr "Fokusu mesaĝkampon"
+
+#: src/window.vala:4561
+msgid "Message action (from Settings)"
+msgstr "Mesaĝa ago (el Agordoj)"
+
+#: src/window.vala:4562
+msgid "Menu for focused message"
+msgstr "Menuo por fokusita mesaĝo"
+
+#: src/window.vala:4563
+msgid "Account menu"
+msgstr "Kontmenuo"
+
+#: src/window.vala:4564
+msgid "Focus next chat"
+msgstr "Fokusu sekvan babilon"
+
+#: src/window.vala:4565
+msgid "Focus previous chat"
+msgstr "Fokusu antaŭan babilon"
+
+#: src/window.vala:4566
+msgid "Refresh messages"
+msgstr "Refreŝigu mesaĝojn"
+
+#: src/window.vala:4567
+msgid "Toggle sidebar"
+msgstr "Baskuligu flankpanelon"
+
+#: src/window.vala:4568
+msgid "Compact sidebar"
+msgstr "Kompakta flankpanelo"
+
+#: src/window.vala:4570
+msgid "Select or deselect focused message"
+msgstr "Elektu aŭ malelektu fokusitan mesaĝon"
+
+#: src/window.vala:4571
+msgid "Focus message selection actions"
+msgstr "Fokusu agojn por elektitaj mesaĝoj"
+
+#: src/window.vala:4572
+msgid "Cancel reply/edit/image/selection"
+msgstr "Nuligu respondon/redaktadon/bildon/elekton"
+
+#: src/window.vala:4573
+msgid "Close window"
+msgstr "Fermu fenestron"
+
+#: src/window.vala:4574
+msgid "Quit application"
+msgstr "Fermu aplikaĵon"
+
+#: src/window.vala:4623
+msgid "Change font size"
+msgstr "Ŝanĝu tipargrandon"
+
+#: src/window.vala:4625
+msgid "Mouse Wheel"
+msgstr "Musrado"
+
+#: src/window.vala:4634
+msgid "Emoji picker"
+msgstr "Emoĝielektilo"
+
+#: src/notification_composer.vala:83 src/notification_composer.vala:139
+#, c-format
+msgid "%d new message"
+msgid_plural "%d new messages"
+msgstr[0] "%d nova mesaĝo"
+msgstr[1] "%d novaj mesaĝoj"
+
+#: src/notification_composer.vala:85 src/notification_composer.vala:135
+msgid "New message"
+msgstr "Nova mesaĝo"
+
+#: src/notification_composer.vala:86
+#, c-format
+msgid "In %d chat"
+msgid_plural "In %d chats"
+msgstr[0] "En %d babilo"
+msgstr[1] "En %d babiloj"
+
+#: src/notification_composer.vala:135
+msgid "New reaction"
+msgstr "Nova reago"
+
+#: src/notification_composer.vala:169
+#, c-format
+msgid "%s reacted %s"
+msgstr "%s reagis per %s"
+
+#: src/notification_composer.vala:170
+#, c-format
+msgid "Reacted %s"
+msgstr "Reagis per %s"
+
+#: src/core_session.vala:82
+msgid "An I/O change is already in progress"
+msgstr "Ŝanĝo de enigo/eligo jam okazas"
+
+#: src/ui_helpers.vala:11
+msgid ""
+"Messages and their attachments, including in-chat apps, are removed from "
+"this history. Deletion is also requested on the server and linked devices "
+"using this profile. Other participants keep their copies."
+msgstr ""
+"Mesaĝoj kaj iliaj aldonaĵoj, inkluzive de enbabilaj aplikaĵoj, estos "
+"forigitaj el ĉi tiu historio. Parla ankaŭ petos forigon ĉe la servilo kaj "
+"ligitaj aparatoj uzantaj ĉi tiun profilon. Aliaj partoprenantoj konservos "
+"siajn kopiojn."
+
+#: src/ui_helpers.vala:13
+msgid ""
+"Files saved elsewhere, forwarded copies and backups are not removed. This "
+"cannot be undone."
+msgstr ""
+"Dosieroj konservitaj aliloke, plusenditaj kopioj kaj sekurkopioj ne estos "
+"forigitaj. Ne eblos malfari tion."
+
+#: src/ui_helpers.vala:248
+msgid "Could not check message deletion options: "
+msgstr "Ne eblis kontroli opciojn por forigo de mesaĝoj: "
+
+#: src/ui_helpers.vala:252
+msgid "Delete Message?"
+msgstr "Ĉu forigi mesaĝon?"
+
+#: src/ui_helpers.vala:253
+#, c-format
+msgid "Delete %d Messages?"
+msgstr "Ĉu forigi %d mesaĝojn?"
+
+#: src/ui_helpers.vala:254
+msgid "Delete for Me: "
+msgstr "Forigu por mi: "
+
+#: src/ui_helpers.vala:256
+msgid ""
+"Delete for Everyone also asks other participants’ apps to delete these "
+"messages. Saved or forwarded copies may remain."
+msgstr ""
+"«Forigu por ĉiuj» ankaŭ petas la aplikaĵojn de aliaj partoprenantoj forigi "
+"ĉi tiujn mesaĝojn. Konservitaj aŭ plusenditaj kopioj povas resti."
+
+#: src/ui_helpers.vala:261
+msgid "Delete for Me"
+msgstr "Forigu por mi"
+
+#: src/ui_helpers.vala:264 src/ui_helpers.vala:304
+msgid "Delete for Everyone"
+msgstr "Forigu por ĉiuj"
+
+#: src/ui_helpers.vala:284
+msgid "Delete Chat?"
+msgstr "Ĉu forigi babilon?"
+
+#: src/ui_helpers.vala:285
+#, c-format
+msgid ""
+"Delete “%s” and its messages?\n"
+"\n"
+msgstr ""
+"Ĉu forigi «%s» kaj ĝiajn mesaĝojn?\n"
+"\n"
+
+#: src/ui_helpers.vala:287
+msgid ""
+"Any draft in this chat is also deleted. This does not leave a group or "
+"channel, unsubscribe from a mailing list, or block a contact. New messages "
+"may make the chat appear again."
+msgstr ""
+"Ankaŭ ĉiu malneto en ĉi tiu babilo estos forigita. Tio ne forlasos grupon aŭ "
+"kanalon, nuligos abonon al dissendolisto aŭ blokos kontakton. Novaj mesaĝoj "
+"povas reaperigi la babilon."
+
+#: src/ui_helpers.vala:289
+msgid "Delete Chat"
+msgstr "Forigu babilon"
+
+#: src/ui_helpers.vala:295
+#, c-format
+msgid "Delete 1 message in “%s”?"
+msgstr "Ĉu forigi 1 mesaĝon en «%s»?"
+
+#: src/ui_helpers.vala:296
+#, c-format
+msgid "Delete %d messages in “%s”?"
+msgstr "Ĉu forigi %d mesaĝojn en «%s»?"
+
+#: src/ui_helpers.vala:298
+msgid ""
+"Only encrypted messages sent by this profile are selected. They and their "
+"attachments, including in-chat apps, are removed from this history, and "
+"deletion is requested on the server, linked devices and other participants’ "
+"apps. Messages from other people, unencrypted messages and status messages "
+"are kept."
+msgstr ""
+"Nur ĉifritaj mesaĝoj senditaj per ĉi tiu profilo estas elektitaj. Ili kaj "
+"iliaj aldonaĵoj, inkluzive de enbabilaj aplikaĵoj, estos forigitaj el ĉi tiu "
+"historio. Parla petos forigon ĉe la servilo, ligitaj aparatoj kaj aplikaĵoj "
+"de aliaj partoprenantoj. Mesaĝoj de aliaj homoj, neĉifritaj mesaĝoj kaj "
+"stataj mesaĝoj restos konservitaj."
+
+#: src/ui_helpers.vala:301
+msgid "Delete Sent Messages for Everyone?"
+msgstr "Ĉu forigi senditajn mesaĝojn por ĉiuj?"
+
+#: src/ui_helpers.vala:302
+msgid ""
+"The chat, its draft and messages arriving after this confirmation opens are "
+"kept."
+msgstr ""
+"La babilo, ĝia malneto kaj mesaĝoj alvenantaj post la malfermo de ĉi tiu "
+"konfirmilo restos konservitaj."
+
+#: src/ui_helpers.vala:304
+msgid "Clear for Me"
+msgstr "Malplenigu por mi"
+
+#: src/ui_helpers.vala:322
+msgid "Could not check group membership: "
+msgstr "Ne eblis kontroli grupanecon: "
+
+#: src/ui_helpers.vala:327
+msgid "This group or channel can no longer be left."
+msgstr "Ne plu eblas forlasi ĉi tiun grupon aŭ kanalon."
+
+#: src/ui_helpers.vala:331
+msgid "Leave Channel"
+msgstr "Forlasu kanalon"
+
+#: src/ui_helpers.vala:331
+msgid "Leave Group"
+msgstr "Forlasu grupon"
+
+#: src/ui_helpers.vala:332
+#, c-format
+msgid "Leave “%s” and stop receiving new messages?"
+msgstr "Ĉu forlasi «%s» kaj ĉesi ricevi novajn mesaĝojn?"
+
+#: src/ui_helpers.vala:335
+msgid " Other members will be notified."
+msgstr " Aliaj membroj ricevos sciigon."
+
+#: src/ui_helpers.vala:336
+#, c-format
+msgid ""
+"%s keeps the chat history. Leave and Delete also deletes the chat, its "
+"draft, messages and attachments for this profile. Deletion is requested on "
+"the server and linked devices. Other participants keep their history."
+msgstr ""
+"«%s» konservos la babilhistorion. «Forlasu kaj forigu» ankaŭ forigos la "
+"babilon, ĝian malneton, mesaĝojn kaj aldonaĵojn por ĉi tiu profilo. Parla "
+"petos forigon ĉe la servilo kaj ligitaj aparatoj. Aliaj partoprenantoj "
+"konservos sian historion."
+
+#: src/ui_helpers.vala:338
+msgid "Leave Channel?"
+msgstr "Ĉu forlasi kanalon?"
+
+#: src/ui_helpers.vala:338
+msgid "Leave Group?"
+msgstr "Ĉu forlasi grupon?"
+
+#: src/ui_helpers.vala:341
+msgid "Leave and Delete"
+msgstr "Forlasu kaj forigu"
+
+#: src/ui_helpers.vala:356
+msgid "Block Contact?"
+msgstr "Ĉu bloki kontakton?"
+
+#: src/ui_helpers.vala:356
+msgid "Block Chat?"
+msgstr "Ĉu bloki babilon?"
+
+#: src/ui_helpers.vala:357
+#, c-format
+msgid ""
+"Block “%s”? The chat is hidden and its history is kept. Blocking syncs to "
+"linked devices using this profile."
+msgstr ""
+"Ĉu bloki «%s»? La babilo estos kaŝita kaj ĝia historio restos konservita. "
+"Blokado sinkroniĝas kun ligitaj aparatoj uzantaj ĉi tiun profilon."
+
+#: src/ui_helpers.vala:360
+msgid ""
+"Direct messages from this contact will be blocked. Their messages in shared "
+"groups can still appear. The contact is not notified."
+msgstr ""
+"Rektaj mesaĝoj de ĉi tiu kontakto estos blokitaj. Mesaĝoj de tiu kontakto en "
+"komunaj grupoj tamen povas aperi. La kontakto ne ricevos sciigon."
+
+#: src/ui_helpers.vala:361
+msgid ""
+"New messages in this chat will be hidden. This does not leave a channel or "
+"unsubscribe from a mailing list."
+msgstr ""
+"Novaj mesaĝoj en ĉi tiu babilo estos kaŝitaj. Tio nek forlasos kanalon nek "
+"nuligos abonon al dissendolisto."
+
+#: src/ui_helpers.vala:362
+msgid "Unblock it later from Profile → Blocked Contacts."
+msgstr "Malbloku poste per Profilo → Blokitaj kontaktoj."
+
+#: src/ui_helpers.vala:363
+msgid "Block Contact"
+msgstr "Bloku kontakton"
+
+#: src/ui_helpers.vala:363
+msgid "Block Chat"
+msgstr "Bloku babilon"
+
+#: src/ui_helpers.vala:542
+msgid "Could not load messages to clear"
+msgstr "Ne eblis ŝargi mesaĝojn por forigo"
+
+#: src/ui_helpers.vala:566
+msgid "Images and TGS stickers"
+msgstr "Bildoj kaj TGS-glumarkoj"
+
+#: src/vcard_preview.vala:48
+#, c-format
+msgid "%u contact"
+msgid_plural "%u contacts"
+msgstr[0] "%u kontakto"
+msgstr[1] "%u kontaktoj"
+
+#: src/vcard_preview.vala:61
+msgid "Could not preview contact"
+msgstr "Ne eblis antaŭrigardi kontakton"
