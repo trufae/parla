@@ -14,6 +14,15 @@ namespace Dc {
             return c;
         }
 
+        // Older cores can return untagged messages. Explicit error variants
+        // and missing entries are never messages.
+        public static Message? batch_message (Json.Object map, int id) {
+            var obj = json_obj (map, id.to_string ());
+            if (obj == null || (obj.has_member ("kind") && json_str (obj, "kind") != "message"))
+                return null;
+            return parse_message (obj);
+        }
+
         public static Message parse_message (Json.Object obj) {
             var msg = new Message ();
             msg.id = (int) json_int (obj, "id");

@@ -2363,19 +2363,9 @@ namespace Dc {
             for (uint i = 0; i < count; i++) {
                 ids[i] = (int) history_ids.get_int_element (start + i);
             }
-            var map = yield rpc.get_messages_for (rpc.account_id, ids);
             var result = new GLib.GenericArray<Message> ();
-            if (map != null) {
-                foreach (int mid in ids) {
-                    string k = mid.to_string ();
-                    var obj = json_obj (map, k);
-                    if (obj != null && (!obj.has_member ("kind") || json_str (obj, "kind") == "message")) {
-                        var msg = RpcParsers.parse_message (obj);
-                        if (msg.state != MessageState.OUT_DRAFT) {
-                            result.add (msg);
-                        }
-                    }
-                }
+            foreach (var msg in yield rpc.get_parsed_messages_for (rpc.account_id, ids)) {
+                if (msg.state != MessageState.OUT_DRAFT) result.add (msg);
             }
             return result;
         }

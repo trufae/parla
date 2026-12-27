@@ -2,6 +2,14 @@ using Dc;
 
 private string test_executable;
 
+private void test_batch_message () {
+    var map = object_from_json ("""{"1":{"id":1},"2":{"kind":"message","id":2},
+        "3":{"kind":"loadingError"},"4":null,"5":false}""");
+    assert (RpcParsers.batch_message (map, 1).id == 1);
+    assert (RpcParsers.batch_message (map, 2).id == 2);
+    for (int id = 3; id <= 6; id++) assert (RpcParsers.batch_message (map, id) == null);
+}
+
 private void test_bulk_removal () {
     var store = new GLib.ListStore (typeof (Message));
     for (int i = 1; i <= 5; i++) store.append (new Message () { id = i });
@@ -1164,6 +1172,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/qr-svg", test_qr_svg);
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/bulk-removal", test_bulk_removal);
+    Test.add_func ("/core-compat/batch-message", test_batch_message);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
     Test.add_func ("/core-compat/message-search", test_message_search);
     Test.add_func ("/core-compat/conversation-export", () => test_conversation_export (test_executable));

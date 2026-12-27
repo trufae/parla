@@ -546,14 +546,8 @@ namespace Dc {
             Message[] msgs = {};
             if (map == null) return msgs;
             foreach (int msg_id in msg_ids) {
-                string key = msg_id.to_string ();
-                if (!map.has_member (key)) continue;
-                var node = map.get_member (key);
-                if (node == null ||
-                    node.get_node_type () != Json.NodeType.OBJECT) continue;
-                var obj = node.get_object ();
-                if (json_str (obj, "kind") != "message") continue;
-                msgs += RpcParsers.parse_message (obj);
+                var msg = RpcParsers.batch_message (map, msg_id);
+                if (msg != null) msgs += msg;
             }
             return msgs;
         }
