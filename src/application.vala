@@ -639,7 +639,7 @@ namespace Dc {
             }
             .message-bubble.incoming {
                 background-color: alpha(@view_fg_color, 0.08);
-                border-top-left-radius: 4px;
+                border-bottom-left-radius: 4px;
             }
             .message-bubble.outgoing {
                 background-color: alpha(@accent_bg_color, 0.5);
