@@ -165,6 +165,14 @@ namespace Dc {
             return yield call ("get_all_accounts", Params.begin ().build ());
         }
 
+        public async int[] get_all_account_ids () throws Error {
+            return json_int_array (yield call ("get_all_account_ids", Params.begin ().build ()));
+        }
+
+        public async void set_accounts_order (int[] ids) throws Error {
+            yield call ("set_accounts_order", Params.begin ().add_int_array (ids).build ());
+        }
+
         public async int add_account () throws Error {
             return yield call_int ("add_account", Params.begin ().build ());
         }

@@ -73,6 +73,11 @@ namespace Dc {
         private Gtk.Label email_label;
         private Gtk.Label default_caption_label;
         private Gtk.Button default_make_button;
+        private Gtk.Box order_controls;
+        private Gtk.Label order_position;
+        private Gtk.Button move_up;
+        private Gtk.Button move_down;
+        private bool profile_closed;
         private string[] account_addresses = {};
         private uint addresses_generation = 0;
         private Gtk.Label connectivity_status_label;
@@ -137,6 +142,7 @@ namespace Dc {
             blocked_button.clicked.connect (() => show_blocked_contacts.begin ());
 
             content.append (build_default_account_row ());
+            content.append (build_order_controls ());
 
             var delete_button = append_profile_action_row (content,
                 _("Remove Profile…"),
@@ -156,6 +162,7 @@ namespace Dc {
                 if (id == account_id) load_addresses.begin ();
             });
             this.closed.connect (() => {
+                profile_closed = true;
                 picked_avatar = null;
                 addresses_generation++;
                 if (transports_handler != 0) {
@@ -164,6 +171,7 @@ namespace Dc {
                 }
             });
             load_profile.begin ();
+            update_order.begin (0);
             load_read_receipt_settings.begin ();
             load_connectivity_summary.begin ();
         }
@@ -265,6 +273,56 @@ namespace Dc {
 
             update_default_account_row ();
             return box;
+        }
+
+        private Gtk.Widget build_order_controls () {
+            order_controls = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
+            order_controls.visible = false;
+            order_position = dim_label ("", true);
+            order_controls.append (order_position);
+            move_up = new Gtk.Button.with_label (_("Move Up"));
+            move_down = new Gtk.Button.with_label (_("Move Down"));
+            move_up.clicked.connect (() => update_order.begin (-1));
+            move_down.clicked.connect (() => update_order.begin (1));
+            order_controls.append (move_up);
+            order_controls.append (move_down);
+            return order_controls;
+        }
+
+        private async void update_order (int delta) {
+            if (profile_closed || !order_controls.sensitive) return;
+            bool focused = move_up.has_focus || move_down.has_focus;
+            order_controls.sensitive = false;
+            try {
+                // Refresh before moving: a profile may have been added or
+                // removed since the dialog opened. Keep unconfigured IDs too.
+                int[] ids = yield rpc.get_all_account_ids ();
+                if (profile_closed) return;
+                int index = 0;
+                while (index < ids.length && ids[index] != account_id) index++;
+                order_controls.visible = ids.length > 1 && index < ids.length;
+                if (!order_controls.visible) return;
+                int target = index + delta;
+                if (delta != 0 && target >= 0 && target < ids.length) {
+                    ids[index] = ids[target];
+                    ids[target] = account_id;
+                    yield rpc.set_accounts_order (ids);
+                    if (profile_closed) return;
+                    index = target;
+                }
+                order_position.label = _("Profile %d of %d on this device").printf (index + 1, ids.length);
+                move_up.sensitive = index > 0;
+                move_down.sensitive = index + 1 < ids.length;
+            } catch (Error e) {
+                if (profile_closed) return;
+                if (delta != 0) show_error (this, _("Could not move the profile: ") + e.message);
+            } finally {
+                order_controls.sensitive = true;
+                if (!profile_closed && focused && order_controls.visible) {
+                    var next = delta < 0 && move_up.sensitive || !move_down.sensitive ? move_up : move_down;
+                    next.grab_focus ();
+                }
+            }
         }
 
         private Gtk.Widget build_read_receipts_row () {

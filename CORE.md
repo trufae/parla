@@ -42,7 +42,7 @@ recommendations, not release commitments.
 | [CORE-017](#core-017-complete-contact-freshness-presentation) | P3 | TODO | Complete contact freshness presentation |
 | [CORE-018](#core-018-network-change-and-resume-notification) | P2 | TODO | Network change and resume notification |
 | [CORE-019](#core-019-webxdc-activity-links) | P2 | Done | Webxdc activity links |
-| [CORE-020](#core-020-persistent-profile-order) | P3 | TODO | Persistent profile order |
+| [CORE-020](#core-020-persistent-profile-order) | P3 | Done | Persistent profile order |
 
 Suggested next sequence: CORE-014, CORE-016, then CORE-004/CORE-005.
 
@@ -479,20 +479,19 @@ uses the existing app download and launch policy.
 
 ## CORE-020: Persistent profile order
 
-**Gap:** The profile UI does not expose reordering backed by core.
+**Status:** Done (2026-12-31).
 
-**Implement:** Add accessible move controls or drag-and-drop in profile
-management and persist the result through `set_accounts_order`. Render profiles
-in core's returned order while keeping selection/default-profile preferences
-separate from ordering.
+**Implemented:** Move Up and Move Down in the profile dialog save the local
+order immediately with `set_accounts_order`. The current profile and the
+explicit startup default stay unchanged. Without a default, the first
+configured profile remains the startup fallback.
 
-**Done when:** Ordering survives restart, the active profile does not change
-when moved, and adding/removing profiles produces a valid order. Provide a
-keyboard alternative to dragging. Do not imply cross-device synchronization
-unless core explicitly provides it.
+**Tests:** Run `core-compat-test --profile-order-ui SERVER` on a display with a
+local RPC server. The test moves the selected profile, adds and removes other
+profiles, then checks the order and selected ID after restarting Core.
 
 **Entry points:** [profile_dialog.vala](src/profile_dialog.vala),
-[window.vala](src/window.vala), [account_finder.vala](src/account_finder.vala).
+[rpc_client.vala](src/rpc_client.vala).
 
 ## Already implemented
 

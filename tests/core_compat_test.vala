@@ -1,5 +1,75 @@
 using Dc;
 
+/* Run core-compat-test --profile-order-ui SERVER with a display. No network
+ * I/O is started. Exercise the same rows the profile popover reads. */
+private async void check_profile_order (string server) throws Error {
+    string folder = DirUtils.make_tmp ("parla-profile-order-XXXXXX");
+    var rpc = new RpcClient ();
+    var window = new Adw.Window ();
+    try {
+        yield rpc.start ({server}, null, Path.build_filename (folder, "accounts"));
+        int a = yield rpc.add_account ();
+        int b = yield rpc.add_account ();
+        int c = yield rpc.add_account ();
+        yield rpc.select_account (b);
+        rpc.account_id = b;
+        var settings = new SettingsManager ();
+        settings.default_account_addr = "keep@example.invalid";
+        window.present ();
+        var dialog = new ProfileDialog (rpc, settings, new EventHandler (rpc), b);
+        dialog.present (window);
+        var up = search_widget (dialog.child, typeof (Gtk.Button), "Move Up") as Gtk.Button;
+        var down = search_widget (dialog.child, typeof (Gtk.Button), "Move Down") as Gtk.Button;
+        assert (up != null && down != null);
+        for (int i = 0; i < 100 && !up.is_sensitive (); i++) yield nap (10);
+        assert (up.is_sensitive () && down.is_sensitive () && up.grab_focus ());
+        up.clicked ();
+        for (int i = 0; i < 100 && !down.is_sensitive (); i++) yield nap (10);
+        assert (!up.is_sensitive () && down.is_sensitive ());
+        var items = (yield rpc.get_all_accounts ()).get_array ();
+        assert (items.get_object_element (0).get_int_member ("id") == b);
+        assert (items.get_object_element (1).get_int_member ("id") == a);
+
+        // A stale row must move the intended ID even when membership changes.
+        yield rpc.remove_account (a);
+        int d = yield rpc.add_account ();
+        yield rpc.select_account (b);
+        down.clicked ();
+        for (int i = 0; i < 100 && !up.is_sensitive (); i++) yield nap (10);
+        assert (up.is_sensitive () && down.is_sensitive ());
+        assert (rpc.account_id == b && settings.default_account_addr == "keep@example.invalid");
+        dialog.force_close ();
+        yield rpc.stop_gracefully ();
+        yield rpc.start ({server}, null, Path.build_filename (folder, "accounts"));
+        var actual = (yield rpc.get_all_accounts ()).get_array ();
+        assert (actual.get_length () == 3);
+        assert (actual.get_object_element (0).get_int_member ("id") == c);
+        assert (actual.get_object_element (1).get_int_member ("id") == b);
+        assert (actual.get_object_element (2).get_int_member ("id") == d);
+        var selected = yield rpc.call ("get_selected_account_id", Params.begin ().build ());
+        assert (selected.get_int () == b);
+        yield rpc.stop_gracefully ();
+    } finally {
+        window.destroy ();
+        rpc.stop ();
+        try { backup_test_cleanup (File.new_for_path (folder)); }
+        catch (Error e) { error ("Profile order cleanup: %s", e.message); }
+    }
+}
+
+private int run_profile_order_ui (string server) {
+    Adw.init ();
+    Gtk.Settings.get_default ().gtk_enable_animations = false;
+    var loop = new MainLoop ();
+    check_profile_order.begin (server, (obj, result) => {
+        try { check_profile_order.end (result); }
+        catch (Error e) { error ("Profile order: %s", e.message); }
+        loop.quit ();
+    });
+    loop.run ();
+    return 0;
+}
+
 private string test_executable;
 
 private void test_batch_message () {
@@ -1107,6 +1177,8 @@ public int main (string[] args) {
     if (args.length == 3 && args[1] == "--video-thumbnail-ui")
         return run_video_thumbnail_ui_test (args[2]);
 #endif
+    if (args.length == 3 && args[1] == "--profile-order-ui")
+        return run_profile_order_ui (args[2]);
     if (args.length == 4 && args[1] == "--backup-ui")
         return run_backup_ui_test (args[2], args[3]);
     if (args.length > 2 && args[1] == "--accounts-settings") {
