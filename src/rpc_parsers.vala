@@ -37,6 +37,8 @@ namespace Dc {
                     msg.webxdc_href = json_str (obj, "webxdcHref");
                 }
             }
+            msg.original_msg_id = (int) json_int (obj, "originalMsgId");
+            msg.saved_message_id = (int) json_int (obj, "savedMessageId");
             msg.is_forwarded = json_bool (obj, "isForwarded");
             msg.is_edited = json_bool (obj, "isEdited");
             msg.is_pinned = json_bool (obj, "isPinned");

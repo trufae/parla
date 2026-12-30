@@ -15,6 +15,7 @@ import tempfile
 
 def fake_core(variable_heights=False):
     seen = set()
+    saved = {}
     deleted = set()
     removed_chats = set()
     drafts = []
@@ -27,6 +28,7 @@ def fake_core(variable_heights=False):
         if variable_heights:
             text = f"Message {i}" + "\nA line of message text for scrolling." * (45 if i % 9 == 0 else i % 5)
         return dict(kind="message", id=i, chatId=20 if i >= 20000 else 10,
+                    savedMessageId=saved.get(i), originalMsgId=i - 20000 if i in saved.values() else None,
                     fromId=42, state=16 if i in seen else 13, viewType="Text",
                     text=text,
                     timestamp=1700000000 + i,
@@ -52,7 +54,7 @@ def fake_core(variable_heights=False):
             result = {str(i): dict(id=i, name=f"Chat {i}", chatType="Single", isArchived=i == 20)
                       for i in params[1] if (params[0], i) not in removed_chats}
         elif method == "get_full_chat_by_id":
-            result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Single", contactIds=[])
+            result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Single", contactIds=[], canSend=True, isSelfTalk=bool(saved) and params[1] == 20)
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
         elif method == "get_connectivity":
@@ -65,6 +67,13 @@ def fake_core(variable_heights=False):
         elif method == "get_messages":
             batches.append(params[1])
             result = {str(i): message(i) for i in params[1] if i not in deleted}
+        elif method == "save_msgs":
+            assert params[0] == 1
+            for i in params[1]:
+                assert i not in saved and i < 20000
+                saved[i] = i + 20000
+        elif method == "test_delete_original":
+            deleted.add(params[0])
         elif method == "get_message":
             result = message(params[1]) if params[1] not in deleted else None
         elif method == "search_messages":
@@ -139,6 +148,12 @@ def check_ui(binary, mode):
 if __name__ == "__main__":
     if sys.argv[1] in ("--fake-core", "--fake-scroll-core"):
         fake_core(sys.argv[1] == "--fake-scroll-core")
+    elif len(sys.argv) == 4 and sys.argv[2] == "--saved-messages-core":
+        with tempfile.TemporaryDirectory(prefix="parla-saved-") as folder:
+            result = subprocess.run([*sys.argv[1:], folder], timeout=25, check=False)
+            sys.exit(result.returncode)
+    elif "--saved-messages-ui" in sys.argv[2:]:
+        check_ui(sys.argv[1], "--saved-messages-ui")
     else:
         mode = "--restore-account-chats-ui" if "--restore-account-chats" in sys.argv[2:] else "--search-ui"
         check_ui(sys.argv[1], mode)

@@ -768,6 +768,7 @@ core_compat_test = executable(
   'core-compat-test',
   files('tests/core_compat_test.vala', 'tests/vcard_test.vala', 'tests/unread_ui_test.vala',
         'tests/call_verification_test.vala',
+        'tests/saved_messages_test.vala',
         'tests/mention_completion_ui_test.vala', 'tests/poll_test.vala',
         'tests/message_retry_test.vala', 'tests/message_reactions_test.vala', 'tests/message_search_test.vala',
         'tests/ephemeral_ui_test.vala', 'tests/pinned_messages_ui_test.vala',
@@ -806,6 +807,9 @@ if vcard_rpc_server.found()
   test('vcard-core', core_compat_test,
     args: ['--vcard-core', vcard_rpc_server.full_path(),
            files('tests/fixtures/vcard-contact.vcf')])
+  test('saved-messages-core', python,
+    args: [files('tests/search_ui_test.py'), core_compat_test,
+           '--saved-messages-core', vcard_rpc_server.full_path()])
 endif
 if host_machine.system() == 'darwin'
   if get_option('cli')

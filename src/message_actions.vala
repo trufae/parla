@@ -13,6 +13,7 @@ namespace Dc {
         private HashTable<int, bool> retrying = new HashTable<int, bool> (
             direct_hash, direct_equal);
         public string chat_type { get; set; default = ""; }
+        public bool is_self_talk { get; set; default = false; }
 
         public signal void select_requested (int msg_id);
 
@@ -53,6 +54,20 @@ namespace Dc {
             var forward_btn = new PopoverButton (popover, _("Forward…"));
             forward_btn.selected.connect (() => start_forwarding (msg_id));
             vbox.append (forward_btn);
+
+            if (msg != null) {
+                int linked = msg.original_msg_id > 0 ? msg.original_msg_id : msg.saved_message_id;
+                if (linked > 0) {
+                    var show = new PopoverButton (popover, msg.original_msg_id > 0
+                        ? _("Show in Original Chat") : _("Show in Saved Messages"));
+                    show.selected.connect (() => window.open_message_by_id.begin (account_id, 0, linked));
+                    vbox.append (show);
+                } else if (!is_self_talk && msg.can_save) {
+                    var save = new PopoverButton (popover, _("Save to Saved Messages"));
+                    save.selected.connect (() => { save_messages.begin (msg.chat_id, { msg_id }); });
+                    vbox.append (save);
+                }
+            }
 
             bool msg_is_pinned = msg != null
                 ? msg.is_pinned : pinned.is_pinned (msg_id);
@@ -309,6 +324,25 @@ namespace Dc {
             compose_bar.begin_reply (msg_id, sender, preview);
         }
 
+        public async bool save_messages (int chat_id, owned int[] ids) {
+            var owner = window;
+            var client = rpc;
+            if (is_self_talk || ids.length == 0 || !context_active (client, owner)) return false;
+            try {
+                int count = yield client.save_messages_for (account_id, chat_id, (owned) ids);
+                if (!context_active (client, owner)) return false;
+                owner.request_chat_messages_reload (chat_id);
+                owner.request_reload_chats ();
+                owner.show_toast (count > 0 ? ngettext ("Saved %d message", "Saved %d messages", count)
+                    .printf (count) : _("No new messages to save"));
+                return true;
+            } catch (Error e) {
+                if (context_active (client, owner))
+                    owner.show_toast (Markup.escape_text (_("Could not save messages: ") + e.message));
+                return false;
+            }
+        }
+
         public void start_forwarding (int msg_id) {
             start_forwarding_many (new int[] { msg_id });
         }
@@ -423,7 +457,7 @@ namespace Dc {
         }
 
         public async Message? retry_message (int msg_id) {
-            if (!retry_context_active (rpc, window) || retrying.contains (msg_id)
+            if (!context_active (rpc, window) || retrying.contains (msg_id)
                     || rpc.is_retrying_message_for (account_id, msg_id)) return null;
             // Keep dependencies alive if the originating view closes mid-RPC.
             var client = rpc;
@@ -438,7 +472,7 @@ namespace Dc {
                     failure = e.message;
                 }
 
-                if (!retry_context_active (client, owner)) return null;
+                if (!context_active (client, owner)) return null;
                 // Core can change state even when resending reports an error.
                 Message? updated = null;
                 try {
@@ -446,7 +480,7 @@ namespace Dc {
                 } catch (Error e) {
                     if (failure == null) failure = _("Could not refresh message: ") + e.message;
                 }
-                if (!retry_context_active (client, owner)) return null;
+                if (!context_active (client, owner)) return null;
                 if (updated != null) {
                     var view = owner.current_view ();
                     if (view != null && view.chat_id == updated.chat_id) {
@@ -465,7 +499,7 @@ namespace Dc {
             }
         }
 
-        private bool retry_context_active (RpcClient client, Window owner) {
+        private bool context_active (RpcClient client, Window owner) {
             var app = owner.application as Dc.Application;
             return app != null && app.rpc == client && client.account_id == account_id;
         }

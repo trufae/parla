@@ -226,7 +226,7 @@ private async void check_account_chat_restore (Dc.Application app, Dc.Window win
     } catch (Error e) { error ("Restore profile chats: %s", e.message); }
 }
 
-public int run_search_ui_test (bool restore_accounts = false) {
+public int run_search_ui_test (bool restore_accounts = false, bool saved = false) {
     Adw.init ();
     var app = new Dc.Application ();
     app.flags |= ApplicationFlags.NON_UNIQUE;
@@ -235,7 +235,9 @@ public int run_search_ui_test (bool restore_accounts = false) {
     var window = new Dc.Window (app);
     window.present ();
     var loop = new MainLoop ();
-    if (restore_accounts)
+    if (saved)
+        check_saved_messages_ui.begin (app, window, () => { loop.quit (); });
+    else if (restore_accounts)
         check_account_chat_restore.begin (app, window, () => { loop.quit (); });
     else
         check_search_ui.begin (app, window, () => { loop.quit (); });
