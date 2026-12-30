@@ -86,6 +86,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Sidebar search** to filter chats by name.
 - **Quick switcher** fuzzy chat search, Enter to open the top match.
 - **New 1:1 chat** via contact picker, and **new group** with name, avatar and member selection.
+- **Group and channel descriptions** in Chat Details. Where editing is allowed, enter text and select **Save Description**. Clear the text and save to remove the description. Core may notify participants of the change.
 - **Per-chat media gallery** for images, stickers, files, audio, video, and Webxdc attachments.
 
 ### Accounts & profile

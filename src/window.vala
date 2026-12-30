@@ -83,6 +83,7 @@ namespace Dc {
         private uint header_timer_revision = 0;
         public signal void chat_ephemeral_timer_changed (int acct_id, int chat_id, int64 timer);
         public signal void message_info_changed (int acct_id, int chat_id);
+        public signal void chat_details_changed (int acct_id, int chat_id);
         private Gtk.SearchEntry search_entry;
         private SearchResultsView message_results;
         private uint search_open_generation = 0;
@@ -1472,6 +1473,7 @@ namespace Dc {
             });
             events.chat_modified.connect ((acct_id, chat_id) => {
                 if (acct_id != rpc.account_id) return;
+                chat_details_changed (acct_id, chat_id);
                 var view = views.lookup (chat_id);
                 if (view != null)
                     view.invalidate_mention_roster (chat_id == current_chat_id);
