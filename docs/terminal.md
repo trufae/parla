@@ -98,10 +98,9 @@ session clipboard. Open the destination chat, switching accounts with
 A bare `/forward` opens the same picker as `/select`. After
 confirming the selection, enter a chat name or ID, or use `ACCOUNT_ID:CHAT`
 to choose a chat on another account. `/forward CHAT` can also send a current
-selection directly. Messages are sent in
-conversation order. Cross-account forwards send fresh copies of the text
-and local attachments. The originals must still be available when you
-forward or paste them.
+selection directly. Core forwards the selection in conversation order,
+including between accounts. The originals must still be available when you
+forward or paste them. Download attachments before forwarding across accounts.
 
 `/reply TEXT` quotes the focused message, or the latest incoming message
 if there is no selection. Reactions also use the focused message.

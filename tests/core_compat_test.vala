@@ -1089,6 +1089,8 @@ public int main (string[] args) {
         return run_chat_navigation_ui_test ();
     if (args.length > 1 && args[1] == "--chat-navigation-window-ui")
         return run_chat_navigation_window_test ();
+    if (args.length == 4 && args[1] == "--forward-core")
+        return run_forward_core_test (args[2], args[3]);
     if (args.length > 1 && args[1] == "--forward-drop-ui")
         return run_forward_drop_ui_test ();
     if (args.length > 1 && args[1] == "--link-cursor-ui")

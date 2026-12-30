@@ -365,17 +365,14 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         forward_chat_row (window, 11).message_dropped (new MessageDrag (2, 77));
         yield nap (300);
         calls = (yield app.rpc.call ("test_calls", Params.begin ().build ())).get_array ();
-        assert (calls.get_length () == 4);
-        var fetch = calls.get_object_element (2);
-        assert (fetch.get_string_member ("method") == "get_message");
-        assert (fetch.get_array_member ("params").get_int_element (0) == 2);
-        var sent = calls.get_object_element (3);
-        assert (sent.get_string_member ("method") == "send_msg");
-        args = sent.get_array_member ("params");
-        assert (args.get_int_element (0) == 1 && args.get_int_element (1) == 11);
-        var data = args.get_object_element (2);
-        assert (data.get_string_member ("text") == "Picture caption");
-        assert (data.get_string_member ("file") == Environment.get_variable ("PARLA_TEST_IMAGE"));
+        assert (calls.get_length () == 3);
+        forwarded = calls.get_object_element (2);
+        assert (forwarded.get_string_member ("method") == "forward_messages_to_account");
+        args = forwarded.get_array_member ("params");
+        assert (args.get_length () == 4 && args.get_int_element (0) == 2);
+        assert (args.get_array_element (1).get_length () == 1);
+        assert (args.get_array_element (1).get_int_element (0) == 77);
+        assert (args.get_int_element (2) == 1 && args.get_int_element (3) == 11);
         assert (window.current_chat_id == 10 && editor.buffer.text == "Unfinished draft");
 
         var source = File.new_for_uri (
@@ -418,12 +415,12 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         // The composer emits one send per attachment but consumes one draft.
         view.attach_dropped_file_path (image);
         send.clicked ();
-        sent = yield wait_for_attachment_call (app.rpc, next++, "send_msg");
+        var sent = yield wait_for_attachment_call (app.rpc, next++, "send_msg");
         yield wait_for_attachment_call (app.rpc, next++, "get_message");
         yield wait_for_attachment_call (app.rpc, next++, "send_msg");
         yield wait_for_attachment_call (app.rpc, next++, "remove_draft");
         yield wait_for_attachment_call (app.rpc, next++, "get_message");
-        data = sent.get_array_member ("params").get_object_element (2);
+        var data = sent.get_array_member ("params").get_object_element (2);
         assert (data.get_string_member ("file") == image && data.get_string_member ("viewtype") == "Image");
         for (int i = 0; i < 60 && find_message (view.messages, 100) == null; i++) yield nap (50);
         assert (find_message (view.messages, 100) != null);

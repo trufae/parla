@@ -36,7 +36,7 @@ recommendations, not release commitments.
 | [CORE-011](#core-011-voice-and-video-calls) | P3 | TODO | Voice and video calls |
 | [CORE-012](#core-012-location-messages-and-live-sharing) | P3 | TODO | Location messages and live sharing |
 | [CORE-013](#core-013-contact-cards-and-vcard-importexport) | P2 | Done | Contact cards and vCard import/export |
-| [CORE-014](#core-014-native-forwarding-between-profiles) | P1 | TODO | Native forwarding between profiles |
+| [CORE-014](#core-014-native-forwarding-between-profiles) | P1 | Done | Native forwarding between profiles |
 | [CORE-015](#core-015-group-and-channel-descriptions) | P2 | TODO | Group and channel descriptions |
 | [CORE-016](#core-016-core-controlled-composer-availability) | P1 | TODO | Core-controlled composer availability |
 | [CORE-017](#core-017-complete-contact-freshness-presentation) | P3 | TODO | Complete contact freshness presentation |
@@ -374,21 +374,18 @@ mode additionally checks thumbnails in each message layout and the composer.
 
 ## CORE-014: Native forwarding between profiles
 
-**Gap:** The destination picker already supports other profiles. However,
-`copy_messages_to_account` fetches text/files and re-sends them; its comment
-incorrectly states that core cannot forward across accounts. This bypasses
-native forwarding semantics, including the forwarded marker.
+**Status:** Done (2026-12-30).
 
-**Implement:** Replace that copy loop with `forward_messages_to_account`,
-capturing both profile IDs and the destination chat when the action starts.
-Keep same-profile forwarding on `forward_messages`. Remove the obsolete
-workaround and its comment after native behavior is verified.
+**Implemented:** GTK and the terminal submit the selection as one batch to
+`forward_messages_to_account` with explicit source and destination profiles.
+Within a profile they still use `forward_messages`. Core controls ordering,
+forwarded flags and attachment copying. Forwarding does not preserve the
+original sender identity or Webxdc updates.
 
-**Done when:** Cross-profile forwarding handles text, media, and multiple
-messages with core's ordering and forwarding behavior. Switching profiles
-while the picker or RPC is open cannot redirect the operation. Do not promise
-preservation of original sender identity or Webxdc updates: core forwarding
-deliberately excludes those.
+**Tests:** The GTK drop and terminal command tests check routing after profile
+changes. With an installed RPC server supporting `add_pseudo_transport`, the
+`forward-core` Meson test checks order, flags and independent attachment
+storage in two disposable profiles without starting network I/O.
 
 **Entry points:** [message_actions.vala](src/message_actions.vala),
 [contact_picker_dialog.vala](src/contact_picker_dialog.vala), [rpc_client.vala](src/rpc_client.vala).

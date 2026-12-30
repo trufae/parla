@@ -460,19 +460,18 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("<me> My own text")
         assert "Account 1 history" not in terminal.screen
         sent = len(requests("send_msg"))
+        cross = len(requests("forward_messages_to_account"))
         attachment.rename(stored_attachment)
         terminal.command("/paste")
+        assert len(requests("forward_messages_to_account")) == cross
         assert len(requests("send_msg")) == sent, "pasted part of a range with a missing attachment"
         terminal.send("\x1b1")
         terminal.until("Download the attachment for #44")
         stored_attachment.rename(attachment)
         terminal.send("\x1b3")
         terminal.command("/paste")
-        copied = [request["params"] for request in requests("send_msg")[sent:]]
-        assert [message[:2] for message in copied] == [[2, 10], [2, 10]]
-        assert [message[2]["text"] for message in copied] == ["Account 1 history\n  second line", "Retried edit"]
-        assert copied[1][2]["file"] == str(attachment)
-        assert copied[1][2]["filename"] == "test image.png"
+        assert len(requests("send_msg")) == sent, "pasting must preserve forward metadata"
+        assert [r["params"] for r in requests("forward_messages_to_account")[cross:]] == [[1, [42, 44], 2, 10]]
 
         terminal.command("/forward")
         assert "Selecting #44" in terminal.lines[-2]
@@ -481,9 +480,8 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].startswith(f"{other_chat_prompt} /forward ")
         sent = len(requests("send_msg"))
         terminal.send("1:#Profile 1 chat\r")
-        forwarded = [request["params"] for request in requests("send_msg")[sent:]]
-        assert [message[:2] for message in forwarded] == [[1, 10], [1, 10]]
-        assert [message[2]["text"] for message in forwarded] == ["Account 2 history\n  second line", "My own text"]
+        assert len(requests("send_msg")) == sent
+        assert [r["params"] for r in requests("forward_messages_to_account")[cross + 1:]] == [[2, [42, 44], 1, 10]]
         assert "Account 2 user2@example.org" in terminal.lines[-2]
         terminal.send("\x1b")
         terminal.command("/msg 10 from account two")

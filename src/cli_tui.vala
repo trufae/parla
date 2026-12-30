@@ -1776,23 +1776,11 @@ Image/file links use terminal hyperlinks.
                     throw new IOError.NOT_SUPPORTED ("Message #%d has no text or attachment to forward".printf (message.id));
             }
 
-            if (target.id == batch.account_id) {
-                yield core.rpc.forward_messages_for (target.id, batch.ids, chat_id);
-                sent = batch.ids.length;
-            } else {
-                foreach (var message in messages) {
-                    if (!running) return;
-                    if ((yield core.rpc.send_message_copy_for (target.id, chat_id, message, message.has_file)) <= 0)
-                        throw new IOError.FAILED ("Core did not return a sent message ID");
-                    sent++;
-                }
-            }
+            yield core.rpc.forward_messages_to_account (batch.account_id, batch.ids,
+                                                        target.id, chat_id);
+            sent = batch.ids.length;
             if (running) reply (state, "Forwarded %d message%s to %s (account %d)".printf (
                 sent, sent == 1 ? "" : "s", chat_name, target.id));
-        } catch (Error e) {
-            if (sent == 0) throw e;
-            if (running) reply (state, "Forwarded %d of %d messages to %s (account %d). Stopped at #%d: %s".printf (
-                sent, batch.ids.length, chat_name, target.id, batch.ids[sent], e.message));
         } finally {
             forwarding = false;
             if (running && sent > 0 && target == current) schedule_refresh ();

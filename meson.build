@@ -783,7 +783,7 @@ core_compat_test = executable(
         'tests/compose_scroll_ui_test.vala', 'tests/image_preview_ui_test.vala',
         'tests/video_thumbnail_ui_test.vala', 'tests/video_player_ui_test.vala',
         'tests/touch_text_menu_ui_test.vala',
-        'tests/attachment_drag_ui_test.vala', 'tests/link_cursor_ui_test.vala',
+        'tests/attachment_drag_ui_test.vala', 'tests/forward_core_test.vala', 'tests/link_cursor_ui_test.vala',
         'tests/conversation_export_test.vala', 'tests/message_action_ui_test.vala'),
   sources, appdata_vala, resources,
   dependencies: deps,
@@ -803,6 +803,8 @@ test('startup-updates', python, args: [
 ])
 vcard_rpc_server = find_program('deltachat-rpc-server', required: false)
 if vcard_rpc_server.found()
+  test('forward-core', python, args: [files('tests/forward_drop_ui_test.py'),
+                                     core_compat_test, '--forward-core', vcard_rpc_server.full_path()])
   test('vcard-core', core_compat_test,
     args: ['--vcard-core', vcard_rpc_server.full_path(),
            files('tests/fixtures/vcard-contact.vcf')])
