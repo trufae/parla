@@ -603,12 +603,8 @@ namespace Dc {
                 minimize_to_tray ();
                 return true;
             }
-            if (voice_call != null) {
-                handle_primary_q ();
-                return true;
-            }
-            release_background_hold ();
-            return false;
+            handle_primary_q ();
+            return true;
 #endif
         }
 
@@ -631,7 +627,90 @@ namespace Dc {
             finish_quit.begin ();
         }
 
+        private async bool wait_for_outbox (RpcClient client) {
+            var check = new Cancellable ();
+            uint timeout = 0;
+            timeout = Timeout.add (1500, () => {
+                timeout = 0;
+                check.cancel ();
+                return Source.REMOVE;
+            });
+            bool pending = false;
+            try {
+                if (yield client.is_sending_finished (check)) return true;
+                pending = true;
+            } catch (IOError.NOT_SUPPORTED e) {
+                // Engines before 2.61 do not report the outgoing queue.
+                return true;
+            } catch (Error e) {
+                // Let the user decide when the queue cannot be checked.
+            } finally {
+                if (timeout != 0) Source.remove (timeout);
+            }
+
+            var app = application;
+            if (app == null || rpc != client || backup_busy) return false;
+            if (!is_window_visible ()) restore_from_tray ();
+            var dialog = new Adw.AlertDialog (
+                pending ? _("Waiting for outgoing messages") : _("Could not check outgoing messages"),
+                pending ? _("Parla will quit when the outgoing queue is empty. You can also quit now.")
+                    : _("Some messages may still be queued. Quit anyway?"));
+            dialog.add_response ("cancel", _("Cancel"));
+            dialog.add_response ("quit", _("Quit Now"));
+            dialog.set_response_appearance ("quit", Adw.ResponseAppearance.DESTRUCTIVE);
+            dialog.close_response = "cancel";
+            dialog.default_response = "cancel";
+
+            uint cookie = 0;
+            uint poll = 0;
+            var cancel = new Cancellable ();
+            if (pending) {
+                if (!core.is_offline)
+                    cookie = app.inhibit (this, Gtk.ApplicationInhibitFlags.SUSPEND,
+                        _("Sending messages"));
+                // An offline queue must not keep an unattended laptop awake.
+                int64 deadline = get_monotonic_time () + 60 * TimeSpan.SECOND;
+                bool checking = false;
+                poll = Timeout.add (1000, () => {
+                    if (cookie != 0 && get_monotonic_time () >= deadline) {
+                        app.uninhibit (cookie);
+                        cookie = 0;
+                    }
+                    if (checking) return Source.CONTINUE;
+                    checking = true;
+                    client.is_sending_finished.begin (cancel, (obj, res) => {
+                        try {
+                            bool empty = client.is_sending_finished.end (res);
+                            if (empty && !cancel.is_cancelled ()) {
+                                dialog.close_response = "quit";
+                                dialog.force_close ();
+                            }
+                        } catch (Error e) {
+                            if (!cancel.is_cancelled ())
+                                dialog.body = _("Could not check the outgoing queue. Quit anyway?");
+                        }
+                        checking = false;
+                    });
+                    return Source.CONTINUE;
+                });
+            }
+            string response = yield dialog.choose (this, null);
+            cancel.cancel ();
+            if (poll != 0) Source.remove (poll);
+            if (cookie != 0) app.uninhibit (cookie);
+            return response == "quit";
+        }
+
         private async void finish_quit () {
+            var client = rpc;
+            if (client != null && client.is_connected) {
+                bool proceed = yield wait_for_outbox (client);
+                if (!proceed || application == null || rpc != client || backup_busy) {
+                    quit_requested = false;
+                    if (application is Dc.Application) ((Dc.Application) application).cancel_restart ();
+                    return;
+                }
+            }
             if (voice_call != null) yield voice_call.shutdown ();
             voice_call = null;
             release_background_hold ();
@@ -644,6 +723,7 @@ namespace Dc {
         }
 
         public void handle_primary_w () {
+            if (quit_requested) return;
 #if MACOS
             minimize_to_tray ();
             return;

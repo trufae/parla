@@ -173,6 +173,14 @@ namespace Dc {
             yield call ("select_account", Params.begin ().add_int (acct_id).build ());
         }
 
+        // Core checks every profile. An empty queue does not prove delivery.
+        public async bool is_sending_finished (Cancellable cancel) throws Error {
+            var result = yield call ("is_sending_finished", Params.begin ().build (), cancel);
+            if (result == null || result.get_value_type () != typeof (bool))
+                throw new IOError.INVALID_DATA ("Invalid outgoing queue state");
+            return result.get_boolean ();
+        }
+
         public async bool is_configured (int acct_id) throws Error {
             var result = yield call ("is_configured",
                 Params.begin ().add_int (acct_id).build ());

@@ -37,6 +37,10 @@ namespace Dc {
         public RpcClient rpc { get { return core.rpc; } }
         public bool restart_requested { get; private set; default = false; }
 
+        internal void cancel_restart () {
+            restart_requested = false;
+        }
+
         public void request_restart () {
             if (get_or_create_window ().backup_busy) return;
             restart_requested = true;

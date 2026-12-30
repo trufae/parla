@@ -27,6 +27,8 @@ def fake_core():
     key_format = "legacy"
     call_ringing = True
     event_request = None
+    outbox = "idle"
+    checks = 0
     for line in sys.stdin:
         request = json.loads(line)
         method, params = request["method"], request["params"]
@@ -126,6 +128,26 @@ def fake_core():
             print(json.dumps(dict(jsonrpc="2.0", id=event_request,
                                   result=dict(contextId=2, event=event))), flush=True)
             event_request = None
+        elif method == "maybe_network":
+            assert params == []
+        elif method == "test_outbox":
+            outbox, = params
+        elif method == "test_checks":
+            result = checks
+        elif method == "is_sending_finished":
+            assert params == [], "must include inactive profiles"
+            checks += 1
+            if outbox == "timeout":
+                continue
+            if outbox == "legacy":
+                print(json.dumps({"jsonrpc": "2.0", "id": request["id"],
+                                  "error": {"code": -32601, "message": "Method not found"}}), flush=True)
+                continue
+            if outbox == "error":
+                print(json.dumps({"jsonrpc": "2.0", "id": request["id"],
+                                  "error": {"code": -32000, "message": "offline"}}), flush=True)
+                continue
+            result = outbox == "idle"
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":
@@ -164,6 +186,8 @@ def check_ui(args):
             mode = "--chat-navigation-window-ui"
             env["GTK_A11Y"] = "test"
         command = [str(Path(args.binary).resolve()), mode, str(args.refreshes)]
+        if args.quit:
+            command = [str(Path(args.binary).resolve()), "--quit-ui", args.quit]
         if args.heaptrack:
             command = ["heaptrack", "--record-only", "-o", args.heaptrack] + command
         subprocess.run(command, env=env, check=True, timeout=180)
@@ -179,6 +203,7 @@ if __name__ == "__main__":
                             help="number of sidebar refreshes or chat switches")
         parser.add_argument("--heaptrack", metavar="OUTPUT")
         parser.add_argument("--switching", action="store_true")
+        parser.add_argument("--quit", choices=("pending", "drain", "idle", "error", "timeout", "legacy"))
         parser.add_argument("--navigation", action="store_true",
                             help="check narrow-window chat navigation and desktop restoration")
         check_ui(parser.parse_args())
