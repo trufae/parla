@@ -29,7 +29,7 @@ recommendations, not release commitments.
 | [CORE-004](#core-004-detailed-read-receipts) | P2 | TODO | Detailed read receipts |
 | [CORE-005](#core-005-channel-view-counts) | P2 | TODO | Channel view counts |
 | [CORE-006](#core-006-native-saved-messages) | P2 | TODO | Native Saved Messages |
-| [CORE-007](#core-007-export-and-restore-backup-files) | P2 | TODO | Export and restore backup files |
+| [CORE-007](#core-007-export-and-restore-backup-files) | P2 | Done | Export and restore backup files |
 | [CORE-008](#core-008-keep-sending-while-work-is-pending) | P2 | TODO | Keep sending while work is pending |
 | [CORE-009](#core-009-relay-provided-app-update-information) | P3 | TODO | Relay-provided app update information |
 | [CORE-010](#core-010-webxdc-realtime-channels) | P2 | Done | Webxdc realtime channels |
@@ -188,21 +188,22 @@ the save operation with a second device using the same profile.
 
 ## CORE-007: Export and restore backup files
 
-**Gap:** Profile transfer through `provide_backup`/`get_backup` is implemented;
-backup-file export and restore are absent.
+**Status:** Done (2026-12-31).
 
-**Implement:** Add profile export with `export_backup` and restore into a new
-profile with `import_backup`, including the optional passphrase. Reuse setup
-progress/cancellation handling and core's required I/O lifecycle. Make the
-destination, completion, and restore failure visible to the user.
+**Implemented:** Export Profile writes a single-profile TAR with Core's
+`export_backup`. Restore Profile from File imports into a fresh account.
+Core pauses the profile scheduler during the operation. The dialog holds the
+application open and handles progress and cancellation. The optional password
+protects the database only. Attachments are readable in the TAR.
 
-**Done when:** Disposable profiles round-trip through both protected and
-unprotected backups, retaining messages, attachments, and identity. Wrong
-passphrases, cancellation, and interrupted imports leave existing profiles
-untouched and do not leave a failed import selected as a usable profile.
+**Tests:** The [portable backup test](tests/account_backup_test.vala)
+exercises plain and password-protected round trips on an offline Core,
+including profile identity, message and attachment retention, wrong passwords,
+invalid files, cancellation during import and preservation of the previously
+selected profile. The GTK backup test checks both entry points.
 
 **Entry points:** [profile_dialog.vala](src/profile_dialog.vala),
-[account_creation.vala](src/account_creation.vala), [event_handler.vala](src/event_handler.vala).
+[account_creation.vala](src/account_creation.vala), [window.vala](src/window.vala).
 
 ## CORE-008: Keep sending while work is pending
 

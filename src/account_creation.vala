@@ -524,6 +524,200 @@ namespace Dc {
         }
     }
 
+    // Core's imex pauses and resumes this profile's scheduler. Do not start
+    // global I/O here: the user may have explicitly chosen offline mode.
+    internal class ProfileBackup : Object {
+        private RpcClient rpc;
+        public int account_id { get; private set; }
+        private bool transferring;
+        private bool cancelled;
+
+        public ProfileBackup (RpcClient rpc) {
+            this.rpc = rpc;
+        }
+
+        public void cancel () {
+            if (cancelled) return;
+            cancelled = true;
+            if (transferring) stop_ongoing_account (rpc, account_id);
+        }
+
+        // A zero source always creates a fresh destination. Never import
+        // into a configured account, even after a profile switch.
+        public async void run (int source, string path, string? password) throws Error {
+            if (cancelled) throw new IOError.CANCELLED (_("Cancelled"));
+            account_id = source;
+            int previous = 0;
+            if (source == 0) {
+                var selected = yield rpc.call ("get_selected_account_id", Params.begin ().build ());
+                if (selected != null && !selected.is_null ()) previous = (int) selected.get_int ();
+                if (cancelled) throw new IOError.CANCELLED (_("Cancelled"));
+                account_id = yield rpc.add_account ();
+            }
+            try {
+                // add_account changes Core's persisted selection. Restore it
+                // immediately, before the potentially long import.
+                if (previous > 0) yield rpc.select_account (previous);
+                if (cancelled) throw new IOError.CANCELLED (_("Cancelled"));
+                transferring = true;
+                // Wait for Core to finish even on cancellation. Otherwise a
+                // late writer can race removal of the new account.
+                yield rpc.call (source == 0 ? "import_backup" : "export_backup",
+                    Params.begin ().add_int (account_id).add_string (path)
+                        .add_string (password).build ());
+                transferring = false;
+                if (source == 0 && !(yield rpc.is_configured (account_id)))
+                    throw new IOError.INVALID_DATA (_("The backup has no configured profile."));
+                if (source == 0 && cancelled) throw new IOError.CANCELLED (_("Cancelled"));
+            } catch (Error e) {
+                transferring = false;
+                if (source == 0) {
+                    int pending = account_id;
+                    yield rpc.remove_account (pending);
+                    account_id = 0;
+                }
+                if (cancelled) throw new IOError.CANCELLED (_("Cancelled"));
+                throw e;
+            }
+        }
+    }
+
+    internal class ProfileBackupDialog : Adw.Dialog {
+        private unowned Window window;
+        private RpcClient rpc;
+        private int source;
+        private EventHandler events;
+        private ProfileBackup? task;
+        private Gtk.Stack stack;
+        private Gtk.Label destination;
+        private Adw.PasswordEntryRow password;
+        private Adw.PasswordEntryRow confirm;
+        private Gtk.CheckButton acknowledge;
+        private Gtk.Button start;
+        private AccountProgressPage progress;
+        private string? path;
+
+        public ProfileBackupDialog (Window window, RpcClient rpc, EventHandler events, int source) {
+            this.window = window;
+            this.rpc = rpc;
+            this.events = events;
+            this.source = source;
+            bool exporting = source > 0;
+            var input = account_setup_content ();
+            input.append (account_setup_intro (exporting
+                ? _("Export this profile as a Delta Chat TAR archive. A password protects the database only. Attachments remain readable without it. Choose a private folder.")
+                : _("Restore a Delta Chat TAR archive to a new profile. Existing profiles are kept. Only open backups you trust.")));
+            var choose = new Gtk.Button.with_label (exporting ? _("Choose Folder…") : _("Choose Backup…"));
+            choose.clicked.connect (() => choose_path.begin ());
+            input.append (choose);
+            destination = new Gtk.Label (null);
+            destination.wrap = true;
+            destination.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            destination.selectable = true;
+            input.append (destination);
+            var fields = new Adw.PreferencesGroup ();
+            password = new Adw.PasswordEntryRow ();
+            password.title = _("Database password (optional)");
+            fields.add (password);
+            input.append (fields);
+            if (exporting) {
+                confirm = new Adw.PasswordEntryRow ();
+                confirm.title = _("Repeat password");
+                fields.add (confirm);
+                acknowledge = new Gtk.CheckButton.with_label (_("I understand that attachments are not encrypted"));
+                acknowledge.toggled.connect (update_start);
+                input.append (acknowledge);
+            }
+            start = account_setup_action (input, exporting ? _("Export Profile") : _("Restore Profile"));
+            start.sensitive = false;
+            start.clicked.connect (() => execute.begin ());
+            progress = new AccountProgressPage (_("Preparing…"), true);
+            progress.cancel_requested.connect (cancel);
+            stack = account_setup_dialog (this, exporting ? _("Export Profile") : _("Restore Profile"),
+                input, progress);
+            close_attempt.connect (cancel);
+        }
+
+        private void cancel () {
+            if (task == null) return;
+            progress.set_status (_("Cancelling…"));
+            task.cancel ();
+        }
+
+        private void update_start () {
+            start.sensitive = path != null && (source == 0 || acknowledge.active);
+        }
+
+        private async void choose_path () {
+            var picker = new Gtk.FileDialog ();
+            try {
+                var file = source > 0 ? yield picker.select_folder (window, null)
+                                      : yield picker.open (window, null);
+                path = file.get_path ();
+                destination.label = path ?? _("Choose a local file or a connected USB drive");
+                update_start ();
+            } catch (Gtk.DialogError.DISMISSED e) {
+            } catch (Error e) { show_error (this, e.message); }
+        }
+
+        private void on_progress (int id, int value) {
+            if (task != null && task.account_id == id)
+                progress.set_permille (value, null, _("Transferring…"));
+        }
+
+        private async void execute () {
+            if (task != null || !start.sensitive || path == null) return;
+            if (source > 0 && password.text != confirm.text) {
+                show_error (this, _("Passwords do not match"));
+                return;
+            }
+            try { window.hold_backup_task (); }
+            catch (Error e) { show_error (this, e.message); return; }
+            task = new ProfileBackup (rpc);
+            can_close = false;
+            stack.visible_child_name = "progress";
+            ulong handler = events.imex_progress.connect (on_progress);
+            string? failure = null;
+            bool done = false;
+            try {
+                if (source > 0) yield window.flush_profile_drafts (source);
+                yield task.run (source, path, password.text == "" ? null : password.text);
+                done = true;
+            } catch (IOError.CANCELLED e) {
+            } catch (Error e) {
+                if (source > 0)
+                    failure = _("Could not export the profile. Check the destination and available space.");
+                else if (task.account_id > 0)
+                    failure = _("Could not remove the incomplete profile. Check the profile list before retrying.");
+                else
+                    failure = _("Could not restore the profile. Check the backup and password.");
+            } finally {
+                password.text = "";
+                if (source > 0) confirm.text = "";
+                events.disconnect (handler);
+                window.release_backup_task ();
+                can_close = true;
+            }
+            int id = task.account_id;
+            task = null;
+            if (failure != null) {
+                stack.visible_child_name = "input";
+                show_error (this, failure);
+                return;
+            }
+            close ();
+            if (!done) return;
+            if (source == 0) {
+                if (yield window.switch_account (id)) window.show_toast (_("Profile imported"));
+            } else {
+                var result = new Adw.AlertDialog (_("Profile exported"), path);
+                result.body_use_markup = false;
+                result.add_response ("close", _("Close"));
+                result.present (window);
+            }
+        }
+    }
+
     public class ReceiveBackupDialog : Adw.Dialog {
 
         public signal void account_imported (int new_account_id);

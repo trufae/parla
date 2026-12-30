@@ -130,6 +130,12 @@ namespace Dc {
                 _("Show a setup QR code for another device"),
                 _("Use this profile on another device"));
             second_device_button.clicked.connect (show_second_device_dialog);
+            var export_button = append_profile_action_row (content, _("Export Profile…"),
+                _("Create a portable Delta Chat TAR backup"), _("Save this profile to a folder"));
+            export_button.clicked.connect (() => {
+                var window = get_root () as Window;
+                if (window != null) window.show_profile_backup (account_id);
+            });
 
             var blocked_button = append_profile_action_row (content,
                 _("Blocked Contacts"), _("Unblock contacts, channels and mailing lists"),
