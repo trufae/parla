@@ -16,6 +16,13 @@ namespace Dc {
             return yield file.query_info_async (attributes, FileQueryInfoFlags.NONE);
         }
 
+        public static LocalFile from_path (string path) {
+            var result = new LocalFile ();
+            result.path = path;
+            result.name = Path.get_basename (path);
+            return result;
+        }
+
         public static async LocalFile from_file (GLib.File file,
                                                   string? name = null) throws Error {
             var result = new LocalFile ();

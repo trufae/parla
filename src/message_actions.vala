@@ -347,6 +347,7 @@ namespace Dc {
                                                     owned int[] msg_ids,
                                                     int src_acct, int dest_acct,
                                                     int chat_id) {
+            if (!(yield window.check_send_destination (dest_acct, chat_id))) return;
             try {
                 if (dest_acct == src_acct) {
                     /* Same account: use core's native forward so messages keep

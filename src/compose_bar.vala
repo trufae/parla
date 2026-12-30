@@ -813,7 +813,15 @@ namespace Dc {
             send_stack.visible_child_name = idle ? "idle" : "send";
         }
 
+        // A permission change may hide the composer mid-recording. Finalize
+        // the recording for later use without transferring or deleting it.
+        internal void set_send_enabled (bool enabled) {
+            sensitive = enabled;
+            if (!enabled && recording_timer != 0) stop_audio_recording ();
+        }
+
         private void on_sticker_picked (Sticker sticker) {
+            if (!sensitive || closed) return;
             if (editing_msg_id > 0) return;
             int qid = replying_msg_id;
             send_message ("", StickerStore.sticker_path (sticker.file_name),
@@ -826,6 +834,7 @@ namespace Dc {
         }
 
         private void start_audio_recording () {
+            if (!sensitive || closed) return;
             if (is_recording_mode () || editing_msg_id > 0
                 || pending_file != null
                 || text_view.buffer.get_char_count () > 0) return;
@@ -980,6 +989,7 @@ namespace Dc {
         }
 
         private void send_audio_recording () {
+            if (!sensitive || closed) return;
             if (audio_recorder == null) return;
             stop_recording_preview ();
             send_voice_message (audio_recorder.take_output (), "",
@@ -1040,7 +1050,7 @@ namespace Dc {
         }
 
         public bool can_accept_attachment () {
-            return editing_msg_id == 0 && !is_recording_mode ();
+            return sensitive && !closed && editing_msg_id == 0 && !is_recording_mode ();
         }
 
         public void set_pending_attachment (string file_path,
@@ -1426,6 +1436,7 @@ namespace Dc {
         }
 
         private void on_send () {
+            if (!sensitive || closed) return;
             hide_mention_popup ();
             string text = get_text ().strip ();
             if (editing_msg_id > 0) {
@@ -1466,6 +1477,7 @@ namespace Dc {
         }
 
         public void begin_reply (int msg_id, string sender_name, string preview) {
+            if (!sensitive || closed) return;
             cancel_edit ();
             replying_msg_id = msg_id;
             reply_label.label = "%s: %s".printf (sender_name, shorten_preview (preview));
@@ -1490,6 +1502,7 @@ namespace Dc {
         }
 
         public void begin_edit (int msg_id, string current_text) {
+            if (!sensitive || closed) return;
             cancel_audio_recording ();
             suspend_current_draft ();
             suppress_draft_signal = true;
@@ -1635,6 +1648,7 @@ namespace Dc {
         }
 
         private void on_emoji_picked (string emoji) {
+            if (!sensitive || closed) return;
             if (!replace_emoji_trigger (emoji)) {
                 text_view.buffer.insert_at_cursor (emoji, emoji.length);
             }
@@ -1711,7 +1725,7 @@ namespace Dc {
                     var file = files.get_item (i) as GLib.File;
                     if (file == null) continue;
                     var local = yield LocalFile.from_file (file);
-                    if (closed || generation != preview_generation || get_root () != window) return;
+                    if (!can_accept_attachment () || generation != preview_generation || get_root () != window) return;
                     bool temporary = local.temporary;
                     set_pending_attachment (local.take_path (), local.name, temporary);
                 }
@@ -1812,6 +1826,7 @@ namespace Dc {
         }
 
         private void start_clipboard_paste () {
+            if (!sensitive || closed) return;
             var clipboard = get_display ().get_clipboard ();
             bool replace_selection = text_view.buffer.has_selection;
             bool has_files = false;
@@ -1916,7 +1931,7 @@ namespace Dc {
                     if (gf != null) {
                         uint generation = preview_generation;
                         var local = yield LocalFile.from_file (gf);
-                        if (closed || generation != preview_generation || get_root () == null) return;
+                        if (!can_accept_attachment () || generation != preview_generation || get_root () == null) return;
                         if (!FileUtils.test (local.path, FileTest.EXISTS))
                             throw new IOError.NOT_FOUND ("Clipboard file no longer exists");
                         bool temporary = local.temporary;
@@ -1930,6 +1945,7 @@ namespace Dc {
                 string? tmp_path = null;
                 try {
                     var texture = yield clipboard.read_texture_async (null);
+                    if (!can_accept_attachment ()) return;
                     if (texture != null) {
                         GLib.FileIOStream stream;
                         var tmp = GLib.File.new_tmp ("parla-XXXXXX.png", out stream);
@@ -1948,7 +1964,7 @@ namespace Dc {
 
             try {
                 var text = yield clipboard.read_text_async (null);
-                if (text == null || text.length == 0 || !text_view.editable) return;
+                if (!sensitive || closed || text == null || text.length == 0 || !text_view.editable) return;
                 if (clean_pasted_links) text = Link.clean_text (text);
 
                 var buffer = text_view.buffer;

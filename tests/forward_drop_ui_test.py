@@ -15,11 +15,14 @@ import zlib
 def fake_core():
     calls = []
     fail = False
+    read_only = set()
+    event_id = None
     for line in sys.stdin.buffer:
         request = json.loads(line)
         method, params = request["method"], request["params"]
         result = None
         if method == "get_next_event":
+            event_id = request["id"]
             continue
         if method in ("delete_messages", "forward_messages", "get_message", "send_msg", "remove_draft") or (
                 method == "misc_set_draft" and params[3] is not None):
@@ -46,8 +49,18 @@ def fake_core():
                                   isContactRequest=i == 12) for i in params[1]}
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
+        elif method == "test_send_permission":
+            account, chat, allowed = params
+            if allowed:
+                read_only.discard((account, chat))
+            else:
+                read_only.add((account, chat))
+            assert event_id is not None
+            event = {"contextId": account, "event": {"kind": "ChatModified", "chatId": chat}}
+            print(json.dumps({"jsonrpc": "2.0", "id": event_id, "result": event}), flush=True)
+            event_id = None
         elif method == "get_full_chat_by_id":
-            result = dict(id=params[1], name=f"Contact {params[1]}",
+            result = dict(id=params[1], name=f"Contact {params[1]}", canSend=tuple(params) not in read_only,
                           chatType="Single", contactIds=[])
         elif method == "get_message_ids":
             result = [42] if params[1] == 10 else []

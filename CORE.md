@@ -38,7 +38,7 @@ recommendations, not release commitments.
 | [CORE-013](#core-013-contact-cards-and-vcard-importexport) | P2 | Done | Contact cards and vCard import/export |
 | [CORE-014](#core-014-native-forwarding-between-profiles) | P1 | TODO | Native forwarding between profiles |
 | [CORE-015](#core-015-group-and-channel-descriptions) | P2 | TODO | Group and channel descriptions |
-| [CORE-016](#core-016-core-controlled-composer-availability) | P1 | TODO | Core-controlled composer availability |
+| [CORE-016](#core-016-core-controlled-composer-availability) | P1 | Done | Core-controlled composer availability |
 | [CORE-017](#core-017-complete-contact-freshness-presentation) | P3 | TODO | Complete contact freshness presentation |
 | [CORE-018](#core-018-network-change-and-resume-notification) | P2 | TODO | Network change and resume notification |
 | [CORE-019](#core-019-webxdc-activity-links) | P2 | Done | Webxdc activity links |
@@ -412,19 +412,18 @@ Failed saves preserve the user's draft text.
 
 ## CORE-016: Core-controlled composer availability
 
-**Gap:** Chat Details and deletion eligibility use `canSend`, but the
-conversation's compose controls mainly account for contact requests. Core's
-send permission is not consistently reflected across sending entry points.
+**Status:** Done (2026-12-31).
 
-**Implement:** Apply the full-chat `canSend` value or `can_send` to the text
-composer, attachments/drop targets, voice recording, and forwarding
-destinations. Refresh after membership/chat changes and provide an explanation
-when sending is unavailable. Preserve drafts across permission changes.
+**Implemented:** The conversation reads `canSend` from its full chat snapshot
+and refreshes it with the membership roster. Read-only chats keep their draft
+and show a notice. The composer checks permission before clearing text or
+transferring attachments and recordings. Forwarding and sharing a contact
+check the selected destination, including chats in another profile.
 
-**Done when:** Incoming channels, left groups, and other non-sendable chats
-cannot initiate sends through mouse, keyboard, or drop actions. Accepting a
-request or regaining permission enables the appropriate controls; core still
-validates the final send.
+**Tests:** The [GTK drop test](tests/forward_drop_ui_test.py) changes permissions
+through `ChatModified` while a draft is open. It verifies that typing, sending,
+file drops, posting an app and forwarding to a read-only chat are blocked, and
+that restoring permission restores the composer with the same draft.
 
 **Entry points:** [conversation_view.vala](src/conversation_view.vala),
 [compose_bar.vala](src/compose_bar.vala), [window.vala](src/window.vala),
