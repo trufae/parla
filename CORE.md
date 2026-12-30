@@ -26,7 +26,7 @@ recommendations, not release commitments.
 | [CORE-001](#core-001-full-history-conversation-search) | P1 | Done | Full-history conversation search |
 | [CORE-002](#core-002-search-messages-across-chats) | P2 | Done | Search messages across chats |
 | [CORE-003](#core-003-retry-failed-messages) | P1 | Done | Retry failed messages |
-| [CORE-004](#core-004-detailed-read-receipts) | P2 | TODO | Detailed read receipts |
+| [CORE-004](#core-004-detailed-read-receipts) | P2 | Done | Detailed read receipts |
 | [CORE-005](#core-005-channel-view-counts) | P2 | TODO | Channel view counts |
 | [CORE-006](#core-006-native-saved-messages) | P2 | TODO | Native Saved Messages |
 | [CORE-007](#core-007-export-and-restore-backup-files) | P2 | TODO | Export and restore backup files |
@@ -136,18 +136,16 @@ the offline RPC fixture; live relay delivery is not exercised.
 
 ## CORE-004: Detailed read receipts
 
-**Gap:** Delivery/read ticks are implemented, but Message Details does not show
-which contacts sent receipts or when.
+**Status:** Done (2026-12-30).
 
-**Implement:** Load `get_message_read_receipts`, resolve contact IDs, and add a
-Read by section with timestamps. Refresh an open details view when relevant
-receipt events arrive. Present only information core returns; absence of a
-receipt does not establish that someone has not read a message.
+**Implemented:** Message Details shows available read receipts for outgoing
+messages in direct and group chats. Each row gives the reader and local time.
+Known contacts open their profile. Missing receipts imply nothing about who
+has read a message. Channel identities are excluded (see CORE-005 for counts).
 
-**Done when:** Direct and group messages show available receipts accurately;
-missing/deleted contacts and an empty receipt list are handled. Switching
-profiles or closing the dialog invalidates outstanding loads. Channel reader
-identities follow core's restrictions, with channel counts covered by CORE-005.
+**Tests:** The [GTK dialog test](tests/message_retry_ui_test.py) covers empty
+and updated lists, missing contacts, keyboard focus, profile changes with a
+pending reply and suppression of channel reader identities.
 
 **Entry points:** [message_details_dialog.vala](src/message_details_dialog.vala),
 [event_handler.vala](src/event_handler.vala), [rpc_client.vala](src/rpc_client.vala).

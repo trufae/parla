@@ -461,6 +461,12 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int (chat_id).build (), cancel);
         }
 
+        public async Json.Array? get_message_read_receipts_for (int acct_id, int msg_id,
+                                                                 Cancellable cancel) throws Error {
+            return yield call_array ("get_message_read_receipts",
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
+        }
+
         public async Json.Object? get_message_info_object_for (int acct_id,
                                                                int msg_id) throws Error {
             return yield call_object ("get_message_info_object",

@@ -22,6 +22,9 @@ namespace Dc {
         private Adw.ActionRow expiry_row;
         private bool expiry_loading = false;
         private bool expiry_pending = false;
+        private Gtk.Box? read_by;
+        private Cancellable? receipt_load;
+        private Json.Array? shown_receipts;
 
         public MessageDetailsDialog (Window window, RpcClient rpc,
                                      MessageActions actions, Message msg,
@@ -58,6 +61,14 @@ namespace Dc {
             content.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
             content.append (build_reactions_section ());
 
+            // Never disclose channel reader identities, even while the chat type is unknown.
+            if (msg.is_outgoing && !msg.is_info &&
+                    (actions.chat_type == "Single" || actions.chat_type == "Group")) {
+                read_by = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
+                read_by.visible = false;
+                content.append (read_by);
+            }
+
             content.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
             content.append (build_message_info_section ());
 
@@ -85,14 +96,25 @@ namespace Dc {
             this.child = toasts;
             install_escape_close (this);
             ulong info_handler = window.message_info_changed.connect ((acct, chat) => {
-                if (acct == account_id && (chat == 0 || chat == msg.chat_id))
+                if (acct == account_id && (chat == 0 || chat == msg.chat_id)) {
                     load_expiry.begin ();
+                    load_receipts.begin ();
+                }
+            });
+            ulong profile_handler = rpc.notify["account-id"].connect (() => {
+                if (rpc.account_id == account_id) return;
+                receipt_load?.cancel ();
+                shown_receipts = null;
+                if (read_by != null) read_by.visible = false;
             });
             closed.connect (() => {
                 dialog_closed = true;
+                receipt_load?.cancel ();
+                rpc.disconnect (profile_handler);
                 window.disconnect (info_handler);
             });
             load_expiry.begin ();
+            load_receipts.begin ();
         }
 
         private async void load_expiry () {
@@ -124,6 +146,63 @@ namespace Dc {
                 }
             } while (expiry_pending && !dialog_closed);
             expiry_loading = false;
+        }
+
+        private async void load_receipts () {
+            if (read_by == null || dialog_closed || rpc.account_id != account_id) return;
+            receipt_load?.cancel ();
+            var cancel = new Cancellable ();
+            receipt_load = cancel;
+            try {
+                var receipts = yield rpc.get_message_read_receipts_for (account_id, msg.id, cancel);
+                if (cancel.is_cancelled () || receipts == null) return;
+                // Unrelated changes in the chat must not steal keyboard focus.
+                if (shown_receipts != null && shown_receipts.equal (receipts)) return;
+                var list = boxed_list ();
+                int count = 0;
+                for (uint i = 0; i < receipts.get_length (); i++) {
+                    var receipt = receipts.get_object_element (i);
+                    int id = (int) json_int (receipt, "contactId");
+                    if (id <= 0) continue;
+                    string name = reaction_user_name (id);
+                    bool known = reaction_roster != null && reaction_roster.lookup_contact (id) != null;
+                    if (!known) {
+                        try {
+                            var contact = yield rpc.get_contact_for (account_id, id, cancel);
+                            if (contact != null) {
+                                string? display = json_str (contact, "displayName");
+                                if (has_value (display)) name = display;
+                                known = true;
+                            }
+                        } catch (Error e) {
+                            // A deleted contact must not hide other readers.
+                        }
+                        if (cancel.is_cancelled ()) return;
+                    }
+                    var row = info_row (name, format_full_timestamp (json_int (receipt, "timestamp")));
+                    if (known) {
+                        row.activatable = true;
+                        row.add_suffix (new Gtk.Image.from_icon_name ("go-next-symbolic"));
+                        row.activated.connect (() => {
+                            this.close ();
+                            window.show_contact_profile (account_id, id);
+                        });
+                    }
+                    list.append (row);
+                    count++;
+                }
+                while (read_by.get_first_child () != null)
+                    read_by.remove (read_by.get_first_child ());
+                if (count > 0) {
+                    read_by.append (heading (_("Read by (%d)").printf (count)));
+                    read_by.append (list);
+                }
+                shown_receipts = receipts;
+                read_by.visible = count > 0;
+            } catch (Error e) {
+                // Older cores may not expose receipts. Keep any known readers on transient errors.
+                if (e is IOError.NOT_SUPPORTED && !cancel.is_cancelled ()) read_by.visible = false;
+            }
         }
 
         private Gtk.Widget build_sender_button () {

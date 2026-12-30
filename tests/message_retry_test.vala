@@ -5,6 +5,7 @@ public int run_fake_retry_server () {
     var messages = new HashTable<int, Json.Object> (direct_hash, direct_equal);
     var calls = new Json.Array ();
     var pins = new Json.Array ();
+    var receipts = new Json.Array ();
     var members = new Json.Array ();
     string hold = "";
     string fail = "";
@@ -21,7 +22,7 @@ public int run_fake_retry_server () {
         var result = new Json.Node (Json.NodeType.NULL);
         string? failure = null;
         if (method == "get_message" || method == "resend_messages" || method == "send_reaction"
-                || method == "get_message_reactions"
+                || method == "get_message_read_receipts" || method == "get_message_reactions"
                 || method == "search_messages" || method == "message_ids_to_search_results"
                 || method == "set_chat_ephemeral_timer" || method == "get_message_info_object"
                 || method == "get_blob_dir" || method == "set_pinned_message_state")
@@ -73,7 +74,24 @@ public int run_fake_retry_server () {
                 chat.set_array_member ("contactIds", main_chat ? members : new Json.Array ());
                 result.init_object (chat);
                 break;
+            case "test_receipts":
+                receipts = new Json.Array ();
+                for (uint i = 0; i < args.get_length (); i++) {
+                    var receipt = new Json.Object ();
+                    receipt.set_int_member ("contactId", args.get_int_element (i));
+                    receipt.set_int_member ("timestamp", 1700000000 + i);
+                    receipts.add_object_element (receipt);
+                }
+                break;
+            case "get_message_read_receipts":
+                assert (args.get_int_element (0) == 1 && args.get_int_element (1) == 102);
+                result.init_array (receipts);
+                break;
             case "get_contact":
+                if (args.get_int_element (1) == 99) {
+                    failure = "Deleted contact";
+                    break;
+                }
                 result.init_object (args.get_int_element (1) == 42
                     ? object_from_json ("""{"displayName":"Alice","address":"alice@example.org"}""")
                     : object_from_json ("""{"displayName":"Bob","address":"bob@example.org"}"""));
@@ -381,6 +399,68 @@ private Gtk.Widget? retry_widget (Gtk.Widget root, string label) {
     return null;
 }
 
+private async void check_receipts (Dc.Window window, RpcClient rpc, MessageActions actions) throws Error {
+    var msg = yield retry_fixture (rpc, 102, 28);
+    actions.chat_type = "Group";
+    var dialog = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    dialog.present (window);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) == 0; i++)
+        yield nap (10);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 1);
+    assert (retry_widget (dialog.child, "Alice") == null);
+
+    // Updating a different profile must not disclose names from that account.
+    yield rpc.call ("test_receipts", Params.begin ().add_int (42).add_int (99).build ());
+    window.message_info_changed (2, 10);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 1);
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (dialog.child, "Alice") == null; i++) yield nap (10);
+    var reader = retry_widget (dialog.child, "Alice") as Adw.ActionRow;
+    assert (reader != null && reader.activatable && !reader.use_markup);
+    assert (reader.subtitle.contains (new DateTime.from_unix_local (1700000000).format ("%H:%M:%S")));
+    assert (retry_widget (dialog.child, "Contact 99") != null);
+
+    assert (reader.grab_focus ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) < 3; i++)
+        yield nap (10);
+    yield nap (50);
+    assert (reader == retry_widget (dialog.child, "Alice") && reader.has_focus);
+
+    // A held reply must not outlive the active profile, even if it switches back.
+    yield rpc.call ("test_receipts", Params.begin ().add_int (43).build ());
+    yield rpc.call ("test_hold", Params.begin ().add_string ("get_message_read_receipts").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) < 4; i++)
+        yield nap (10);
+    rpc.account_id = 2;
+    rpc.account_id = 1;
+    yield rpc.call ("test_release", Params.begin ().build ());
+    yield nap (100);
+    assert (retry_widget (dialog.child, "Bob") == null);
+    dialog.close ();
+
+    // A channel owner may see counts, never individual readers.
+    actions.chat_type = "OutBroadcast";
+    var channel = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    channel.present (window);
+    window.message_info_changed (1, 10);
+    yield nap (100);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 4);
+    channel.close ();
+
+    actions.chat_type = "Single";
+    var direct = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    direct.present (window);
+    for (int i = 0; i < 100 && retry_widget (direct.child, "Bob") == null; i++) yield nap (10);
+    assert (retry_widget (direct.child, "Bob") != null);
+    yield rpc.call ("test_receipts", Params.begin ().build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (direct.child, "Bob") != null; i++) yield nap (10);
+    assert (retry_widget (direct.child, "Bob") == null);
+    direct.close ();
+}
+
 private async void check_retry_ui (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 100 && app.rpc.account_id == 0; i++) yield nap (50);
@@ -428,6 +508,8 @@ private async void check_retry_ui (Dc.Application app, Dc.Window window) {
         assert (find_message (store, 101).is_pending);
         assert ((yield retry_call_count (rpc, "resend_messages")) == 2);
         dialog.close ();
+
+        yield check_receipts (window, rpc, actions);
 
         // A callback from the previous profile cannot overwrite its cached row.
         msg = yield retry_fixture (rpc, 101);
