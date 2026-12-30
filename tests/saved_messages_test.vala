@@ -151,10 +151,37 @@ private async void check_saved_messages_ui (Dc.Application app, Dc.Window window
         row.selection_toggled (second.id, true);
         var save_many = search_widget (view, typeof (Gtk.Button), "Save to Saved Messages") as Gtk.Button;
         assert (save_many.get_mapped () && save_many.sensitive);
+        yield app.rpc.call ("test_hold", Params.begin ().add_string ("save_msgs").build ());
         save_many.clicked ();
-        yield nap (600);
-        assert ((yield app.rpc.fetch_message (first.id)).saved_message_id > 0);
-        assert ((yield app.rpc.fetch_message (second.id)).saved_message_id > 0);
+        bool held = false;
+        for (int i = 0; i < 100 && !held; i++) {
+            yield nap (10);
+            held = (yield app.rpc.call ("test_held", Params.begin ().build ())).get_boolean ();
+        }
+        assert (held);
+
+        // Start a different selection before the save finishes. Both the
+        // completion handler and the subsequent history reload must keep it.
+        int next = id - 1;
+        row = saved_row (view, next);
+        assert (row != null);
+        var check = search_widget (row, typeof (Gtk.CheckButton)) as Gtk.CheckButton;
+        assert (check != null && check.get_mapped () && !check.active);
+        check.active = true;
+        assert (find_message (view.messages, next).selected);
+        yield app.rpc.call ("test_release", Params.begin ().build ());
+        for (int i = 0; i < 100 && find_message (view.messages, first.id).saved_message_id == 0; i++)
+            yield nap (20);
+        assert (find_message (view.messages, first.id).saved_message_id > 0);
+        assert (find_message (view.messages, second.id).saved_message_id > 0);
+        var selected = find_message (view.messages, next);
+        assert (selected.selected && selected.can_save && save_many.get_mapped () && save_many.sensitive);
+
+        // An unchanged selection should still close after a successful save.
+        save_many.clicked ();
+        for (int i = 0; i < 100 && save_many.get_mapped (); i++) yield nap (20);
+        assert (!save_many.get_mapped ());
+        assert ((yield app.rpc.fetch_message (next)).saved_message_id > 0);
         yield window.open_message_by_id (1, 0, id + 20000);
         yield app.rpc.call ("test_delete_original", Params.begin ().add_int (id).build ());
         yield window.open_message_by_id (1, 0, id);

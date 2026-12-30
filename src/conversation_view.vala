@@ -131,6 +131,7 @@ namespace Dc {
         private Gtk.Button request_block_btn;
         private bool is_contact_request = false;
         private bool selection_mode = false;
+        private uint selection_generation = 0;
         private Gtk.Button scroll_down_btn;
         private Gtk.Label loading_pill_label;
         private Gtk.Revealer loading_more_revealer;
@@ -896,7 +897,9 @@ namespace Dc {
         private static void on_row_selection_toggled (
                 MessageRow row, int msg_id, bool active,
                 ConversationView view) {
-            if (!view.closed) view.update_selection_actions ();
+            if (view.closed) return;
+            view.selection_generation++;
+            view.update_selection_actions ();
         }
 
         private static void on_row_quote_clicked (
@@ -1403,6 +1406,7 @@ namespace Dc {
         }
 
         private void begin_selection_mode (int initial_msg_id) {
+            selection_generation++;
             selection_mode = true;
             foreach_message ((msg) => {
                 msg.selection_visible = true;
@@ -1461,9 +1465,10 @@ namespace Dc {
         }
 
         private async void save_selected_messages () {
-            if (yield msg_actions.save_messages (chat_id, selected_message_ids ())) {
-                if (!closed && selection_mode) end_selection_mode ();
-            }
+            uint generation = selection_generation;
+            if (!(yield msg_actions.save_messages (chat_id, selected_message_ids ()))) return;
+            if (!closed && selection_mode && selection_generation == generation)
+                end_selection_mode ();
         }
 
         private void forward_selected_messages () {
@@ -2234,6 +2239,7 @@ namespace Dc {
 
                 message_store.splice (0, message_store.get_n_items (),
                     pinned_message_batch (messages, true));
+                if (selection_mode) update_selection_actions ();
                 update_conversation_media_bar ();
                 messages_loaded = true;
                 messages_stale = false;
@@ -2409,6 +2415,8 @@ namespace Dc {
                 messages[i].selection_visible = selection_mode;
                 var old_msg = replacing ? find_message (message_store, messages[i].id) : null;
                 if (old_msg != null) {
+                    // A save refresh may arrive after the user changed the selection.
+                    messages[i].selected = selection_mode && old_msg.selected;
                     preserve_full_message_state (old_msg, messages[i]);
                 }
                 batch[i] = messages[i];

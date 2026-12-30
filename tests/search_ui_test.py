@@ -20,7 +20,7 @@ def fake_core(variable_heights=False):
     removed_chats = set()
     drafts = []
     batches = []
-    hold = False
+    hold = None
     held = None
 
     def message(i):
@@ -101,12 +101,14 @@ def fake_core(variable_heights=False):
         elif method == "markseen_msgs":
             seen.update(params[1])
         elif method == "test_hold":
-            hold = True
+            hold = params[0] if params else "get_messages"
+        elif method == "test_held":
+            result = held is not None
         elif method == "test_release":
             assert held is not None
             print(json.dumps(held), flush=True)
             held = None
-            hold = False
+            hold = None
         elif method == "test_seen":
             result = params[0] in seen
         elif method == "test_batches":
@@ -125,7 +127,7 @@ def fake_core(variable_heights=False):
             response["error"] = dict(code=-32000, message=failure)
         else:
             response["result"] = result
-        if hold and method == "get_messages":
+        if method == hold:
             held = response
         else:
             print(json.dumps(response), flush=True)
