@@ -525,8 +525,7 @@ jobs:
       # Windows screen readers only see GTK through its AccessKit
       # backend, which MSYS2's gtk4 does not enable, so the package is
       # rebuilt with it (scripts/windows/gtk4-accesskit.sh). The cache
-      # keys on the upstream PKGBUILD version the script builds from,
-      # so the ~30 minute rebuild happens once per gtk4 release.
+      # also depends on the runtime MSYS2 installs alongside cached GTK.
       - name: Compute gtk4 rebuild cache key
         id: gtk4
         run: |
@@ -537,14 +536,19 @@ jobs:
           fi
           echo "version=$ver" >> "$GITHUB_OUTPUT"
 
+          ak="$(LC_ALL=C pacman -Si mingw-w64-ucrt-x86_64-accesskit-c | awk '/^Version/ { print $3 }')"
+          test -n "$ak"
+          echo "accesskit=$ak" >> "$GITHUB_OUTPUT"
       - name: Cache AccessKit-enabled gtk4 packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/msys2-a11y-pkgs
-          key: msys2-gtk4-accesskit-${{ steps.gtk4.outputs.version }}
+          key: msys2-gtk4-accesskit-${{ steps.gtk4.outputs.version }}-${{ steps.gtk4.outputs.accesskit }}
 
       - name: Rebuild gtk4 with the AccessKit a11y backend
         run: bash scripts/windows/gtk4-accesskit.sh
+      - name: Check GTK rejects mismatched AccessKit runtimes
+        run: bash tests/windows_gtk4_accesskit_test.sh
 
       - name: Build and bundle
         run: bash scripts/windows/bundle.sh
