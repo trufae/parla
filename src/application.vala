@@ -31,6 +31,80 @@ namespace Dc {
         Gtk.StyleProvider provider
     );
 
+    // Keep recovery independent of the active window and selected profile.
+    internal class NetworkHints : Object {
+        private CoreSession core;
+        private ulong monitor_handler;
+        private uint timer;
+        private bool sending;
+        private bool pending;
+        private bool closed;
+#if !MACOS && !WINDOWS && !ANDROID
+        private DBusConnection? bus;
+        private uint sleep_subscription;
+#endif
+
+        public NetworkHints (CoreSession core) {
+            this.core = core;
+        }
+
+        public async void start () {
+            monitor_handler = NetworkMonitor.get_default ().network_changed.connect (network_changed);
+#if !MACOS && !WINDOWS && !ANDROID
+            try {
+                var system = yield Bus.get (BusType.SYSTEM);
+                if (closed) return;
+                bus = system;
+                sleep_subscription = system.signal_subscribe ("org.freedesktop.login1",
+                    "org.freedesktop.login1.Manager", "PrepareForSleep",
+                    "/org/freedesktop/login1", null, DBusSignalFlags.NONE,
+                    (connection, sender, path, iface, name, args) => {
+                        if (args.is_of_type (new VariantType ("(b)")))
+                            network_changed (!args.get_child_value (0).get_boolean ());
+                    });
+            } catch (Error e) {
+                // No system bus in some sandboxes. GIO still monitors route changes.
+            }
+#endif
+        }
+
+        private void network_changed (bool available) {
+            if (closed) return;
+            pending = available;
+            if (available && !sending && timer == 0) {
+                timer = Timeout.add (250, () => {
+                    timer = 0;
+                    if (pending) notify_core.begin ();
+                    return Source.REMOVE;
+                });
+            }
+        }
+
+        private async void notify_core () {
+            pending = false;
+            var client = core.rpc;
+            if (!client.is_connected || core.is_offline || core.changing_io) return;
+            sending = true;
+            try {
+                yield client.maybe_network ();
+            } catch (Error e) {
+                // A restart can interrupt this hint. Core also retries on its own.
+            } finally {
+                sending = false;
+                if (pending) network_changed (true);
+            }
+        }
+
+        public void close () {
+            closed = true;
+            NetworkMonitor.get_default ().disconnect (monitor_handler);
+            if (timer != 0) Source.remove (timer);
+#if !MACOS && !WINDOWS && !ANDROID
+            if (sleep_subscription != 0) bus.signal_unsubscribe (sleep_subscription);
+#endif
+        }
+    }
+
     public class Application : Adw.Application {
 
         public CoreSession core { get; private set; }
@@ -48,6 +122,7 @@ namespace Dc {
            closing the window only hides it (quit still exits for real). */
         public bool background_mode { get; private set; default = false; }
 
+        private NetworkHints network_hints;
         private Gtk.CssProvider? accent_provider = null;
         private Gtk.CssProvider? link_provider = null;
         private string current_accent_hex = "";
@@ -489,8 +564,15 @@ namespace Dc {
             return "openpgp4fpr:" + rest.replace ("%23", "#");
         }
 
+        protected override void shutdown () {
+            network_hints.close ();
+            base.shutdown ();
+        }
+
         protected override void startup () {
             base.startup ();
+            network_hints = new NetworkHints (core);
+            network_hints.start.begin ();
             Platform.fix_macos_window_drag ();
             configure_sailfish_display ();
             load_css ();

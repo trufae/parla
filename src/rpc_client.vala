@@ -201,6 +201,10 @@ namespace Dc {
             yield call ("stop_io_for_all_accounts", Params.begin ().build ());
         }
 
+        public async void maybe_network () throws Error {
+            yield call ("maybe_network", Params.begin ().build ());
+        }
+
         public async int get_connectivity (int acct_id) throws Error {
             return yield call_int ("get_connectivity",
                 Params.begin ().add_int (acct_id).build ());

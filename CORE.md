@@ -40,7 +40,7 @@ recommendations, not release commitments.
 | [CORE-015](#core-015-group-and-channel-descriptions) | P2 | TODO | Group and channel descriptions |
 | [CORE-016](#core-016-core-controlled-composer-availability) | P1 | TODO | Core-controlled composer availability |
 | [CORE-017](#core-017-complete-contact-freshness-presentation) | P3 | TODO | Complete contact freshness presentation |
-| [CORE-018](#core-018-network-change-and-resume-notification) | P2 | TODO | Network change and resume notification |
+| [CORE-018](#core-018-network-change-and-resume-notification) | P2 | Done | Network change and resume notification |
 | [CORE-019](#core-019-webxdc-activity-links) | P2 | Done | Webxdc activity links |
 | [CORE-020](#core-020-persistent-profile-order) | P3 | TODO | Persistent profile order |
 
@@ -450,17 +450,16 @@ or treat freshness as a guarantee of current online status.
 
 ## CORE-018: Network change and resume notification
 
-**Gap:** Parla has no application-side network-change hook calling core's
-reconnection hint.
+**Status:** Done (2026-12-31).
 
-**Implement:** Notify core with `maybe_network()` after relevant network changes
-and resume events, using the platform network monitor. Coalesce repeated
-notifications and tolerate an engine that is starting, restarting, or offline.
-Keep connection recovery independent of whether a window is visible.
+**Implemented:** The application watches GIO network changes and, where
+available, logind resume signals. It coalesces bursts, issues at most one
+`maybe_network` request at a time for all profiles, and respects manual
+offline mode. No window needs to be visible.
 
-**Done when:** A network reconnect or suspend/resume prompts core to retry
-without a manual application restart, including background profiles. Repeated
-network events do not flood RPC or require reconfiguring the profile.
+**Tests:** The Linux `network-hints` test uses a private D-Bus and a controlled
+RPC server to check resume, reconnect bursts, an outstanding request, engine
+replacement, connectivity loss and manual offline mode.
 
 **Entry points:** [application.vala](src/application.vala),
 [rpc_client.vala](src/rpc_client.vala), [background behavior](docs/background.md).

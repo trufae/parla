@@ -71,6 +71,13 @@ tray hold is active, or the permanent background-mode hold taken by
 `--background` is in place. Quitting (Ctrl+Q or the tray menu's Quit)
 always terminates the process regardless of those holds.
 
+## Recovering connectivity
+
+When GIO reports a network change with connectivity available, the GTK
+application asks Core to retry connections for all profiles. On Linux this
+also happens after resume if logind is available. These hints work with the
+window hidden and do not turn off manual offline mode.
+
 ## Pausing mail sync
 
 **Go Offline** in the status icon menu pauses mail sync for all

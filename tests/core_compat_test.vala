@@ -125,6 +125,86 @@ private void test_webxdc_cards () {
 }
 #endif
 
+private async int network_hint_count (RpcClient rpc) throws Error {
+    var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+    int count = 0;
+    for (uint i = 0; i < calls.get_length (); i++) {
+        var call = calls.get_object_element (i);
+        if (call.get_string_member ("method") == "maybe_network") {
+            assert (call.get_array_member ("params").get_length () == 0);
+            count++;
+        }
+    }
+    return count;
+}
+
+private async void check_network_hints (string server, string address) {
+    var core = new CoreSession ();
+    var hints = new NetworkHints (core);
+    var monitor = NetworkMonitor.get_default ();
+    try {
+        var bus = yield new DBusConnection.for_address (address,
+            DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
+        bool acquired = false;
+        uint owner = Bus.own_name_on_connection (bus, "org.freedesktop.login1",
+            BusNameOwnerFlags.NONE, () => { acquired = true; });
+        for (int i = 0; !acquired && i < 100; i++) yield nap (10);
+        assert (acquired);
+        yield hints.start ();
+        monitor.network_changed (true); // No engine yet.
+        yield nap (400);
+        yield core.rpc.start ({ server, "--fake-core", "network" });
+        // The first reply is held. A second burst gets one trailing call.
+        for (int i = 0; i < 1000; i++) monitor.network_changed (true);
+        for (int i = 0; i < 100 && (yield network_hint_count (core.rpc)) == 0; i++) yield nap (10);
+        assert ((yield network_hint_count (core.rpc)) == 1);
+        for (int i = 0; i < 1000; i++) monitor.network_changed (true);
+        yield nap (400);
+        assert ((yield network_hint_count (core.rpc)) == 1);
+        yield core.rpc.call ("release_held", Params.begin ().build ());
+        for (int i = 0; i < 100 && (yield network_hint_count (core.rpc)) < 2; i++) yield nap (10);
+        assert ((yield network_hint_count (core.rpc)) == 2);
+
+        // A replaced engine gets subsequent hints, but the explicit offline
+        // setting must never be overridden.
+        core.reset_rpc ();
+        yield core.rpc.start ({ server, "--fake-core" });
+        bus.emit_signal (null, "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+            "PrepareForSleep", new Variant ("(b)", true));
+        yield nap (400);
+        assert ((yield network_hint_count (core.rpc)) == 0);
+        bus.emit_signal (null, "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+            "PrepareForSleep", new Variant ("(b)", false));
+        for (int i = 0; i < 100 && (yield network_hint_count (core.rpc)) == 0; i++) yield nap (10);
+        assert ((yield network_hint_count (core.rpc)) == 1);
+        monitor.network_changed (true);
+        monitor.network_changed (false);
+        yield nap (400);
+        assert ((yield network_hint_count (core.rpc)) == 1);
+        yield core.set_offline (true);
+        monitor.network_changed (true);
+        yield nap (400);
+        assert (core.is_offline && (yield network_hint_count (core.rpc)) == 1);
+        Bus.unown_name (owner);
+        hints.close ();
+        core.rpc.stop ();
+    } catch (Error e) { error ("Network hints: %s", e.message); }
+}
+
+private int run_network_hints_test (string server) {
+    // Use a private bus. Never request the login manager's name on the host.
+    var bus = new TestDBus (TestDBusFlags.NONE);
+    bus.up ();
+    string? address = bus.get_bus_address ();
+    if (address == null || !Environment.set_variable ("DBUS_SYSTEM_BUS_ADDRESS", address, true))
+        error ("Failed to isolate the test bus");
+    var loop = new MainLoop ();
+    check_network_hints.begin (server, address, () => { loop.quit (); });
+    loop.run ();
+    bus.down ();
+    return 0;
+}
+
 private int run_fake_server (string mode) {
     int event_number = 0;
     int64 pending_seen = 0;
@@ -238,6 +318,16 @@ private int run_fake_server (string mode) {
                 continue;
             }
             break;
+        case "maybe_network":
+            assert (args.get_length () == 0);
+            if (mode == "network" && held_result == null) {
+                held_id = request.get_int_member ("id");
+                held_result = "null";
+                continue;
+            }
+            result = "null";
+            break;
+        case "stop_io_for_all_accounts": result = "null"; break;
         case "release_held":
             assert (held_id != 0);
             stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":%s}\n",
@@ -1165,6 +1255,8 @@ public int main (string[] args) {
         return run_mention_completion_ui_test ();
     if (args.length > 1 && args[1] == "--sync-ui")
         return run_sync_ui_test ();
+    if (args.length == 2 && args[1] == "--network-hints")
+        return run_network_hints_test (File.new_for_path (args[0]).get_path ());
     if (args.length > 1 && args[1] == "--fake-core")
         return run_fake_server (args.length > 2 ? args[2] : "latest");
     if (args.length > 2 && args[1] == "--long-press-settings") {
