@@ -1554,14 +1554,14 @@ namespace Dc {
         private static Gtk.Widget build_video_paintable (Message msg) {
             Gtk.Picture preview;
             if (msg.has_local_file) {
-#if MACOS
-                preview = new Gtk.Picture ();
-                VideoThumbnail.load.begin (msg.file_path, preview);
-#else
+#if WINDOWS || ANDROID || SAILFISHOS
                 var media = Gtk.MediaFile.for_filename (msg.file_path);
                 media.set_muted (true);
                 media.pause ();
                 preview = new Gtk.Picture.for_paintable (media);
+#else
+                preview = new Gtk.Picture ();
+                VideoThumbnail.bind (preview, msg.file_path);
 #endif
             } else {
                 preview = new Gtk.Picture.for_paintable (

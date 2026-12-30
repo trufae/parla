@@ -1104,6 +1104,8 @@ public int main (string[] args) {
 #if MACOS
     if (args.length == 5 && args[1] == "--video-player-ui")
         return run_video_player_ui_test (args[2], int.parse (args[3]), int.parse (args[4]));
+#endif
+#if !WINDOWS && !ANDROID && !SAILFISHOS
     if (args.length == 3 && args[1] == "--video-thumbnail-ui")
         return run_video_thumbnail_ui_test (args[2]);
 #endif
