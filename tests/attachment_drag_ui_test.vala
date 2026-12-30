@@ -123,7 +123,8 @@ private ChatRow? forward_chat_row (Gtk.Widget widget, int chat_id) {
     return null;
 }
 
-private async void check_photo_mosaics (ConversationView view, string path) {
+private async void check_photo_mosaics (ConversationView view, string path,
+                                        Dc.Window window, RpcClient rpc) throws Error {
     var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
     var store = view.messages;
     store.remove_all ();
@@ -196,6 +197,49 @@ private async void check_photo_mosaics (ConversationView view, string path) {
     // Deleting an intervening text lets the photos on both sides regroup.
     store.remove (find_message_index (store, 111));
     assert (list.model.get_n_items () == 7);
+
+    var controllers = list.observe_controllers ();
+    Gtk.GestureClick? menu = null;
+    for (uint i = 0; i < controllers.get_n_items (); i++) {
+        var click = controllers.get_item (i) as Gtk.GestureClick;
+        if (click != null && click.button == Gdk.BUTTON_SECONDARY) menu = click;
+    }
+    assert (menu != null);
+    uint next = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ().get_length ();
+    foreach (bool all in new bool[] { false, true }) {
+        // After removing 105, photo 106 fills the sixth spot in the first mosaic.
+        int target = all ? 104 : 105;
+        view.scroll_to_message (target);
+        yield nap (300);
+        row = search_widget (list, typeof (MessageRow)) as MessageRow;
+        Graphene.Rect tile;
+        assert (row.message_preview (target).compute_bounds (list, out tile));
+        menu.pressed (1, tile.origin.x + tile.size.width / 2,
+                         tile.origin.y + tile.size.height / 2);
+        yield nap (100);
+        string label = all ? _("Delete All %d Photos…").printf (6) : _("Delete This Photo…");
+        var action = search_widget (list, typeof (PopoverButton), label) as Gtk.Button;
+        assert (action != null);
+        action.clicked ();
+        for (int i = 0; i < 100 && window.visible_dialog == null; i++) yield nap (20);
+        var dialog = window.visible_dialog as Adw.AlertDialog;
+        assert (dialog != null);
+        var confirm = search_widget (dialog, typeof (Gtk.Button), _("Delete for Me")) as Gtk.Button;
+        assert (confirm != null);
+        confirm.clicked ();
+        var call = yield wait_for_attachment_call (rpc, next++, "delete_messages");
+        var ids = call.get_array_member ("params").get_array_element (1);
+        int[] expected = all ? new int[] { 100, 101, 102, 103, 104, 106 } : new int[] { 105 };
+        assert (ids.get_length () == expected.length);
+        for (int i = 0; i < 100 && find_message (store, target) != null; i++) yield nap (20);
+        for (int i = 0; i < expected.length; i++) {
+            int id = expected[i];
+            assert (ids.get_int_element (i) == id);
+            assert (find_message (store, id) == null);
+        }
+        assert (find_message (store, 107) != null);
+        if (!all) assert (find_message (store, 100) != null);
+    }
 }
 
 private async Json.Object wait_for_attachment_call (RpcClient rpc, uint index,
@@ -418,7 +462,7 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
             assert (window.visible_dialog == null);
             assert (!FileUtils.test (path, FileTest.EXISTS));
         }
-        yield check_photo_mosaics (view, image);
+        yield check_photo_mosaics (view, image, window, app.rpc);
         yield check_post_app (app.rpc, window);
     } catch (Error e) {
         error ("Forward drop: %s", e.message);

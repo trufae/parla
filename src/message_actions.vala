@@ -120,10 +120,23 @@ namespace Dc {
 
             vbox.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
 
-            var delete_btn = new PopoverButton (popover, _("Delete…"), true);
-            delete_btn.selected.connect (() =>
-                confirm_delete_message.begin (msg_id));
-            vbox.append (delete_btn);
+            var view = parent.get_ancestor (typeof (ConversationView)) as ConversationView;
+            int[] photos = {};
+            if (view != null && msg != null && msg.is_image_file ())
+                photos = view.mosaic_message_ids (msg_id);
+            if (photos.length > 1) {
+                var one = new PopoverButton (popover, _("Delete This Photo…"), true);
+                one.selected.connect (() => view.confirm_delete_messages.begin ({ msg_id }));
+                vbox.append (one);
+                var all = new PopoverButton (popover,
+                    _("Delete All %d Photos…").printf (photos.length), true);
+                all.selected.connect (() => view.confirm_delete_messages.begin (photos));
+                vbox.append (all);
+            } else {
+                var delete_btn = new PopoverButton (popover, _("Delete…"), true);
+                delete_btn.selected.connect (() => confirm_delete_message.begin (msg_id));
+                vbox.append (delete_btn);
+            }
 
             preserve_scroll_until_closed (popover);
             popover.popup ();

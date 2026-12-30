@@ -1267,6 +1267,16 @@ namespace Dc {
             return -1;
         }
 
+        internal int[] mosaic_message_ids (int msg_id) {
+            int position = message_item_position (msg_id);
+            if (position < 0) return {};
+            var item = (ConversationItem) message_items.get_item (position);
+            if (item.trailing_photos.length == 0) return {};
+            int[] ids = { item.first.id };
+            foreach (var photo in item.trailing_photos) ids += photo.id;
+            return ids;
+        }
+
         private Gtk.Box build_selection_bar () {
             var bar = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             bar.add_css_class ("selection-action-bar");
@@ -1283,7 +1293,7 @@ namespace Dc {
             selection_delete_btn.hexpand = true;
             track_signal (selection_delete_btn,
                 selection_delete_btn.clicked.connect (() => {
-                delete_selected_messages.begin ();
+                confirm_delete_messages.begin (selected_message_ids ());
             }));
             bar.append (selection_delete_btn);
 
@@ -1447,16 +1457,6 @@ namespace Dc {
             end_selection_mode ();
         }
 
-        private async void delete_selected_messages () {
-            int[] ids = selected_message_ids ();
-            if (ids.length == 0) return;
-            var choice = yield confirm_message_deletion (window, rpc, ids);
-            if (choice == DeleteChoice.FOR_ME)
-                delete_selected_messages_confirmed.begin (ids, false);
-            else if (choice == DeleteChoice.FOR_EVERYONE)
-                delete_selected_messages_confirmed.begin (ids, true);
-        }
-
         internal static void remove_message_ids (GLib.ListStore store, int[] ids) {
             var removed = new GenericSet<int> (direct_hash, direct_equal);
             foreach (int id in ids) removed.add (id);
@@ -1478,10 +1478,13 @@ namespace Dc {
             store.splice (first, end - first, kept);
         }
 
-        private async void delete_selected_messages_confirmed (int[] ids,
-                                                               bool for_all) {
+        // Keep the menu or selection snapshot alive through confirmation and the RPC.
+        internal async void confirm_delete_messages (owned int[] ids) {
+            if (ids.length == 0) return;
+            var choice = yield confirm_message_deletion (window, rpc, ids);
+            if (choice == DeleteChoice.CANCEL) return;
             try {
-                if (for_all) {
+                if (choice == DeleteChoice.FOR_EVERYONE) {
                     yield rpc.delete_messages_for_all (ids);
                 } else {
                     yield rpc.delete_messages (ids);
@@ -1491,7 +1494,7 @@ namespace Dc {
                     playback.stop ();
                 remove_message_ids (message_store, ids);
                 update_conversation_media_bar ();
-                end_selection_mode ();
+                if (selection_mode) end_selection_mode ();
             } catch (Error e) {
                 window.show_toast (_("Delete failed: ") + e.message);
             }

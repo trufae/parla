@@ -21,7 +21,7 @@ def fake_core():
         result = None
         if method == "get_next_event":
             continue
-        if method in ("forward_messages", "get_message", "send_msg", "remove_draft") or (
+        if method in ("delete_messages", "forward_messages", "get_message", "send_msg", "remove_draft") or (
                 method == "misc_set_draft" and params[3] is not None):
             calls.append(request)
         if method in ("forward_messages", "send_msg", "misc_set_draft") and fail:
@@ -77,7 +77,7 @@ def fake_core():
             result = "Forwarding test" if params[1] == "displayname" else None
         elif method not in ("get_blob_dir", "select_account", "start_io_for_all_accounts", "batch_set_config",
                             "get_draft", "misc_set_draft", "remove_draft", "marknoticed_chat", "markseen_msgs",
-                            "get_first_unread_message_of_chat", "forward_messages"):
+                            "get_first_unread_message_of_chat", "forward_messages", "delete_messages"):
             raise AssertionError(f"Unexpected RPC: {method}")
         print(json.dumps(dict(jsonrpc="2.0", id=request["id"], result=result)), flush=True)
 
