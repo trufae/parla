@@ -45,6 +45,58 @@ private async void expiry_fixture (RpcClient rpc, string json) throws Error {
     yield rpc.call ("test_info", node);
 }
 
+private async void check_channel_views (Dc.Window window, RpcClient rpc, MessageActions actions) throws Error {
+    const string method = "get_message_read_receipt_count";
+    var ordinary = yield retry_fixture (rpc, 102, 26);
+    foreach (string type in new string[] { "Group", "Single", "InBroadcast" }) {
+        actions.chat_type = type;
+        var other = new MessageDetailsDialog (window, rpc, actions, ordinary, null);
+        other.present (window);
+        assert (retry_widget (other.child, "Views") == null);
+        other.force_close ();
+    }
+    assert ((yield retry_call_count (rpc, method)) == 0);
+
+    var post = yield retry_fixture (rpc, 103, 26);
+    actions.chat_type = "OutBroadcast";
+    var details = new MessageDetailsDialog (window, rpc, actions, post, null);
+    details.present (window);
+    var row = retry_widget (details.child, "Views") as Adw.ActionRow;
+    assert (row != null);
+    for (int i = 0; i < 100 && row.subtitle != "0"; i++) yield nap (10);
+    assert (row.subtitle == "0");
+
+    // Route a real event through EventHandler. A different post must not refresh this one.
+    yield rpc.call ("test_views", Params.begin ().add_int (104).add_int (7).build ());
+    yield nap (150);
+    assert (row.subtitle == "0" && (yield retry_call_count (rpc, method)) == 1);
+    yield rpc.call ("test_views", Params.begin ().add_int (103).add_int (7).build ());
+    for (int i = 0; i < 100 && row.subtitle != "7"; i++) yield nap (10);
+    assert (row.subtitle == "7");
+    yield rpc.call ("test_fail", Params.begin ().add_string (method).build ());
+    yield rpc.call ("test_views", Params.begin ().add_int (103).add_int (8).build ());
+    for (int i = 0; i < 100 && row.subtitle != "Unavailable"; i++) yield nap (10);
+    assert (row.subtitle == "Unavailable");
+
+    yield rpc.call ("test_hold", Params.begin ().add_string (method).build ());
+    yield rpc.call ("test_views", Params.begin ().add_int (103).add_int (9).build ());
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, method)) < 4; i++) yield nap (10);
+    assert ((yield retry_call_count (rpc, method)) == 4);
+    for (int i = 0; i < 1000; i++) window.message_read_count_changed (1, 10, 103);
+    yield rpc.call ("test_views", Params.begin ().add_int (103).add_int (10).build ());
+    yield rpc.call ("test_release", Params.begin ().build ());
+    for (int i = 0; i < 100 && row.subtitle != "10"; i++) yield nap (10);
+    assert (row.subtitle == "10" && (yield retry_call_count (rpc, method)) == 5);
+
+    yield rpc.call ("test_hold", Params.begin ().add_string (method).build ());
+    yield rpc.call ("test_views", Params.begin ().add_int (103).add_int (11).build ());
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, method)) < 6; i++) yield nap (10);
+    details.force_close ();
+    yield rpc.call ("test_release", Params.begin ().build ());
+    yield nap (100);
+    assert (row.subtitle == "10");
+}
+
 private async void check_ephemeral_ui (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 100 && app.rpc.account_id == 0; i++) yield nap (50);
@@ -172,6 +224,7 @@ private async void check_ephemeral_ui (Dc.Application app, Dc.Window window) {
         yield rpc.call ("test_release", Params.begin ().build ());
         yield nap (100);
         assert (!expiry.visible);
+        yield check_channel_views (window, rpc, actions);
         window.clear_chat_view ();
         assert (!header.visible);
         rpc.stop ();

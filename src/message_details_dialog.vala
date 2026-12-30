@@ -12,6 +12,12 @@ namespace Dc {
         private Gtk.Button? save_edit_btn = null;
         private Gtk.Label? edit_status_lbl = null;
         private string edit_original_text = "";
+        private Adw.ActionRow views_row;
+        private Cancellable views_cancel;
+        private ulong views_handler;
+        private ulong views_profile_handler;
+        private bool views_loading = false;
+        private bool views_pending = false;
         private Adw.ActionRow delivery_row;
         private Adw.ActionRow error_row;
         private Gtk.Button retry_btn;
@@ -257,6 +263,28 @@ namespace Dc {
             list.append (info_row (_("Direction"), msg.is_outgoing ? _("Outgoing") : _("Incoming")));
             delivery_row = info_row (_("Delivery"), delivery_state ());
             list.append (delivery_row);
+            // Core exposes view counts only as feedback to the channel owner.
+            if (actions.chat_type == "OutBroadcast" && msg.is_outgoing && !msg.is_info) {
+                views_row = info_row (_("Views"), _("Loading…"));
+                list.append (views_row);
+                views_cancel = new Cancellable ();
+                views_handler = window.message_read_count_changed.connect ((acct, chat, id) => {
+                    if (acct == account_id && chat == msg.chat_id && id == msg.id)
+                        load_views.begin ();
+                });
+                views_profile_handler = rpc.notify["account-id"].connect (() => {
+                    if (rpc.account_id != account_id) {
+                        views_cancel.cancel ();
+                        views_row.visible = false;
+                    }
+                });
+                closed.connect (() => {
+                    views_cancel.cancel ();
+                    window.disconnect (views_handler);
+                    rpc.disconnect (views_profile_handler);
+                });
+                load_views.begin ();
+            }
             error_row = info_row (_("Error"), msg.error ?? "", 0);
             error_row.visible = has_value (msg.error);
             list.append (error_row);
@@ -285,6 +313,25 @@ namespace Dc {
             retry_btn.clicked.connect (() => { retry_message.begin (); });
             box.append (retry_btn);
             return box;
+        }
+
+        private async void load_views () {
+            if (views_cancel.is_cancelled () || rpc.account_id != account_id) return;
+            views_pending = true;
+            if (views_loading) return;
+            views_loading = true;
+            do {
+                views_pending = false;
+                string count;
+                try {
+                    count = (yield rpc.get_message_read_receipt_count_for (
+                        account_id, msg.id, views_cancel)).to_string ();
+                } catch (Error e) {
+                    count = _("Unavailable");
+                }
+                if (!views_pending && !views_cancel.is_cancelled ()) views_row.subtitle = count;
+            } while (views_pending && !views_cancel.is_cancelled ());
+            views_loading = false;
         }
 
         private async void retry_message () {

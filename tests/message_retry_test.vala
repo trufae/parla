@@ -11,6 +11,7 @@ public int run_fake_retry_server () {
     string? held_reply = null;
     int64 event_request = 0;
     int64 chat_timer = 90;
+    int64 views = 0;
     bool show_chats = false;
     var expiry_info = object_from_json ("""{"ephemeralTimer":{"kind":"disabled"},"ephemeralTimestamp":null}""");
     string? line;
@@ -24,6 +25,7 @@ public int run_fake_retry_server () {
                 || method == "get_message_reactions"
                 || method == "search_messages" || method == "message_ids_to_search_results"
                 || method == "set_chat_ephemeral_timer" || method == "get_message_info_object"
+                || method == "get_message_read_receipt_count"
                 || method == "get_blob_dir" || method == "set_pinned_message_state")
             calls.add_object_element (request);
         if (method == fail) {
@@ -114,6 +116,18 @@ public int run_fake_retry_server () {
             case "get_message_info_object": result.init_object (expiry_info); break;
             case "test_info": expiry_info = args.get_object_element (0); break;
             case "test_chats": show_chats = true; break;
+            case "get_message_read_receipt_count":
+                assert (args.get_int_element (0) == 1);
+                result.init_int (args.get_int_element (1) == 103 ? views : 0);
+                break;
+            case "test_views":
+                assert (event_request != 0);
+                int changed = (int) args.get_int_element (0);
+                views = args.get_int_element (1);
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"result":{"contextId":1,"event":{"kind":"MsgReadCountChanged","chatId":10,"msgId":%d}}}""" + "\n",
+                    event_request.to_string (), changed);
+                event_request = 0;
+                break;
             case "test_timer":
                 assert (event_request != 0);
                 int acct_id = (int) args.get_int_element (0);
