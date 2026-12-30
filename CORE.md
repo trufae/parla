@@ -140,12 +140,15 @@ the offline RPC fixture; live relay delivery is not exercised.
 
 **Implemented:** Message Details shows available read receipts for outgoing
 messages in direct and group chats. Each row gives the reader and local time.
-Known contacts open their profile. Missing receipts imply nothing about who
-has read a message. Channel identities are excluded (see CORE-005 for counts).
+Activating a known reader opens their profile. The dialog combines refreshes
+and looks up missing readers in batches. Missing receipts imply nothing
+about who has read a message. Channel identities are excluded (see CORE-005 for counts).
 
 **Tests:** The [GTK dialog test](tests/message_retry_ui_test.py) covers empty
 and updated lists, missing contacts, keyboard focus, profile changes with a
-pending reply and suppression of channel reader identities.
+pending reply and suppression of channel reader identities. It also checks
+a burst of 1,000 updates with a delayed response, recovery from transient
+errors, and release of the dialog after closing.
 
 **Entry points:** [message_details_dialog.vala](src/message_details_dialog.vala),
 [event_handler.vala](src/event_handler.vala), [rpc_client.vala](src/rpc_client.vala).

@@ -17,12 +17,21 @@ namespace Dc {
         private Gtk.Button retry_btn;
         private bool retry_running = false;
         private bool dialog_closed = false;
+        private ulong info_handler;
+        private ulong profile_handler;
         private int account_id;
         private Adw.ActionRow timer_row;
         private Adw.ActionRow expiry_row;
         private bool expiry_loading = false;
         private bool expiry_pending = false;
         private Gtk.Box? read_by;
+        private Gtk.Label reader_heading;
+        private Gtk.ListBox reader_list;
+        private HashTable<int, Adw.ActionRow> reader_rows = new HashTable<int, Adw.ActionRow> (
+            direct_hash, direct_equal);
+        private uint receipt_timer = 0;
+        private bool receipt_pending = false;
+        private int lookup_splits;
         private Cancellable? receipt_load;
         private Json.Array? shown_receipts;
 
@@ -65,6 +74,10 @@ namespace Dc {
             if (msg.is_outgoing && !msg.is_info &&
                     (actions.chat_type == "Single" || actions.chat_type == "Group")) {
                 read_by = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
+                reader_heading = heading ("");
+                reader_list = boxed_list ();
+                read_by.append (reader_heading);
+                read_by.append (reader_list);
                 read_by.visible = false;
                 content.append (read_by);
             }
@@ -95,23 +108,23 @@ namespace Dc {
             toasts.child = box;
             this.child = toasts;
             install_escape_close (this);
-            ulong info_handler = window.message_info_changed.connect ((acct, chat) => {
-                if (acct == account_id && (chat == 0 || chat == msg.chat_id)) {
+            info_handler = window.message_info_changed.connect ((acct, chat) => {
+                if (acct == account_id && (chat == 0 || chat == this.msg.chat_id)) {
                     load_expiry.begin ();
-                    load_receipts.begin ();
+                    queue_receipts ();
                 }
             });
-            ulong profile_handler = rpc.notify["account-id"].connect (() => {
-                if (rpc.account_id == account_id) return;
-                receipt_load?.cancel ();
+            profile_handler = rpc.notify["account-id"].connect (() => {
+                if (this.rpc.account_id == account_id) return;
+                cancel_receipts ();
                 shown_receipts = null;
                 if (read_by != null) read_by.visible = false;
             });
             closed.connect (() => {
                 dialog_closed = true;
-                receipt_load?.cancel ();
-                rpc.disconnect (profile_handler);
-                window.disconnect (info_handler);
+                cancel_receipts ();
+                this.rpc.disconnect (profile_handler);
+                this.window.disconnect (info_handler);
             });
             load_expiry.begin ();
             load_receipts.begin ();
@@ -148,60 +161,144 @@ namespace Dc {
             expiry_loading = false;
         }
 
+        private void cancel_receipts () {
+            if (receipt_timer != 0) {
+                Source.remove (receipt_timer);
+                receipt_timer = 0;
+            }
+            receipt_pending = false;
+            receipt_load?.cancel ();
+            receipt_load = null;
+        }
+
+        private void queue_receipts () {
+            if (read_by == null || dialog_closed || rpc.account_id != account_id) return;
+            if (receipt_load != null) {
+                receipt_pending = true;
+                return;
+            }
+            if (receipt_timer != 0) return;
+            receipt_timer = Timeout.add (80, () => {
+                receipt_timer = 0;
+                load_receipts.begin ();
+                return Source.REMOVE;
+            });
+        }
+
         private async void load_receipts () {
             if (read_by == null || dialog_closed || rpc.account_id != account_id) return;
-            receipt_load?.cancel ();
             var cancel = new Cancellable ();
             receipt_load = cancel;
             try {
                 var receipts = yield rpc.get_message_read_receipts_for (account_id, msg.id, cancel);
                 if (cancel.is_cancelled () || receipts == null) return;
-                // Unrelated changes in the chat must not steal keyboard focus.
                 if (shown_receipts != null && shown_receipts.equal (receipts)) return;
-                var list = boxed_list ();
-                int count = 0;
-                for (uint i = 0; i < receipts.get_length (); i++) {
-                    var receipt = receipts.get_object_element (i);
-                    int id = (int) json_int (receipt, "contactId");
-                    if (id <= 0) continue;
-                    string name = reaction_user_name (id);
-                    bool known = reaction_roster != null && reaction_roster.lookup_contact (id) != null;
-                    if (!known) {
-                        try {
-                            var contact = yield rpc.get_contact_for (account_id, id, cancel);
-                            if (contact != null) {
-                                string? display = json_str (contact, "displayName");
-                                if (has_value (display)) name = display;
-                                known = true;
-                            }
-                        } catch (Error e) {
-                            // A deleted contact must not hide other readers.
-                        }
-                        if (cancel.is_cancelled ()) return;
-                    }
-                    var row = info_row (name, format_full_timestamp (json_int (receipt, "timestamp")));
-                    if (known) {
-                        row.activatable = true;
-                        row.add_suffix (new Gtk.Image.from_icon_name ("go-next-symbolic"));
-                        row.activated.connect (() => {
-                            this.close ();
-                            window.show_contact_profile (account_id, id);
-                        });
-                    }
-                    list.append (row);
-                    count++;
-                }
-                while (read_by.get_first_child () != null)
-                    read_by.remove (read_by.get_first_child ());
-                if (count > 0) {
-                    read_by.append (heading (_("Read by (%d)").printf (count)));
-                    read_by.append (list);
-                }
-                shown_receipts = receipts;
-                read_by.visible = count > 0;
+                yield update_readers (receipts, cancel);
             } catch (Error e) {
-                // Older cores may not expose receipts. Keep any known readers on transient errors.
+                // Keep confirmed readers on transient errors.
                 if (e is IOError.NOT_SUPPORTED && !cancel.is_cancelled ()) read_by.visible = false;
+            } finally {
+                if (receipt_load == cancel) {
+                    receipt_load = null;
+                    if (receipt_pending) {
+                        receipt_pending = false;
+                        queue_receipts ();
+                    }
+                }
+            }
+        }
+
+        private async void update_readers (Json.Array receipts, Cancellable cancel) throws Error {
+            var names = new HashTable<int, string> (direct_hash, direct_equal);
+            var current = new GenericSet<int> (direct_hash, direct_equal);
+            int[] missing = new int[receipts.get_length ()];
+            int n = 0;
+            for (uint i = 0; i < receipts.get_length (); i++) {
+                int id = (int) json_int (receipts.get_object_element (i), "contactId");
+                if (id <= 0 || !current.add (id)) continue;
+                var row = reader_rows[id];
+                if (row != null && row.activatable) continue;
+                var member = reaction_roster != null ? reaction_roster.lookup_contact (id) : null;
+                if (member != null) {
+                    names[id] = has_value (member.display_name) ? member.display_name : member.address;
+                } else {
+                    missing[n++] = id;
+                }
+            }
+            // At most 25 calls on persistent failure. Twelve splits can
+            // isolate one deleted contact among up to 4096 missing names.
+            lookup_splits = 12;
+            if (n > 0) yield resolve_readers (missing[0:n], names, cancel);
+            if (cancel.is_cancelled ()) return;
+
+            // Keep surviving rows in place so new readers do not move keyboard focus.
+            foreach (int id in reader_rows.get_keys ()) {
+                if (!current.contains (id)) {
+                    reader_list.remove (reader_rows[id]);
+                    reader_rows.remove (id);
+                }
+            }
+            bool complete = true;
+            for (uint i = 0; i < receipts.get_length (); i++) {
+                var receipt = receipts.get_object_element (i);
+                int id = (int) json_int (receipt, "contactId");
+                if (id <= 0) continue;
+                var row = reader_rows[id];
+                string time = format_full_timestamp (json_int (receipt, "timestamp"));
+                if (row == null) {
+                    row = info_row (_("Contact %d").printf (id), time);
+                    reader_rows[id] = row;
+                    reader_list.append (row);
+                } else if (row.subtitle != time) {
+                    row.subtitle = time;
+                }
+                if (row.activatable) continue;
+                if (!names.contains (id)) {
+                    complete = false;
+                    continue;
+                }
+                row.title = names[id];
+                row.activatable = true;
+                row.add_suffix (new Gtk.Image.from_icon_name ("go-next-symbolic"));
+                row.set_data<int> ("reader-id", id);
+                row.activated.connect (open_reader_profile);
+            }
+            reader_heading.label = _("Read by (%d)").printf ((int) reader_rows.size ());
+            read_by.visible = reader_rows.size () > 0;
+            // Do not cache a temporary lookup failure as a permanent unknown contact.
+            shown_receipts = complete ? receipts : null;
+        }
+
+        private void open_reader_profile (Adw.ActionRow row) {
+            int id = row.get_data<int> ("reader-id");
+            this.close ();
+            window.show_contact_profile (account_id, id);
+        }
+
+        private async void resolve_readers (int[] ids, HashTable<int, string> names,
+                                            Cancellable cancel) throws Error {
+            Json.Object? contacts;
+            try {
+                contacts = yield rpc.get_contacts_by_ids_for (account_id, ids, cancel);
+            } catch (Error e) {
+                cancel.set_error_if_cancelled ();
+                // Core rejects a whole batch if one contact was deleted. Split
+                // only the failing subset, bounding retries during an outage.
+                if (ids.length > 1 && lookup_splits > 0 && !(e is IOError.NOT_SUPPORTED)) {
+                    lookup_splits--;
+                    int mid = ids.length / 2;
+                    yield resolve_readers (ids[0:mid], names, cancel);
+                    yield resolve_readers (ids[mid:ids.length], names, cancel);
+                }
+                return;
+            }
+            if (contacts == null) return;
+            foreach (int id in ids) {
+                var contact = json_obj (contacts, id.to_string ());
+                if (contact == null) continue;
+                var name = json_str (contact, "displayName");
+                if (!has_value (name)) name = json_str (contact, "address");
+                if (has_value (name)) names[id] = name;
             }
         }
 

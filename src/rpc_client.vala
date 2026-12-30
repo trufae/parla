@@ -1051,6 +1051,12 @@ namespace Dc {
             return chat != null && MessageDeletion.can_delete_in_chat (chat);
         }
 
+        public async Json.Object? get_contacts_by_ids_for (int acct_id, int[] ids,
+                                                            Cancellable cancel) throws Error {
+            return yield call_object ("get_contacts_by_ids",
+                Params.begin ().add_int (acct_id).add_int_array (ids).build (), cancel);
+        }
+
         public async Json.Object? get_contact_for (int acct_id, int contact_id,
                                                    Cancellable? cancel = null) throws Error {
             return yield call_object ("get_contact",

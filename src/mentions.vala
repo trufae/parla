@@ -55,6 +55,9 @@ namespace Dc {
         public GenericArray<MentionMember> members =
             new GenericArray<MentionMember> ();
 
+        private HashTable<int, MentionMember> by_id =
+            new HashTable<int, MentionMember> (direct_hash, direct_equal);
+
         /* address(down) -> member, for resolving address mentions. Covers the
            chat members plus the account-wide contact address book. */
         private HashTable<string, MentionMember> by_address =
@@ -74,6 +77,7 @@ namespace Dc {
 
         public void add_member (MentionMember m) {
             members.add (m);
+            if (!by_id.contains (m.contact_id)) by_id[m.contact_id] = m;
             register_address (m);
             name_sorted = null;
         }
@@ -101,10 +105,7 @@ namespace Dc {
         }
 
         public MentionMember? lookup_contact (int contact_id) {
-            for (int i = 0; i < members.length; i++) {
-                if (members[i].contact_id == contact_id) return members[i];
-            }
-            return null;
+            return by_id.lookup (contact_id);
         }
 
         private bool key_is_self (string down_value) {

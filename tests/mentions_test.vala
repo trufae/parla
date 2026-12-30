@@ -181,8 +181,19 @@ private void test_self_detection () {
                                         { "me myself" }));
 }
 
+private void test_contact_index () {
+    var roster = build_roster ();
+    var first = roster.members[0];
+    roster.add_member (new MentionMember (10, "Other name", "", false));
+    roster.register_address (new MentionMember (13, "Not in this chat", "other@example.org"));
+    assert (roster.lookup_contact (10) == first);
+    assert (roster.lookup_contact (12).display_name == "Bob");
+    assert (roster.lookup_contact (13) == null);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/mentions/contact-index", test_contact_index);
     Test.add_func ("/mentions/name-longest-match", test_name_longest_match);
     Test.add_func ("/mentions/hyphen-not-truncated", test_hyphen_not_truncated);
     Test.add_func ("/mentions/self-forms-agree", test_self_mention_forms_agree);
