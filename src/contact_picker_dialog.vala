@@ -31,7 +31,8 @@ namespace Dc {
         private int[] account_ids = {};
         private GenericArray<ChatEntry> loaded_chats = new GenericArray<ChatEntry> ();
         private uint chat_load_gen = 0;
-        private uint contact_load_gen = 0;
+        private Cancellable? contact_load;
+        private ulong profile_handler;
 
         public ContactPickerDialog (RpcClient rpc,
                                      GLib.ListStore? chat_store = null,
@@ -146,6 +147,15 @@ namespace Dc {
             /* Close on Escape — cancels the picker without side effects */
             install_escape_close (this);
 
+            profile_handler = rpc.notify["account-id"].connect (() => {
+                if (!account_selector_enabled && this.rpc.account_id != selected_account_id)
+                    contact_load?.cancel ();
+            });
+            closed.connect (() => {
+                contact_load?.cancel ();
+                this.rpc.disconnect (profile_handler);
+            });
+
             /* Load contacts for the initially-selected account. */
             load_contacts.begin ();
 
@@ -246,34 +256,29 @@ namespace Dc {
         }
 
         private async void load_contacts () {
-            uint gen = ++contact_load_gen;
+            contact_load?.cancel ();
+            var cancel = new Cancellable ();
+            contact_load = cancel;
             int acct_id = selected_account_id;
-            var collected = new GenericArray<Contact> ();
             try {
-                if (sharing_contacts) {
-                    var self = yield rpc.get_contact_for (acct_id, 1);
-                    if (self != null) collected.add (RpcParsers.parse_contact (1, self));
-                }
-                var ids = yield rpc.get_contact_ids_for (acct_id, null);
-                if (ids == null) return;
-
+                var ids = yield rpc.get_contact_ids_for (acct_id, null, cancel);
+                if (ids == null || cancel.is_cancelled ()) return;
+                int[] wanted = new int[ids.get_length () + 1];
+                int n = 0;
+                if (sharing_contacts) wanted[n++] = 1;
                 for (uint i = 0; i < ids.get_length (); i++) {
                     int cid = (int) ids.get_int_element (i);
-                    if (cid <= 1) continue; /* skip self (1) and special IDs */
-
-                    var obj = yield rpc.get_contact_for (acct_id, cid);
-                    if (obj == null) continue;
-
-                    var ci = RpcParsers.parse_contact (cid, obj);
-                    if (ci.address.length == 0) continue;
-
-                    collected.add (ci);
+                    if (cid > 1) wanted[n++] = cid;
                 }
-
-                if (gen != contact_load_gen) return; /* superseded */
-                all_contacts = collected;
+                var contacts = yield rpc.load_contacts_for (acct_id, wanted[0:n], cancel);
+                if (cancel.is_cancelled ()) return;
+                all_contacts = new GenericArray<Contact> ();
+                foreach (var contact in contacts) {
+                    if (contact.id == 1 || contact.address.length > 0) all_contacts.add (contact);
+                }
                 rebuild_contact_list (search_entry.text.strip ());
             } catch (Error e) {
+                if (cancel.is_cancelled ()) return;
                 var lbl = new Gtk.Label (_("Failed to load contacts: ") + e.message);
                 lbl.add_css_class ("dim-label");
                 lbl.wrap = true;

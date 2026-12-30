@@ -223,6 +223,7 @@ namespace Dc {
         private MentionRoster? reaction_roster = null;
         private bool roster_dirty = true;
         private bool roster_loading = false;
+        private Cancellable? roster_load;
 
         public ConversationView (int chat_id, Window window, RpcClient rpc,
                                  SettingsManager settings,
@@ -2277,6 +2278,7 @@ namespace Dc {
                     break;
                 }
             }
+            roster_load = null;
             roster_loading = false;
         }
 
@@ -2289,13 +2291,12 @@ namespace Dc {
             var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
             if (roster_dirty || closed || rpc.account_id != account_id) return;
             if (chat != null && chat.has_member ("contactIds")) {
-                var ids = chat.get_array_member ("contactIds");
-                for (uint i = 0; i < ids.get_length (); i++) {
-                    int cid = (int) ids.get_int_element (i);
-                    var cobj = yield rpc.get_contact_for (account_id, cid);
-                    if (roster_dirty || closed || rpc.account_id != account_id) return;
-                    if (cobj == null) continue;
-                    var c = RpcParsers.parse_contact (cid, cobj);
+                var ids = json_int_array (chat.get_member ("contactIds"));
+                roster_load = new Cancellable ();
+                var contacts = yield rpc.load_contacts_for (account_id, ids, roster_load);
+                if (roster_dirty || closed || rpc.account_id != account_id) return;
+                foreach (var c in contacts) {
+                    int cid = c.id;
                     /* Core names the self contact "Me"; mentions must show
                        (and resolve by) the account's configured display
                        name, which is what other clients write. */
@@ -2325,6 +2326,7 @@ namespace Dc {
            chats and chats still opening can pick it up on their next load. */
         public void invalidate_mention_roster (bool refresh = false) {
             roster_dirty = true;
+            roster_load?.cancel ();
             if (refresh && (mention_roster != null || messages_loaded))
                 ensure_mention_roster.begin ();
         }
@@ -3397,6 +3399,7 @@ namespace Dc {
         public void close () {
             if (closed) return;
             closed = true;
+            roster_load?.cancel ();
             if (focus_scroll_tick != 0) message_listview.remove_tick_callback (focus_scroll_tick);
             if (bottom_scroll_idle != 0) Source.remove (bottom_scroll_idle);
             focus_scroll_tick = bottom_scroll_idle = 0;

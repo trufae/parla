@@ -173,9 +173,38 @@ private int run_fake_server (string mode) {
             result = query == "alice@example.org" ? "[40,41]"
                 : query == "shared@example.org" ? "[42,43]" : "[40]";
             break;
+        case "get_contacts_by_ids":
+            assert (args.get_int_element (0) == 7);
+            var requested = args.get_array_element (1);
+            if (mode == "held-contacts") continue;
+            bool missing = false;
+            var map = new Json.Object ();
+            for (int i = (int) requested.get_length () - 1; i >= 0; i--) {
+                int id = (int) requested.get_int_element (i);
+                if (id == 99) missing = true;
+                var entry = new Json.Object ();
+                entry.set_string_member ("displayName", "Contact %d".printf (id));
+                map.set_object_member (id.to_string (), entry);
+            }
+            if (mode == "legacy" || mode == "contacts-down" || missing) {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":%d,"message":"Unavailable"}}""" + "\n",
+                    request.get_int_member ("id").to_string (), mode == "legacy" ? -32601 : -32000);
+                stdout.flush ();
+                continue;
+            }
+            var batch = new Json.Node (Json.NodeType.OBJECT);
+            batch.set_object (map);
+            result = Json.to_string (batch, false);
+            break;
         case "get_contact":
             assert (args.get_int_element (0) == 7);
             int id = (int) args.get_int_element (1);
+            if (mode == "contacts-down" || id == 99) {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"Missing contact"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
             result = id == 40 ? """{"address":"malice@example.org"}"""
                 : id == 41 ? """{"address":"Alice@example.org"}"""
                 : """{"address":"shared@example.org"}""";
@@ -656,6 +685,63 @@ private async void check_contact_addresses () {
 private void test_contact_addresses () {
     var loop = new MainLoop ();
     check_contact_addresses.begin (() => loop.quit ());
+    loop.run ();
+}
+
+private async void check_contact_batches () {
+    var rpc = new RpcClient ();
+    try {
+        yield rpc.start ({ test_executable, "--fake-core" });
+        rpc.account_id = 1; // Picker may target a different profile.
+        int[] ids = new int[500];
+        for (int i = 0; i < ids.length; i++) ids[i] = 1000 - i;
+        ids[1] = ids[0];
+        var contacts = yield rpc.load_contacts_for (7, ids);
+        assert (contacts.length == ids.length);
+        for (int i = 0; i < ids.length; i++) {
+            assert (contacts[i].id == ids[i]);
+            assert (contacts[i].display_name == "Contact %d".printf (ids[i]));
+        }
+        var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () == 3); // Handshake plus two bounded batches.
+
+        contacts = yield rpc.load_contacts_for (7, { 40, 99, 41 });
+        assert (contacts.length == 2 && contacts[0].id == 40 && contacts[1].id == 41);
+        rpc.stop ();
+
+        yield rpc.start ({ test_executable, "--fake-core", "legacy" });
+        contacts = yield rpc.load_contacts_for (7, { 41, 40, 42 });
+        assert (contacts.length == 3 && contacts[0].address == "Alice@example.org");
+        calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () == 5); // Probe only once for this list.
+        rpc.stop ();
+
+        // An unavailable account must not trigger one retry per contact.
+        yield rpc.start ({ test_executable, "--fake-core", "contacts-down" });
+        try {
+            yield rpc.load_contacts_for (7, ids);
+            assert_not_reached ();
+        } catch (IOError.FAILED e) {}
+        calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () <= 17);
+        rpc.stop ();
+
+        yield rpc.start ({ test_executable, "--fake-core", "held-contacts" });
+        var cancel = new Cancellable ();
+        Idle.add (() => { cancel.cancel (); return Source.REMOVE; });
+        try {
+            yield rpc.load_contacts_for (7, ids, cancel);
+            assert_not_reached ();
+        } catch (IOError.CANCELLED e) {}
+        calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () == 2); // No second chunk or fallback after cancellation.
+    } catch (Error e) { error ("Contact batches: %s", e.message); }
+    rpc.stop ();
+}
+
+private void test_contact_batches () {
+    var loop = new MainLoop ();
+    check_contact_batches.begin (() => loop.quit ());
     loop.run ();
 }
 
@@ -1205,6 +1291,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/relay-removal", test_relay_removal);
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);
     Test.add_func ("/core-compat/contact-addresses", test_contact_addresses);
+    Test.add_func ("/core-compat/contact-batches", test_contact_batches);
     Test.add_func ("/core-compat/pin-events", test_pin_events);
     Test.add_func ("/core-compat/read-events", test_read_events);
     Test.add_func ("/core-compat/mention-notification-privacy", test_mention_notification_privacy);
