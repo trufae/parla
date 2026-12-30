@@ -532,6 +532,7 @@ namespace Dc {
         }
 
         private void apply_current_appearance () {
+            MessageRow.avatar_size = settings.message_avatar_size;
             var app = this.application as Dc.Application;
             if (app == null) return;
             app.apply_theme_override (settings.theme_override);

@@ -4212,6 +4212,30 @@ msgstr "Aliaj homoj"
 msgid "Everyone"
 msgstr "Ĉiuj"
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr "Defaŭlto de la aranĝo"
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr "Malgranda (16 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr "Meza (32 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr "Granda (48 px)"
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr "Grando de profilbildoj"
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr "Validas por Vezikoj kaj Vicoj"
+
 #: src/settings_dialog.vala:137
 msgid "Profile pictures"
 msgstr "Profilbildoj"

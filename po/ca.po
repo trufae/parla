@@ -3731,6 +3731,30 @@ msgstr "Altres persones"
 msgid "Everyone"
 msgstr "Tothom"
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr "Per defecte del disseny"
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr "Petita (16 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr "Mitjana (32 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr "Gran (48 px)"
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr "Mida de les fotos de perfil"
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr "S’aplica als dissenys Bombolles i Files"
+
 #: src/settings_dialog.vala:879
 msgid "Profile pictures"
 msgstr "Fotos de perfil"

@@ -33,6 +33,22 @@ namespace Dc {
         BOTH = 2;
     }
 
+    public enum MessageAvatarSize {
+        DEFAULT,
+        SMALL,
+        MEDIUM,
+        LARGE;
+
+        public int pixels (MessageStyle style) {
+            switch (this) {
+            case SMALL: return 16;
+            case MEDIUM: return 32;
+            case LARGE: return 48;
+            default: return style == MessageStyle.WORKSPACE ? 36 : 20;
+            }
+        }
+    }
+
     public enum BackgroundMode {
         SYSTEM = 0,
         SOLID = 1,
@@ -113,6 +129,7 @@ namespace Dc {
         public string language { get; private set; default = ""; }
         public MessageStyle message_style { get; set; default = MessageStyle.BUBBLES; }
         public BubbleAvatarDisplay bubble_avatar_display { get; set; default = BubbleAvatarDisplay.NONE; }
+        public MessageAvatarSize message_avatar_size { get; set; default = MessageAvatarSize.DEFAULT; }
         public bool bubble_avatars_in_direct_chats { get; set; default = false; }
         public string accent_color { get; set; default = ""; }
         public BackgroundMode background_mode { get; set; default = BackgroundMode.SYSTEM; }
@@ -302,6 +319,8 @@ namespace Dc {
             int bad = kf_enum (kf, "bubble_avatar_display",
                                (int) BubbleAvatarDisplay.NONE, 2);
             bubble_avatar_display = (BubbleAvatarDisplay) bad;
+            message_avatar_size = (MessageAvatarSize) kf_enum (kf, "message_avatar_size",
+                (int) MessageAvatarSize.DEFAULT, (int) MessageAvatarSize.LARGE);
             bubble_avatars_in_direct_chats =
                 kf_bool (kf, "bubble_avatars_in_direct_chats", false);
             accent_color = kf_str (kf, "accent_color", "");
@@ -623,6 +642,12 @@ namespace Dc {
         public void save_bubble_avatar_display (BubbleAvatarDisplay v) {
             bubble_avatar_display = v;
             save_int ("bubble_avatar_display", (int) v);
+            appearance_changed ();
+        }
+
+        public void save_message_avatar_size (MessageAvatarSize size) {
+            message_avatar_size = size;
+            save_int ("message_avatar_size", (int) size);
             appearance_changed ();
         }
 

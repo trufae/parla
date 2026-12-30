@@ -3539,6 +3539,30 @@ msgstr ""
 msgid "Everyone"
 msgstr ""
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr ""
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr ""
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr ""
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr ""
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr ""
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr ""
+
 #: src/settings_dialog.vala:137
 msgid "Profile pictures"
 msgstr ""

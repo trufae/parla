@@ -3724,6 +3724,30 @@ msgstr "Anderen"
 msgid "Everyone"
 msgstr "Iedereen"
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr "Standaard voor indeling"
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr "Klein (16 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr "Gemiddeld (32 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr "Groot (48 px)"
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr "Grootte van profielfoto’s"
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr "Geldt voor Bubbels en Rijen"
+
 #: src/settings_dialog.vala:879
 msgid "Profile pictures"
 msgstr "Profielfoto's"

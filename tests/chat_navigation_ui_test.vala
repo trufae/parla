@@ -271,11 +271,19 @@ private async void check_contact_profile (Dc.Application app, Dc.Window window) 
     restored.load ();
     assert (window.settings.fullscreen_images && restored.fullscreen_images);
 
+    var size_row = retry_widget (preferences.child, _("Profile picture size")) as Adw.ComboRow;
+    assert (size_row != null && size_row.selected == (uint) MessageAvatarSize.DEFAULT);
+    size_row.selected = (uint) MessageAvatarSize.LARGE;
+    restored.load ();
+    assert (restored.message_avatar_size == MessageAvatarSize.LARGE);
+
     window.settings.save_bubble_avatar_display (BubbleAvatarDisplay.BOTH);
     var group = window.current_view ();
     string tooltip = _("View profile for %s").printf ("Sender");
     for (int i = 0; i < 100 && search_widget (group, typeof (Gtk.Button), tooltip) == null; i++)
         yield nap (20);
+    var sender_button = search_widget (group, typeof (Gtk.Button), tooltip) as Gtk.Button;
+    assert (sender_button != null && ((Adw.Avatar) sender_button.child).size == 48);
     var start = yield find_profile_action (window, group, _("Start Chat"));
     assert (start != null);
     assert (search_widget (window.visible_dialog, typeof (Gtk.Label), "sender@example.org") != null);

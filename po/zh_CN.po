@@ -3576,6 +3576,30 @@ msgstr "其他人"
 msgid "Everyone"
 msgstr "所有人"
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr "布局默认值"
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr "小（16 像素）"
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr "中（32 像素）"
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr "大（48 像素）"
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr "头像大小"
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr "适用于气泡和列表布局"
+
 #: src/settings_dialog.vala:137
 msgid "Profile pictures"
 msgstr "头像"

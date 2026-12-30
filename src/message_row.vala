@@ -368,6 +368,7 @@ namespace Dc {
         private Gtk.CheckButton[] selection_checks = {};
         private Gtk.Widget[] photo_previews = {};
 
+        public static MessageAvatarSize avatar_size = MessageAvatarSize.DEFAULT;
         public static MessageStyle style = MessageStyle.BUBBLES;
         public static bool animate_stickers = true;
         public static string? self_display_name = null;
@@ -763,10 +764,10 @@ namespace Dc {
             var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
             if (grouped) {
                 var gutter = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-                gutter.width_request = 36;
+                gutter.width_request = avatar_size.pixels (style);
                 content.append (gutter);
             } else {
-                var avatar = build_sender_avatar (msg, 36, sender);
+                var avatar = build_sender_avatar (msg, sender);
                 avatar.valign = Gtk.Align.START;
                 content.append (avatar);
             }
@@ -1080,7 +1081,7 @@ namespace Dc {
                 ? ((self_display_name != null && self_display_name.length > 0)
                     ? self_display_name : "me")
                 : (msg.sender_name ?? msg.sender_address ?? "?");
-            var avatar = build_sender_avatar (msg, 20, text);
+            var avatar = build_sender_avatar (msg, text);
             avatar.valign = Gtk.Align.END;
             if (msg.is_outgoing) {
                 avatar.margin_start = 4;
@@ -1090,8 +1091,8 @@ namespace Dc {
             return avatar;
         }
 
-        private Gtk.Widget build_sender_avatar (Message msg, int size, string name) {
-            var avatar = presence_avatar (size, name,
+        private Gtk.Widget build_sender_avatar (Message msg, string name) {
+            var avatar = presence_avatar (avatar_size.pixels (style), name,
                 msg.is_outgoing ? self_avatar_path : msg.sender_avatar_path,
                 false, "message-avatar");
             return profile_avatar (avatar, name,

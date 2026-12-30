@@ -155,6 +155,15 @@ namespace Dc {
             direct_avatar_row.activatable_widget = direct_avatar_check;
             appearance_group.add (direct_avatar_row);
 
+            string[] avatar_sizes = {
+                _("Layout default"), _("Small (16 px)"), _("Medium (32 px)"), _("Large (48 px)")
+            };
+            row_combo (appearance_group,
+                _("Profile picture size"), _("Applies to Bubbles and Rows"),
+                avatar_sizes, (uint) app_window.settings.message_avatar_size, (sel) => {
+                app_window.settings.save_message_avatar_size ((MessageAvatarSize) sel);
+            });
+
             font_type_row = action_row (
                 _("Message font"),
                 _("Use the system font or choose another family, style and size"));

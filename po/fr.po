@@ -3602,6 +3602,30 @@ msgstr "D'autres personnes"
 msgid "Everyone"
 msgstr "Tout le monde"
 
+#: src/settings_dialog.vala:159
+msgid "Layout default"
+msgstr "Valeur par défaut de la disposition"
+
+#: src/settings_dialog.vala:159
+msgid "Small (16 px)"
+msgstr "Petite (16 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Medium (32 px)"
+msgstr "Moyenne (32 px)"
+
+#: src/settings_dialog.vala:159
+msgid "Large (48 px)"
+msgstr "Grande (48 px)"
+
+#: src/settings_dialog.vala:162
+msgid "Profile picture size"
+msgstr "Taille des photos de profil"
+
+#: src/settings_dialog.vala:162
+msgid "Applies to Bubbles and Rows"
+msgstr "S’applique aux dispositions Bulles et Lignes"
+
 #: src/settings_dialog.vala:137
 msgid "Profile pictures"
 msgstr "Photos de profil"
