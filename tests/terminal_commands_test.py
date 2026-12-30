@@ -473,6 +473,20 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert len(requests("send_msg")) == sent, "pasting must preserve forward metadata"
         assert [r["params"] for r in requests("forward_messages_to_account")[cross:]] == [[1, [42, 44], 2, 10]]
 
+        # After an ambiguous RPC failure, neither Enter nor /paste should
+        # replay the potentially committed prefix without a new selection.
+        fail_forward = Path(str(log) + ".fail-forward")
+        fail_forward.touch()
+        terminal.command("/paste")
+        fail_forward.unlink()
+        assert terminal.lines[-1].strip() == other_chat_prompt
+        terminal.send("\x1b1")
+        terminal.until("avoid duplicates")
+        terminal.send("\x1b3")
+        terminal.command("/paste")
+        assert len(requests("forward_messages_to_account")) == cross + 2
+        terminal.send("\x15")
+
         terminal.command("/forward")
         assert "Selecting #44" in terminal.lines[-2]
         assert terminal.lines[-1].startswith("forward› j/k move")
@@ -481,7 +495,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         sent = len(requests("send_msg"))
         terminal.send("1:#Profile 1 chat\r")
         assert len(requests("send_msg")) == sent
-        assert [r["params"] for r in requests("forward_messages_to_account")[cross + 1:]] == [[2, [42, 44], 1, 10]]
+        assert [r["params"] for r in requests("forward_messages_to_account")[cross + 2:]] == [[2, [42, 44], 1, 10]]
         assert "Account 2 user2@example.org" in terminal.lines[-2]
         terminal.send("\x1b")
         terminal.command("/msg 10 from account two")

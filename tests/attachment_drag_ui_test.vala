@@ -375,6 +375,19 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (args.get_int_element (2) == 1 && args.get_int_element (3) == 11);
         assert (window.current_chat_id == 10 && editor.buffer.text == "Unfinished draft");
 
+        // A failure after dispatch is ambiguous. Do not retry the batch,
+        // and tell the user to check the destination for duplicates.
+        yield app.rpc.call ("test_fail", Params.begin ().build ());
+        yield MessageActions.forward_to_chat (window, app.rpc, { 77, 78 }, 2, 1, 11);
+        var warning = window.visible_dialog as Adw.AlertDialog;
+        assert (warning != null && warning.body.contains ("duplicate"));
+        assert (!warning.has_response ("retry"));
+        warning.force_close ();
+        calls = (yield app.rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+        assert (calls.get_length () == 4);
+        assert (calls.get_object_element (3).get_string_member ("method") == "forward_messages_to_account");
+        assert (editor.buffer.text == "Unfinished draft");
+
         var source = File.new_for_uri (
             "resource:///io/github/trufae/Parla/icons/scalable/apps/parla-welcome.svg");
         var local = yield LocalFile.from_file (source);

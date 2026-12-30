@@ -272,6 +272,13 @@ private int fake_core (string mode) throws Error {
             wire.set_string (Json.to_string (data, false));
             result = Json.to_string (wire, false);
             break;
+        case "forward_messages_to_account":
+            if (FileUtils.test (Environment.get_variable ("PARLA_TEST_LOG") + ".fail-forward", FileTest.EXISTS)) {
+                stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%" + int64.FORMAT + ",\"error\":{\"code\":-32000,\"message\":\"Copy interrupted\"}}\n", request.get_int_member ("id"));
+                stdout.flush ();
+                continue;
+            }
+            break;
         case "send_msg":
             if (mode == "polls") {
                 // A fresh instance, reusing the fixture's single poll id.

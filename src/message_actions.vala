@@ -349,15 +349,22 @@ namespace Dc {
                                                     int chat_id) {
             try {
                 yield rpc.forward_messages_to_account (src_acct, msg_ids, dest_acct, chat_id);
-                /* Only the active account's views are on screen. */
-                if (dest_acct == rpc.account_id) {
-                    window.request_reload_chats ();
-                    window.request_chat_messages_reload (chat_id);
-                }
                 window.show_toast (msg_ids.length == 1
                     ? _("Message forwarded") : _("Messages forwarded"));
+            } catch (ForwardError.UNCERTAIN e) {
+                var warning = new Adw.AlertDialog (_("Forwarding interrupted"),
+                    _("Some messages may have been forwarded. Check the destination before retrying to avoid duplicates.")
+                    + "\n\n" + e.message);
+                warning.body_use_markup = false;
+                warning.add_response ("close", _("Close"));
+                warning.present (window);
             } catch (Error e) {
-                window.show_toast (_("Forward failed: ") + e.message);
+                window.show_toast (Markup.escape_text (_("Forward failed: ") + e.message));
+                return;
+            }
+            if (dest_acct == rpc.account_id) {
+                window.request_reload_chats ();
+                window.request_chat_messages_reload (chat_id);
             }
         }
 

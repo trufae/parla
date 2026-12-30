@@ -382,10 +382,15 @@ Within a profile they still use `forward_messages`. Core controls ordering,
 forwarded flags and attachment copying. Forwarding does not preserve the
 original sender identity or Webxdc updates.
 
+A preflight checks the entire batch before submission. Core can still fail
+after committing some messages. In that case the clients warn about possible
+duplicates and leave the destination available for inspection.
+
 **Tests:** The GTK drop and terminal command tests check routing after profile
 changes. With an installed RPC server supporting `add_pseudo_transport`, the
-`forward-core` Meson test checks order, flags and independent attachment
-storage in two disposable profiles without starting network I/O.
+`forward-core` Meson test checks order, flags, independent attachment
+storage and rejection of a batch with a missing source blob in two
+disposable profiles without starting network I/O.
 
 **Entry points:** [message_actions.vala](src/message_actions.vala),
 [contact_picker_dialog.vala](src/contact_picker_dialog.vala), [rpc_client.vala](src/rpc_client.vala).

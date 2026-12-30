@@ -42,6 +42,19 @@ private async int check_forward_core (string server, string folder) {
         FileUtils.get_contents (attachment.file_path, out contents);
         assert (contents == "payload");
         assert ((yield rpc.get_message_ids_for (src, from)).get_length () == 2);
+        // Core can commit the first message before failing to copy the
+        // second blob. A missing attachment must fail before either is sent.
+        File.new_for_path (original.file_path).delete ();
+        bool failed = false;
+        try {
+            yield rpc.forward_messages_to_account (src, { first, last }, dst, to);
+        } catch (IOError.NOT_FOUND e) {
+            failed = true;
+        }
+        assert (failed);
+        assert ((yield rpc.get_message_ids_for (dst, to)).get_length () == 2);
+        FileUtils.get_contents (attachment.file_path, out contents);
+        assert (contents == "payload");
         yield rpc.stop_gracefully ();
         return 0;
     } catch (Error e) {

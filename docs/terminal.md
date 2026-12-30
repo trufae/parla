@@ -100,7 +100,9 @@ confirming the selection, enter a chat name or ID, or use `ACCOUNT_ID:CHAT`
 to choose a chat on another account. `/forward CHAT` can also send a current
 selection directly. Core forwards the selection in conversation order,
 including between accounts. The originals must still be available when you
-forward or paste them. Download attachments before forwarding across accounts.
+forward or paste them. Download attachments before forwarding. If forwarding
+is interrupted, check the destination for messages that already arrived.
+Use `/copy` again to select only the missing messages before retrying `/paste`.
 
 `/reply TEXT` quotes the focused message, or the latest incoming message
 if there is no selection. Reactions also use the focused message.

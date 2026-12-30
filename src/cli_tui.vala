@@ -195,7 +195,7 @@ Image/file links use terminal hyperlinks.
     private PasswordPrompt? password_prompt;
     private uint shutdown_source;
     private const string TRANSFER_TAB = "__transfer";
-    private bool forwarding;
+    private Cancellable? forwarding;
     private bool applying_options;
     private bool running = true;
     private int status;
@@ -314,6 +314,7 @@ Image/file links use terminal hyperlinks.
     }
 
     private void close_session () {
+        forwarding?.cancel ();
         clear_password_prompt ();
         running = false;
         if (!account_busy && transfer_account == null) {
@@ -1739,8 +1740,8 @@ Image/file links use terminal hyperlinks.
 
     private async void forward (AccountState state, MessageBatch batch, int chat_id,
                                 owned string? destination = null) throws Error {
-        if (forwarding) throw new IOError.PENDING ("Forwarding is already in progress");
-        forwarding = true;
+        if (forwarding != null) throw new IOError.PENDING ("Forwarding is already in progress");
+        forwarding = new Cancellable ();
         var target = state;
         string chat_name = "#" + chat_id.to_string ();
         int sent = 0;
@@ -1761,28 +1762,21 @@ Image/file links use terminal hyperlinks.
                 foreach (var chat in target.chats) if (chat.id == chat_id) chat_name = chat.name;
             }
             if (!running) return;
-            var messages = yield core.rpc.get_parsed_messages_for (batch.account_id, batch.ids);
-            if (!running) return;
-            if (messages.length != batch.ids.length)
-                throw new IOError.NOT_FOUND ("Some selected messages are no longer available");
-            for (int i = 0; i < messages.length; i++) {
-                var message = messages[i];
-                if (message.id != batch.ids[i] || message.chat_id != batch.chat_id || message.is_info)
-                    throw new IOError.NOT_FOUND ("Message #%d is no longer available to forward".printf (batch.ids[i]));
-                if (target.id == batch.account_id) continue;
-                if (message.has_file && !message.has_local_file)
-                    throw new IOError.NOT_FOUND ("Download the attachment for #%d before forwarding to another account".printf (message.id));
-                if (!message.has_text && !message.has_local_file)
-                    throw new IOError.NOT_SUPPORTED ("Message #%d has no text or attachment to forward".printf (message.id));
-            }
-
             yield core.rpc.forward_messages_to_account (batch.account_id, batch.ids,
-                                                        target.id, chat_id);
+                target.id, chat_id, batch.chat_id, forwarding);
             sent = batch.ids.length;
             if (running) reply (state, "Forwarded %d message%s to %s (account %d)".printf (
                 sent, sent == 1 ? "" : "s", chat_name, target.id));
+        } catch (ForwardError.UNCERTAIN e) {
+            // Do not put /paste or /forward back into the editor for a blind retry.
+            if (copied_messages == batch) copied_messages = null;
+            if (running) {
+                reply (state, "Some messages may have been forwarded. "
+                    + "Check the destination before retrying to avoid duplicates. " + e.message);
+                if (target == current) schedule_refresh ();
+            }
         } finally {
-            forwarding = false;
+            forwarding = null;
             if (running && sent > 0 && target == current) schedule_refresh ();
         }
     }
