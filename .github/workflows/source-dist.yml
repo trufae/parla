@@ -1,0 +1,47 @@
+name: Source distribution
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config python3-venv gettext ninja-build valac \
+            libglib2.0-dev libjson-glib-dev shared-mime-info
+          python3 -m venv "$RUNNER_TEMP/meson-venv"
+          "$RUNNER_TEMP/meson-venv/bin/pip" install meson==1.12.1
+          echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Package sources and build the bundled renderer offline
+        run: |
+          # The sticker tools require glottie even without GTK.
+          meson setup builddir -Dgui=false -Dsticker_tools=true
+          meson dist -C builddir --include-subprojects --formats gztar --no-tests
+          package="parla-$(./version.sh)"
+          tar -xzf "builddir/meson-dist/$package.tar.gz" -C "$RUNNER_TEMP"
+          meson setup "$RUNNER_TEMP/check" "$RUNNER_TEMP/$package" \
+            --wrap-mode=nodownload -Dgui=false -Dsticker_tools=true
+          meson compile -C "$RUNNER_TEMP/check" tgs-render
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parla-source
+          path: builddir/meson-dist/parla-*.tar.gz
+          if-no-files-found: error

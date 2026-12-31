@@ -638,9 +638,15 @@ jobs:
         if: always()
         run: security delete-keychain release.keychain
 
+  build-source:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/source-dist.yml
+    with:
+      sha: ${{ github.sha }}
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-deb, build-flatpak, build-appimage, build-sfos, macos-sign, build-windows, android-sign]
+    needs: [build-source, build-deb, build-flatpak, build-appimage, build-sfos, macos-sign, build-windows, android-sign]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -660,6 +666,7 @@ jobs:
 
       - name: Verify release artifacts
         run: |
+          test -s "artifacts/parla-source/parla-$(./version.sh).tar.gz"
           shopt -s nullglob globstar
           debs=(artifacts/**/*.deb)
           flatpaks=(artifacts/*/*.flatpak)
@@ -693,6 +700,7 @@ jobs:
           fail_on_unmatched_files: true
           preserve_order: true
           files: |
+            artifacts/parla-source/parla-*.tar.gz
             artifacts/**/*.deb
             artifacts/**/*.flatpak
             artifacts/**/*.AppImage
