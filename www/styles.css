@@ -135,7 +135,7 @@ kbd { font: inherit; padding: 1px 6px; border: 1px solid #d6dce2; border-bottom-
 .download-heading p:last-child { color: var(--muted); margin-top: 13px; }
 .release-link { margin-left: auto; align-self: end; white-space: nowrap; font-size: .85rem; font-weight: 650; }
 .release-link .icon { width: 17px; height: 17px; }
-.download-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .download-card { border: 1px solid var(--line); background: white; border-radius: 23px; padding: 27px 23px; position: relative; }
 .os-mark { display: flex; align-items: center; position: relative; height: 34px; width: 40px; font-size: 2rem; font-weight: 800; letter-spacing: -.07em; color: var(--teal); line-height: 1; margin-bottom: 23px; }
 .os-mark > span { font-size: 1rem; font-weight: 700; position: absolute; top: 1px; left: 21px; }
@@ -148,6 +148,11 @@ kbd { font: inherit; padding: 1px 6px; border: 1px solid #d6dce2; border-bottom-
 .download-links a:hover { background: #dde9f8; }
 .download-card > .fine-print { font-size: .72rem; margin-top: 20px; }
 .haiku-download { background: #f6f0e5; border-color: #e6ddcc; }
+.android-download { background: #edf5ee; border-color: #d6e6d8; }
+.android-download .preview-badge { position: absolute; right: 14px; top: 14px; font-size: .58rem; background: #d9e9d9; color: #2d5b39; }
+.android-download .os-mark { color: #2f6b3c; }
+.android-download .download-links a { background: #f7fcf7; color: #2c6038; border-color: #d6e6d8; }
+.android-download .download-links a:hover { background: #e2f0e3; }
 .preview-badge { display: inline-block; font-size: .69rem; font-weight: 650; border-radius: 8px; padding: 4px 8px; background: #ede3ce; color: #674d22; line-height: 1.6; }
 .haiku-download .preview-badge { position: absolute; right: 14px; top: 14px; font-size: .58rem; }
 .haiku-download .os-mark { color: #886023; }
@@ -272,6 +277,7 @@ dfn { font-style: normal; font-weight: 650; color: var(--ink); }
   .download-card > p:not(.fine-print) { font-size: .77rem; }
   .download-card > .fine-print { font-size: .68rem; }
   .haiku-download .preview-badge { position: static; font-size: .56rem; margin-bottom: 14px; }
+  .android-download .preview-badge { position: static; font-size: .56rem; margin-bottom: 14px; }
   .download-footer { flex-direction: column; gap: 12px; }
   .haiku-section { grid-template-columns: 1fr; padding: 26px; border-radius: 23px; gap: 35px; }
   .haiku-section figcaption { font-size: .65rem; }
