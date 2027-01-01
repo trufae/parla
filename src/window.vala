@@ -82,6 +82,7 @@ namespace Dc {
         private Gtk.Button content_timer_button;
         private uint header_timer_revision = 0;
         public signal void chat_ephemeral_timer_changed (int acct_id, int chat_id, int64 timer);
+        public signal void message_read_count_changed (int acct_id, int chat_id, int msg_id);
         public signal void message_info_changed (int acct_id, int chat_id);
         private Gtk.SearchEntry search_entry;
         private SearchResultsView message_results;
@@ -1467,6 +1468,9 @@ namespace Dc {
                 });
             });
             events.notification_chat_noticed.connect (withdraw_pending_notifications);
+            events.message_read_count_changed.connect ((acct_id, chat_id, msg_id) => {
+                message_read_count_changed (acct_id, chat_id, msg_id);
+            });
             events.chat_messages_changed.connect ((acct_id, chat_id) => {
                 on_chat_messages_changed (acct_id, chat_id);
             });

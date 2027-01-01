@@ -47,6 +47,7 @@ namespace Dc {
                                                        string reaction);
         public signal void notification_message_deleted (int acct_id, int msg_id);
         public signal void notification_chat_noticed (int acct_id, int chat_id);
+        public signal void message_read_count_changed (int acct_id, int chat_id, int msg_id);
         public signal void chat_messages_changed (int acct_id, int chat_id);
         public signal void chat_modified (int acct_id, int chat_id);
         public signal void chat_ephemeral_timer_changed (int acct_id, int chat_id, int64 timer);
@@ -275,6 +276,8 @@ namespace Dc {
             case "ReactionsChanged":
             case "PinnedMessagesChanged":
                 int msg_chat = (int) event.get_int_member ("chatId");
+                if (kind == "MsgReadCountChanged")
+                    message_read_count_changed (rpc.account_id, msg_chat, (int) json_int (event, "msgId"));
                 chat_messages_changed (rpc.account_id, msg_chat);
                 if (msg_chat == active_chat_id) {
                     schedule_messages_reload ();

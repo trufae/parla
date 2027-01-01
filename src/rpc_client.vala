@@ -499,6 +499,15 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int_array (ids).build ());
         }
 
+        public async int64 get_message_read_receipt_count_for (int acct_id, int msg_id,
+                                                                 Cancellable cancel) throws Error {
+            var result = yield call ("get_message_read_receipt_count",
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
+            if (result == null || result.get_value_type () != typeof (int64) || result.get_int () < 0)
+                throw new IOError.INVALID_DATA ("Invalid view count");
+            return result.get_int ();
+        }
+
         public async string? get_message_html_for (int acct_id, int msg_id,
                                                    Cancellable? cancel = null) throws Error {
             return yield call_string_opt ("get_message_html",
