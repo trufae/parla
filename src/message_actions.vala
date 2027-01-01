@@ -348,45 +348,23 @@ namespace Dc {
                                                     int src_acct, int dest_acct,
                                                     int chat_id) {
             try {
-                if (dest_acct == src_acct) {
-                    /* Same account: use core's native forward so messages keep
-                       their "Forwarded" flag. */
-                    yield rpc.forward_messages_for (src_acct, msg_ids, chat_id);
-                } else {
-                    /* Cross-account: core can't forward across accounts, so
-                       copy each message's text + attachment and re-send it into
-                       the destination account. */
-                    yield copy_messages_to_account (rpc, msg_ids, src_acct,
-                                                    dest_acct, chat_id);
-                }
-                /* Only the active account's views are on screen. */
-                if (dest_acct == rpc.account_id) {
-                    window.request_reload_chats ();
-                    window.request_chat_messages_reload (chat_id);
-                }
+                yield rpc.forward_messages_to_account (src_acct, msg_ids, dest_acct, chat_id);
                 window.show_toast (msg_ids.length == 1
                     ? _("Message forwarded") : _("Messages forwarded"));
+            } catch (ForwardError.UNCERTAIN e) {
+                var warning = new Adw.AlertDialog (_("Forwarding interrupted"),
+                    _("Some messages may have been forwarded. Check the destination before retrying to avoid duplicates.")
+                    + "\n\n" + e.message);
+                warning.body_use_markup = false;
+                warning.add_response ("close", _("Close"));
+                warning.present (window);
             } catch (Error e) {
-                window.show_toast (_("Forward failed: ") + e.message);
+                window.show_toast (Markup.escape_text (_("Forward failed: ") + e.message));
+                return;
             }
-        }
-
-        /* Re-send msg_ids (read from src_acct) into chat_id of dest_acct by
-           copying text and any attachment file. */
-        private static async void copy_messages_to_account (RpcClient rpc,
-                                                            int[] msg_ids,
-                                                            int src_acct,
-                                                            int dest_acct,
-                                                            int chat_id) throws Error {
-            foreach (int msg_id in msg_ids) {
-                var m = yield rpc.fetch_message_for (src_acct, msg_id);
-                if (m == null) continue;
-
-                bool has_file = m.has_local_file;
-                /* Skip empty info/system messages with nothing to carry over. */
-                if (!m.has_text && !has_file) continue;
-
-                yield rpc.send_message_copy_for (dest_acct, chat_id, m, has_file);
+            if (dest_acct == rpc.account_id) {
+                window.request_reload_chats ();
+                window.request_chat_messages_reload (chat_id);
             }
         }
 

@@ -1,5 +1,7 @@
 namespace Dc {
 
+    public errordomain ForwardError { UNCERTAIN }
+
     /**
      * Login parameters for a classic email transport, mirroring the
      * JSON-RPC EnteredLoginParam object. Optional fields left null (or
@@ -561,9 +563,6 @@ namespace Dc {
                                        file_name, quoted_msg_id, view_type);
         }
 
-        /* Same as send_msg but targets an explicit account. Used by
-           cross-account forwarding, where the destination lives in a
-           different account than the one currently selected. */
         public async int send_msg_for (int acct_id, int chat_id, string? text,
                                         string? file_path = null,
                                         string? file_name = null,
@@ -591,13 +590,6 @@ namespace Dc {
             p.end_object ();
             var result = yield call ("send_msg", p.build ());
             return result != null ? (int) result.get_int () : 0;
-        }
-
-        public async int send_message_copy_for (int acct_id, int chat_id, Message message,
-                                                bool include_attachment) throws Error {
-            return yield send_msg_for (acct_id, chat_id, message.has_text ? message.text : null,
-                include_attachment ? message.file_path : null, include_attachment ? message.file_name : null,
-                0, message.view_type);
         }
 
         public async Message? get_draft (int chat_id) throws Error {
@@ -998,6 +990,44 @@ namespace Dc {
                     .add_int_array (msg_ids)
                     .add_int (chat_id)
                     .build ());
+        }
+
+        public async void forward_messages_to_account (int src_acct, int[] msg_ids,
+                                                       int dest_acct, int chat_id,
+                                                       int source_chat = 0,
+                                                       Cancellable? cancel = null) throws Error {
+            // Core commits messages one by one. Validate the entire selection
+            // before dispatch, including loadingError entries and missing blobs.
+            if (msg_ids.length > 1 || source_chat > 0) {
+                var messages = yield get_messages_for (src_acct, msg_ids, cancel);
+                foreach (int id in msg_ids) {
+                    var msg = messages != null ? RpcParsers.batch_message (messages, id) : null;
+                    if (msg == null || msg.id != id || msg.is_info || msg.state == MessageState.OUT_DRAFT
+                            || (source_chat > 0 && msg.chat_id != source_chat))
+                        throw new IOError.NOT_FOUND (_("Message #%d is no longer available to forward").printf (id));
+                    if (msg.download_state != "Done" || (msg.has_file &&
+                            (msg.file_path == null || !FileUtils.test (msg.file_path, FileTest.IS_REGULAR))))
+                        throw new IOError.NOT_FOUND (_("Download the attachment for #%d before forwarding").printf (id));
+                    if (src_acct != dest_acct && !msg.has_text && !msg.has_file)
+                        throw new IOError.NOT_SUPPORTED (_("Message #%d has no text or attachment to forward").printf (id));
+                }
+            }
+            cancel?.set_error_if_cancelled ();
+            try {
+                if (src_acct == dest_acct) {
+                    yield forward_messages_for (src_acct, msg_ids, chat_id);
+                    return;
+                }
+                yield call ("forward_messages_to_account", Params.begin ()
+                    .add_int (src_acct).add_int_array (msg_ids)
+                    .add_int (dest_acct).add_int (chat_id).build ());
+            } catch (Error e) {
+                // A race or connection loss can still leave a committed prefix.
+                // Core does not report which messages were accepted.
+                if (msg_ids.length < 2 || e is IOError.NOT_SUPPORTED || e is IOError.INVALID_ARGUMENT)
+                    throw e;
+                throw new ForwardError.UNCERTAIN ("%s", e.message);
+            }
         }
 
         public bool is_retrying_message_for (int acct_id, int msg_id) {
