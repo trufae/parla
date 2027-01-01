@@ -109,6 +109,8 @@ private async void check_switch_lifetime (Dc.Application app, Dc.Window window,
         }
     }
     window.quit_application ();
+    for (int i = 0; i < 200 && window.application != null; i++) yield nap (10);
+    assert (window.application == null);
     app.rpc.stop ();
     yield nap (1000);
     stdout.printf ("After closing: views=%d/%d messages=%d/%d media=%d/%d composers=%d/%d finalized\n",
@@ -118,7 +120,48 @@ private async void check_switch_lifetime (Dc.Application app, Dc.Window window,
         finalized_composers, opened_composers);
 }
 
-public int run_chat_lifetime_test (int refreshes, bool switching = false) {
+private async void check_quit (Dc.Application app, Dc.Window window, string mode) {
+    try {
+        for (int i = 0; i < 200 && app.rpc.account_id == 0; i++) yield nap (10);
+        assert (app.rpc.account_id == 1);
+        var rpc = app.rpc;
+        yield rpc.call ("test_outbox", Params.begin ().add_string (mode).build ());
+        window.set_minimize_to_tray (false);
+        if (mode == "pending") {
+            window.set_visible (false);
+            app.request_restart ();
+            window.quit_application ();
+            for (int i = 0; i < 200 && window.visible_dialog == null; i++) yield nap (10);
+            var prompt = window.visible_dialog as Adw.AlertDialog;
+            assert (window.visible && prompt != null && prompt.has_response ("quit"));
+            assert ((yield rpc.call ("test_checks", Params.begin ().build ())).get_int () == 1);
+            prompt.force_close ();
+            yield nap (100);
+            assert (window.application == app && !app.restart_requested);
+        }
+        window.quit_application ();
+        if (mode != "idle" && mode != "legacy") {
+            for (int i = 0; i < 300 && window.visible_dialog == null; i++) yield nap (10);
+            var prompt = window.visible_dialog as Adw.AlertDialog;
+            assert (prompt != null && prompt.has_response ("quit"));
+            if (mode == "drain") {
+                yield rpc.call ("test_outbox", Params.begin ().add_string ("idle").build ());
+            } else {
+                var quit = search_widget (prompt, typeof (Gtk.Button), _("Quit Now")) as Gtk.Button;
+                assert (quit != null);
+                quit.clicked ();
+            }
+        }
+        for (int i = 0; i < 300 && window.application != null; i++) yield nap (10);
+        assert (window.application == null);
+        int checks = (int) (yield rpc.call ("test_checks", Params.begin ().build ())).get_int ();
+        assert (checks == (mode == "pending" || mode == "drain" ? 2 : 1));
+        rpc.stop ();
+        stdout.printf ("Quit with %s outbox: PASS\n", mode);
+    } catch (Error e) { error ("Quit UI: %s", e.message); }
+}
+
+public int run_chat_lifetime_test (int refreshes, bool switching = false, string? quit = null) {
     assert (refreshes > 0);
     Adw.init ();
     Gtk.Settings.get_default ().gtk_enable_animations = false;
@@ -129,7 +172,9 @@ public int run_chat_lifetime_test (int refreshes, bool switching = false) {
     var window = new Dc.Window (app);
     window.present ();
     var loop = new MainLoop ();
-    if (switching)
+    if (quit != null)
+        check_quit.begin (app, window, quit, () => { loop.quit (); });
+    else if (switching)
         check_switch_lifetime.begin (app, window, refreshes, () => { loop.quit (); });
     else
         check_chat_lifetime.begin (app, window, refreshes, () => { loop.quit (); });

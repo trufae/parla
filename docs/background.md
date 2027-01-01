@@ -68,8 +68,16 @@ GFile entirely and arrive verbatim.
 Application lifetime and window lifetime are decoupled: the process
 stays alive while either a window exists, the "minimize to status bar"
 tray hold is active, or the permanent background-mode hold taken by
-`--background` is in place. Quitting (Ctrl+Q or the tray menu's Quit)
-always terminates the process regardless of those holds.
+`--background` is in place. Closing to the tray or background does not
+interrupt sending.
+
+An explicit quit (Ctrl+Q or the tray menu's Quit) checks the outgoing queue
+across profiles on Core 2.61 and later. When messages are pending, Parla
+waits for the queue to empty and, where supported, inhibits suspend for up
+to one minute while mail sync is enabled.
+**Cancel** keeps Parla running. **Quit Now** exits immediately, including
+when offline. If the check times out or fails, Parla asks whether to quit
+anyway. An empty queue does not confirm delivery to the recipient.
 
 ## Pausing mail sync
 

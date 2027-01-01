@@ -1131,6 +1131,8 @@ public int main (string[] args) {
         return run_audio_player_ui_test ();
     if (args.length > 1 && args[1] == "--long-press-ui")
         return run_long_press_ui_test ();
+    if (args.length == 3 && args[1] == "--quit-ui")
+        return run_chat_lifetime_test (1, false, args[2]);
     if (args.length > 1 && args[1] == "--chat-lifetime-ui")
         return run_chat_lifetime_test (args.length > 2 ? int.parse (args[2]) : 10);
     if (args.length > 1 && args[1] == "--chat-switch-lifetime-ui")
