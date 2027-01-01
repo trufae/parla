@@ -792,6 +792,10 @@ core_compat_test = executable(
   install: false,
 )
 test('core-compat', core_compat_test)
+if host_machine.system() == 'linux' and find_program('dbus-daemon', required: false).found()
+  test('network-hints', core_compat_test, args: ['--network-hints'],
+    env: ['GIO_USE_NETWORK_MONITOR=base', 'XDG_CONFIG_HOME=' + meson.current_build_dir() / 'network-test'])
+endif
 if have_glottie
   test('tgs-fixtures', core_compat_test,
     args: ['--tgs-fixtures', meson.project_source_root() / 'subprojects/glottie/tests/fixtures'])
