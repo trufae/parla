@@ -92,25 +92,36 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         // Import the reviewed contents, even if the file was replaced.
         rpc.account_id = destination;
         var ids = yield rpc.import_vcard_contents (source, loaded.contents);
-        assert (ids.get_length () == 2);
+        // Core 2.70 stopped allowing address-only chats, but only 2.73
+        // stopped returning IDs for keyless cards from the import RPC.
+        var info = yield rpc.call ("get_system_info", Params.begin ().build ());
+        string version = info.get_object ().get_string_member ("deltachat_core_version");
+        bool accepts_plain = RpcInstaller.is_newer_version ("2.73", version);
+        assert (ids.get_length () == (accepts_plain ? 2 : 0));
         var again = yield rpc.import_vcard_contents (source, loaded.contents);
-        assert (again.get_int_element (0) == ids.get_int_element (0));
+        assert (again.equal (ids));
         var mixed_ids = yield rpc.import_vcard_contents (source, mixed.contents);
-        assert (mixed_ids.get_length () == 1);
-        assert (mixed_ids.get_int_element (0) == ids.get_int_element (0));
+        assert (mixed_ids.get_length () == (accepts_plain ? 1 : 0));
+        if (accepts_plain) assert (mixed_ids.get_int_element (0) == ids.get_int_element (0));
         var other_contacts = yield rpc.get_contact_ids_for (destination, null);
         assert (other_contacts.get_length () == 0);
-        string exported = yield rpc.make_vcard (source, { (int) ids.get_int_element (0) });
-        var roundtrip = yield VcardDocument.from_contents (rpc, exported);
-        assert (roundtrip.contacts.length == 1);
-        assert (roundtrip.contacts[0].address == "alice@example.org");
-        assert (roundtrip.contacts[0].name == "Alice <&>");
+        string plain_contents = accepts_plain
+            ? yield rpc.make_vcard (source, { (int) ids.get_int_element (0) })
+            : VCARD_ALICE;
+        var plain_card = yield VcardDocument.from_contents (rpc, plain_contents);
+        assert (plain_card.contacts.length == 1);
+        assert (plain_card.contacts[0].address == "alice@example.org");
+        assert (plain_card.contacts[0].name == "Alice <&>");
         var keyed = yield VcardDocument.load (rpc, File.new_for_path (fixture));
         assert (keyed.can_import (rpc));
-        var own_ids = yield rpc.import_vcard_contents (destination, keyed.contents);
+        FileUtils.unlink (snapshot);
+        snapshot = keyed.write_temp ();
+        var reviewed = yield VcardDocument.load (rpc, File.new_for_path (snapshot));
+        FileUtils.set_contents (snapshot, "not a vcard");
+        var own_ids = yield rpc.import_vcard_contents (destination, reviewed.contents);
         assert (own_ids.get_length () == 1);
         bool skipped;
-        var plain = yield roundtrip.import_chat_contacts (rpc, source, out skipped);
+        var plain = yield plain_card.import_chat_contacts (rpc, source, out skipped);
         if (rpc.supports_address_contacts) {
             assert (!skipped && plain.length == 1 && plain[0] == ids.get_int_element (0));
         } else {
@@ -129,23 +140,34 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
             assert ((yield rpc.lookup_contact_for (destination, "VCARD@example.org")) == own_ids.get_int_element (0));
             assert ((yield rpc.lookup_contact_for (source, "alice@example.org")) == 0);
         }
+        // Non-email entries do not count as rejected chat contacts.
+        var non_email = yield VcardDocument.from_contents (rpc, VCARD_PHONE + keyed.contents);
+        var accepted = yield non_email.import_chat_contacts (rpc, destination, out skipped);
+        assert (!skipped && accepted.length == 1 && accepted[0] == own_ids.get_int_element (0));
+
+        var repeated = yield VcardDocument.from_contents (rpc, keyed.contents + keyed.contents);
+        var repeated_ids = yield repeated.import_chat_contacts (rpc, destination, out skipped);
+        assert (!skipped && repeated_ids.length == 2 && repeated_ids[0] == repeated_ids[1]);
+
         string forwarded_card = yield rpc.make_vcard (destination, { (int) own_ids.get_int_element (0) });
         var own_document = yield VcardDocument.from_contents (rpc, forwarded_card);
         assert (own_document.contacts[0].address == "vcard@example.org");
         assert (forwarded_card.contains ("KEY"));
+        var reimported = yield own_document.import_chat_contacts (rpc, destination, out skipped);
+        assert (!skipped && reimported.length == 1 && reimported[0] == own_ids.get_int_element (0));
         FileUtils.set_contents (snapshot, forwarded_card);
         var original_key = yield rpc.parse_vcard (fixture);
         var exported_key = yield rpc.parse_vcard (snapshot);
         assert (original_key.get_object_element (0).get_string_member ("key")
             == exported_key.get_object_element (0).get_string_member ("key"));
         FileUtils.unlink (snapshot);
-        snapshot = roundtrip.write_temp ();
+        snapshot = plain_card.write_temp ();
         rpc.account_id = source;
         var draft = new Message ();
         draft.file_path = snapshot;
         draft.file_name = "contact.vcf";
         draft.view_type = AttachmentTypes.infer_outgoing_view_type (snapshot);
-        draft.vcard_contact = roundtrip.contacts[0];
+        draft.vcard_contact = plain_card.contacts[0];
         assert (draft.is_vcard ());
 
         foreach (string invalid in new string[] { "", "garbage", "BEGIN:VCARD\nVERSION:4.0\nFN:Unfinished card" }) {
@@ -166,7 +188,7 @@ private async void check_vcard_core (string server, string fixture, bool ui) {
         assert (rejected_large);
 
         if (ui) {
-            FileUtils.set_contents (snapshot, exported);
+            FileUtils.set_contents (snapshot, plain_contents);
             var pixbuf = new Gdk.Pixbuf (Gdk.Colorspace.RGB, true, 8, 96, 96);
             pixbuf.fill (0x44aa88ff);
             uint8[] png;

@@ -51,13 +51,22 @@ namespace Dc {
                 return {};
             }
             var imported = yield rpc.import_vcard_contents (account_id, contents);
-            if (imported == null || imported.get_length () == 0)
+            if (imported == null || (rpc.supports_address_contacts && imported.get_length () == 0))
                 throw new IOError.INVALID_DATA (_("No contacts could be imported."));
 
-            // Core can return an address-only ID even if the card supplied
-            // an invalid key. Match the imported IDs, never just the addresses.
             var usable = new GenericSet<int> (direct_hash, direct_equal);
             if (!rpc.supports_address_contacts) {
+                // Core 2.73 silently omits entries without a usable key. Count
+                // email cards, including repeats, but not phone-only previews.
+                uint expected = 0;
+                foreach (var contact in contacts) {
+                    if (contact.address.strip ().length > 0) expected++;
+                }
+                skipped = imported.get_length () < expected;
+                if (imported.get_length () == 0) return {};
+
+                // Core 2.70-2.72 may return address-only IDs. Only offer
+                // chats for contacts that are actually available.
                 var ids = yield rpc.get_contact_ids_for (account_id, null);
                 if (ids == null) throw new IOError.INVALID_DATA (_("Could not load contacts."));
                 usable.add (1); // Core omits Saved Messages from this list.
