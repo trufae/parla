@@ -42,7 +42,7 @@ def fake_core():
         elif method == "get_chatlist_items_by_entries":
             result = {"10": dict(id=10, name="Enrico", chatType="Single")}
         elif method == "get_full_chat_by_id":
-            result = dict(id=10, name="Enrico", chatType="Single", contactIds=[])
+            result = dict(id=10, name="Enrico", chatType="Single", canSend=True, contactIds=[])
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
             result = []
         elif method == "get_message_ids":

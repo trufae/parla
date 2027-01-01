@@ -129,6 +129,12 @@ namespace Dc {
         private Gtk.Label request_notice;
         private Gtk.Button request_block_btn;
         private bool is_contact_request = false;
+        private Gtk.Label read_only_notice;
+        private bool? send_permission;
+        private bool focus_after_permission;
+        internal bool can_send_messages {
+            get { return !closed && !is_contact_request && send_permission == true; }
+        }
         private bool selection_mode = false;
         private Gtk.Button scroll_down_btn;
         private Gtk.Label loading_pill_label;
@@ -880,6 +886,12 @@ namespace Dc {
                (see set_contact_request / accept_request / block_request). */
             request_bar = build_request_bar ();
             append (request_bar);
+            read_only_notice = new Gtk.Label (_("You cannot send messages in this chat."));
+            read_only_notice.add_css_class ("dim-label");
+            read_only_notice.wrap = true;
+            read_only_notice.margin_top = read_only_notice.margin_bottom = 12;
+            append (read_only_notice);
+            sync_bottom_bars ();
 
             install_file_drop_target ();
         }
@@ -1384,7 +1396,20 @@ namespace Dc {
         private void sync_bottom_bars () {
             selection_bar.visible = selection_mode;
             request_bar.visible = !selection_mode && is_contact_request;
-            compose_bar.visible = !selection_mode && !is_contact_request;
+            compose_bar.set_send_enabled (can_send_messages);
+            compose_bar.visible = !selection_mode && can_send_messages;
+            read_only_notice.visible = !selection_mode && !is_contact_request && send_permission == false;
+        }
+
+        private void update_send_permission (Json.Object? chat) {
+            send_permission = chat != null && json_bool (chat, "canSend");
+            if (chat != null && chat.has_member ("isContactRequest"))
+                set_contact_request (json_bool (chat, "isContactRequest"), json_str (chat, "chatType") ?? "");
+            else
+                sync_bottom_bars ();
+            if (focus_after_permission && window.current_view () == this) focus_entry ();
+            focus_after_permission = false;
+            flush_dropped_files ();
         }
 
         // Apply fn to every loaded message in order.
@@ -1509,8 +1534,10 @@ namespace Dc {
         private async void accept_request () {
             try {
                 yield rpc.accept_chat (chat_id);
+                send_permission = null;
+                focus_after_permission = true;
                 set_contact_request (false);
-                compose_bar.grab_entry_focus ();
+                invalidate_mention_roster (true);
                 window.request_reload_chats ();
             } catch (Error e) {
                 window.show_toast (_("Failed to accept request: ") + e.message);
@@ -1561,29 +1588,32 @@ namespace Dc {
                 load_draft.begin ((obj, result) => {
                     load_draft.end (result);
                     draft_loading = false;
-                    var files = attachments_waiting_for_draft;
-                    attachments_waiting_for_draft = null;
-                    if (!closed && files != null) {
-                        foreach (var file in files) attach_dropped_file (file);
-                    }
+                    flush_dropped_files ();
                 });
             }
-            if (focus_compose && !is_contact_request && !selection_mode)
-                compose_bar.grab_entry_focus ();
+            if (focus_compose) focus_entry ();
         }
 
         public void on_reselected (bool focus_compose = true) {
             scroll_to_bottom ();
-            if (focus_compose && !selection_mode) compose_bar.grab_entry_focus ();
+            if (focus_compose) focus_entry ();
+        }
+
+        private void flush_dropped_files () {
+            if (draft_loading || send_permission == null) return;
+            var files = attachments_waiting_for_draft;
+            attachments_waiting_for_draft = null;
+            if (!closed && files != null) {
+                foreach (var file in files) attach_dropped_file (file);
+            }
         }
 
         public void attach_dropped_file_path (string path) {
-            if (!validate_local_attachment (path)) return;
-            attach_local_file (path, Path.get_basename (path), false);
+            attach_dropped_file (LocalFile.from_path (path));
         }
 
         public void attach_dropped_file (LocalFile file) {
-            if (draft_loading) {
+            if (draft_loading || send_permission == null) {
                 if (attachments_waiting_for_draft == null)
                     attachments_waiting_for_draft = new GenericArray<LocalFile> ();
                 attachments_waiting_for_draft.add (file);
@@ -1600,12 +1630,13 @@ namespace Dc {
 
         public void focus_entry () {
             if (selection_mode) return;
-            if (is_contact_request) message_listview.grab_focus ();
+            if (send_permission == null) focus_after_permission = true;
+            else if (!can_send_messages) message_listview.grab_focus ();
             else compose_bar.grab_entry_focus ();
         }
 
         public bool has_active_compose_mode () {
-            return selection_mode || compose_bar.has_active_mode ();
+            return selection_mode || (can_send_messages && compose_bar.has_active_mode ());
         }
 
         public bool compose_entry_has_focus () {
@@ -1618,12 +1649,11 @@ namespace Dc {
                 end_selection_mode ();
                 return;
             }
-            compose_bar.cancel_active_mode ();
+            if (can_send_messages) compose_bar.cancel_active_mode ();
         }
 
         public void type_into_entry (string text) {
-            if (selection_mode) return;
-            compose_bar.type_text (text);
+            if (!selection_mode && can_send_messages) compose_bar.type_text (text);
         }
 
         public async void reload_messages () {
@@ -2273,6 +2303,8 @@ namespace Dc {
                     yield load_mention_roster (account_id);
                 } catch (Error e) {
                     if (roster_dirty) continue;
+                    if (!closed && rpc.account_id == account_id && send_permission == null)
+                        update_send_permission (null);
                     roster_dirty = true; // Retry on the next refresh.
                     break;
                 }
@@ -2288,6 +2320,7 @@ namespace Dc {
 
             var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
             if (roster_dirty || closed || rpc.account_id != account_id) return;
+            update_send_permission (chat);
             if (chat != null && chat.has_member ("contactIds")) {
                 var ids = chat.get_array_member ("contactIds");
                 for (uint i = 0; i < ids.get_length (); i++) {
@@ -2782,6 +2815,7 @@ namespace Dc {
 
         /* Polls and apps are sent separately and leave the draft intact. */
         private void queue_composed_message (PendingSend job) {
+            if (!can_send_messages) return;
             discard_pending_draft_save ();
             job.draft_revision = ++draft_revision;
             queue_send (job);
@@ -2798,6 +2832,7 @@ namespace Dc {
         }
 
         private void queue_send (PendingSend job) {
+            if (!can_send_messages) return;
             job.account_id = rpc.account_id;
             send_queue.push_tail (job);
             process_send_queue.begin ();
@@ -3041,7 +3076,7 @@ namespace Dc {
         }
 
         internal bool can_accept_file_attachment () {
-            return !closed && !selection_mode && !is_contact_request &&
+            return can_send_messages && !selection_mode &&
                 compose_bar.can_accept_attachment ();
         }
 

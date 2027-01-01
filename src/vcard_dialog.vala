@@ -160,6 +160,7 @@ namespace Dc {
                         : yield rpc.get_or_create_contact_for (destination_account, email);
                     chat_id = yield rpc.get_or_create_chat_by_contact_for (destination_account, id);
                 }
+                if (!(yield window.check_send_destination (destination_account, chat_id))) return;
                 path = document.write_temp ();
                 yield rpc.send_msg_for (destination_account, chat_id, "", path, document.filename, 0, "Vcard");
                 window.request_reload_chats ();

@@ -2268,11 +2268,27 @@ namespace Dc {
             return window.can_attach_file_to_chat (row.chat_id);
         }
 
+        // The chat list lacks canSend. Check the chosen destination, even
+        // when no conversation view is open or it belongs to another profile.
+        internal async bool check_send_destination (int account, int chat_id) {
+            try {
+                var chat = yield rpc.get_full_chat_by_id_for (account, chat_id);
+                if (chat != null && json_bool (chat, "canSend") && !json_bool (chat, "isContactRequest"))
+                    return true;
+                show_toast (_("You cannot send messages in this chat."));
+            } catch (Error e) {
+                show_toast (_("Could not check whether you can send messages in this chat."));
+            }
+            return false;
+        }
+
         private static bool on_chat_row_accept_message_drop (ChatRow row,
                 MessageDrag message, Window window) {
             var entry = find_chat_entry (window.chat_store, row.chat_id);
+            var view = window.views.lookup (row.chat_id);
             return message.account_id > 0 && message.message_id > 0
-                && entry != null && !entry.is_contact_request;
+                && entry != null && !entry.is_contact_request
+                && (view == null || view.can_send_messages);
         }
 
         private static void on_chat_row_message_dropped (ChatRow row,

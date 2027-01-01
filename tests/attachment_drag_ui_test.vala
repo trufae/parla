@@ -314,6 +314,39 @@ private async void check_post_app (RpcClient rpc, Dc.Window window) throws Error
     assert (calls.get_length () == next);
 }
 
+private async void check_send_permission (RpcClient rpc, Dc.Window window,
+                                          ConversationView view, Gtk.Widget composer,
+                                          Gtk.TextView editor) throws Error {
+    uint before = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ().get_length ();
+    // Core can revoke permission in an ordinary chat without changing its type.
+    var send = (Gtk.Button) search_widget (composer, typeof (Gtk.Button), _("Send message"));
+    assert (send != null && composer.visible && view.can_accept_dropped_file ());
+    yield rpc.call ("test_send_permission", Params.begin ().add_int (1).add_int (10).add_bool (false).build ());
+    for (int i = 0; i < 100 && composer.visible; i++) yield nap (10);
+    assert (!composer.visible && !view.can_accept_dropped_file ());
+    assert (!forward_chat_row (window, 10).accept_message_drop (new MessageDrag (1, 42)));
+    view.type_into_entry ("unexpected");
+    send.clicked ();
+    view.attach_dropped_file_path (Environment.get_variable ("PARLA_TEST_IMAGE"));
+    var app = new Message ();
+    app.file_path = Environment.get_variable ("PARLA_TEST_APP");
+    view.post_webxdc (app);
+    assert (editor.buffer.text == "Unfinished draft");
+    assert (!((ComposeBar) composer).has_active_mode ());
+
+    // Check an unopened destination as well: chat list entries have no canSend.
+    yield rpc.call ("test_send_permission", Params.begin ().add_int (1).add_int (11).add_bool (false).build ());
+    yield MessageActions.forward_to_chat (window, rpc, { 42 }, 1, 1, 11);
+    var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+    assert (calls.get_length () == before);
+    yield rpc.call ("test_send_permission", Params.begin ().add_int (1).add_int (11).add_bool (true).build ());
+    yield nap (50);
+    yield rpc.call ("test_send_permission", Params.begin ().add_int (1).add_int (10).add_bool (true).build ());
+    for (int i = 0; i < 100 && !composer.visible; i++) yield nap (10);
+    assert (composer.visible && view.can_accept_dropped_file ());
+    assert (editor.buffer.text == "Unfinished draft");
+}
+
 private async void check_forward_drop (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 200 && window.chat_store.get_n_items () != 3; i++)
@@ -360,6 +393,8 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (search_widget (window, typeof (Gtk.Label),
             "Forward failed: RPC forward_messages: offline") != null);
         assert (editor.buffer.text == "Unfinished draft");
+
+        yield check_send_permission (app.rpc, window, view, composer, editor);
 
         // An explicit source account survives a destination account change.
         forward_chat_row (window, 11).message_dropped (new MessageDrag (2, 77));
