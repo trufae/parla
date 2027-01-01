@@ -1153,6 +1153,10 @@ public int main (string[] args) {
         return run_fake_retry_server ();
     if (args.length > 1 && args[1] == "--search-ui")
         return run_search_ui_test ();
+    if (args.length == 4 && args[1] == "--saved-messages-core")
+        return run_saved_messages_test (args[2], args[3]);
+    if (args.length > 1 && args[1] == "--saved-messages-ui")
+        return run_search_ui_test (false, true);
     if (args.length > 1 && args[1] == "--restore-account-chats-ui")
         return run_search_ui_test (true);
     if (args.length > 1 && args[1] == "--retry-ui")

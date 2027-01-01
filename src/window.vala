@@ -968,7 +968,7 @@ namespace Dc {
             sidebar_box.append (search_entry);
             message_results = new SearchResultsView ();
             message_results.message_activated.connect ((acct, chat, msg) => {
-                open_search_message.begin (acct, chat, msg);
+                open_message_by_id.begin (acct, chat, msg);
             });
             /* Archived-chats toggle. Hidden until the account actually has
                archived chats; flips the list between normal and archived. */
@@ -2446,15 +2446,20 @@ namespace Dc {
             notice_chat.begin (current_chat_id);
         }
 
-        private async void open_search_message (int acct_id, int chat_id, int msg_id) {
+        // Linked saved messages carry an ID but no chat ID. Resolve the
+        // destination through Core so archived chats work too.
+        internal async void open_message_by_id (int acct_id, int chat_id, int msg_id) {
+            if (rpc.account_id != acct_id || msg_id <= 0) return;
             uint token = ++search_open_generation;
             try {
                 var msg = yield rpc.fetch_message_for (acct_id, msg_id);
                 if (acct_id != rpc.account_id || token != search_open_generation) return;
-                if (msg == null || msg.chat_id != chat_id) {
+                if (msg == null || msg.id != msg_id || msg.chat_id <= 0
+                        || (chat_id != 0 && msg.chat_id != chat_id)) {
                     show_toast (_("Message is no longer available"));
                     return;
                 }
+                chat_id = msg.chat_id;
                 var chat = yield rpc.get_full_chat_by_id_for (acct_id, chat_id);
                 if (acct_id != rpc.account_id || token != search_open_generation) return;
                 if (chat == null) { show_toast (_("Chat is no longer available")); return; }
@@ -2462,7 +2467,7 @@ namespace Dc {
                 open_chat (chat_id, RpcParsers.parse_chat_item (chat_id, chat), msg_id);
             } catch (Error e) {
                 if (acct_id == rpc.account_id && token == search_open_generation)
-                    show_toast (_("Cannot open search result: ") + e.message);
+                    show_toast (Markup.escape_text (_("Cannot open message: ") + e.message));
             }
         }
 

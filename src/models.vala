@@ -186,6 +186,16 @@ namespace Dc {
         public string? sender_avatar_path { get; set; default = null; }
         public int sender_contact_id { get; set; default = 0; }
         public bool sender_was_seen_recently { get; set; default = false; }
+        public int original_msg_id { get; set; default = 0; }
+        public int saved_message_id { get; set; default = 0; }
+
+        public bool can_save {
+            get {
+                return id > 0 && !is_info && original_msg_id == 0 && saved_message_id == 0
+                    && download_state == "Done" && state != MessageState.OUT_DRAFT;
+            }
+        }
+
         /* True when the message was forwarded into this chat. */
         public bool is_forwarded { get; set; default = false; }
         /* True when the message text was edited after sending. */

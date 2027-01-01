@@ -125,11 +125,13 @@ namespace Dc {
         private Gtk.Button selection_delete_btn;
         private Gtk.Button selection_forward_btn;
         private Gtk.Button selection_export_btn;
+        private Gtk.Button selection_save_btn;
         private Gtk.Box request_bar;
         private Gtk.Label request_notice;
         private Gtk.Button request_block_btn;
         private bool is_contact_request = false;
         private bool selection_mode = false;
+        private uint selection_generation = 0;
         private Gtk.Button scroll_down_btn;
         private Gtk.Label loading_pill_label;
         private Gtk.Revealer loading_more_revealer;
@@ -895,7 +897,9 @@ namespace Dc {
         private static void on_row_selection_toggled (
                 MessageRow row, int msg_id, bool active,
                 ConversationView view) {
-            if (!view.closed) view.update_selection_actions ();
+            if (view.closed) return;
+            view.selection_generation++;
+            view.update_selection_actions ();
         }
 
         private static void on_row_quote_clicked (
@@ -1305,6 +1309,12 @@ namespace Dc {
             }));
             bar.append (selection_forward_btn);
 
+            selection_save_btn = flat_icon_button ("starred-symbolic", _("Save to Saved Messages"));
+            track_signal (selection_save_btn, selection_save_btn.clicked.connect (() => {
+                save_selected_messages.begin ();
+            }));
+            bar.append (selection_save_btn);
+
             selection_export_btn = new Gtk.Button.with_label (_("Export…"));
             selection_export_btn.hexpand = true;
             track_signal (selection_export_btn, selection_export_btn.clicked.connect (() => {
@@ -1396,6 +1406,7 @@ namespace Dc {
         }
 
         private void begin_selection_mode (int initial_msg_id) {
+            selection_generation++;
             selection_mode = true;
             foreach_message ((msg) => {
                 msg.selection_visible = true;
@@ -1428,12 +1439,6 @@ namespace Dc {
             update_selection_actions ();
         }
 
-        private int selected_message_count () {
-            int count = 0;
-            foreach_message ((msg) => { if (msg.selected) count++; });
-            return count;
-        }
-
         private int[] selected_message_ids () {
             int[] ids = {};
             foreach_message ((msg) => { if (msg.selected) ids += msg.id; });
@@ -1444,10 +1449,26 @@ namespace Dc {
             if (selection_export_btn == null) {
                 return;
             }
-            bool has_selection = selected_message_count () > 0;
+            bool has_selection = false;
+            bool can_save = false;
+            foreach_message ((msg) => {
+                if (msg.selected) {
+                    has_selection = true;
+                    if (msg.can_save) can_save = true;
+                }
+            });
+            selection_save_btn.visible = !msg_actions.is_self_talk;
+            selection_save_btn.sensitive = can_save;
             selection_delete_btn.sensitive = has_selection;
             selection_forward_btn.sensitive = has_selection;
             selection_export_btn.sensitive = has_selection;
+        }
+
+        private async void save_selected_messages () {
+            uint generation = selection_generation;
+            if (!(yield msg_actions.save_messages (chat_id, selected_message_ids ()))) return;
+            if (!closed && selection_mode && selection_generation == generation)
+                end_selection_mode ();
         }
 
         private void forward_selected_messages () {
@@ -2218,6 +2239,7 @@ namespace Dc {
 
                 message_store.splice (0, message_store.get_n_items (),
                     pinned_message_batch (messages, true));
+                if (selection_mode) update_selection_actions ();
                 update_conversation_media_bar ();
                 messages_loaded = true;
                 messages_stale = false;
@@ -2311,8 +2333,11 @@ namespace Dc {
             }
 
             reaction_roster = roster;
-            if (chat != null)
+            if (chat != null) {
                 msg_actions.chat_type = json_str (chat, "chatType") ?? "";
+                msg_actions.is_self_talk = json_bool (chat, "isSelfTalk");
+                selection_save_btn.visible = !msg_actions.is_self_talk;
+            }
             msg_actions.set_reaction_roster (reaction_roster);
             /* Message text resolves mentions in every chat kind. The
                composer uses the roster to offer suggestions in groups. */
@@ -2390,6 +2415,8 @@ namespace Dc {
                 messages[i].selection_visible = selection_mode;
                 var old_msg = replacing ? find_message (message_store, messages[i].id) : null;
                 if (old_msg != null) {
+                    // A save refresh may arrive after the user changed the selection.
+                    messages[i].selected = selection_mode && old_msg.selected;
                     preserve_full_message_state (old_msg, messages[i]);
                 }
                 batch[i] = messages[i];

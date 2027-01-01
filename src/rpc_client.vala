@@ -51,6 +51,7 @@ namespace Dc {
 
         private RpcTransport transport;
         private bool read_state_busy = false;
+        private GenericSet<int> saving_accounts = new GenericSet<int> (direct_hash, direct_equal);
         private GenericArray<Source> read_state_waiters = new GenericArray<Source> ();
         private HashTable<string, bool> pending_retries =
             new HashTable<string, bool> (str_hash, str_equal);
@@ -483,6 +484,36 @@ namespace Dc {
         public async Json.Object? get_message_for (int acct_id, int msg_id) throws Error {
             return yield call_object ("get_message",
                 Params.begin ().add_int (acct_id).add_int (msg_id).build ());
+        }
+
+        // A second save_msgs call creates another copy, even when Core still
+        // reports the first savedMessageId. Recheck the selection before saving.
+        public async int save_messages_for (int acct_id, int chat_id, owned int[] ids) throws Error {
+            if (account_id != acct_id || ids.length == 0) return 0;
+            if (!saving_accounts.add (acct_id))
+                throw new IOError.PENDING (_("Already saving messages"));
+            try {
+                var chat = yield get_full_chat_by_id_for (acct_id, chat_id);
+                if (account_id != acct_id || chat == null || json_bool (chat, "isSelfTalk")) return 0;
+                var map = yield get_messages_for (acct_id, ids);
+                if (account_id != acct_id) return 0;
+                var seen = new GenericSet<int> (direct_hash, direct_equal);
+                int[] pending = new int[ids.length];
+                int n = 0;
+                foreach (int id in ids) {
+                    if (!seen.add (id)) continue;
+                    var msg = map != null ? RpcParsers.batch_message (map, id) : null;
+                    if (msg == null || msg.id != id || msg.chat_id != chat_id)
+                        throw new IOError.NOT_FOUND (_("Message is no longer available"));
+                    if (msg.can_save) pending[n++] = id;
+                }
+                if (n > 0)
+                    yield call ("save_msgs", Params.begin ().add_int (acct_id)
+                        .add_int_array (pending[0:n]).build ());
+                return n;
+            } finally {
+                saving_accounts.remove (acct_id);
+            }
         }
 
         public async int[] search_messages (int acct_id, string query,
