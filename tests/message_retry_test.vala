@@ -3,6 +3,8 @@ using Dc;
 /* Offline core shared by the RPC regression and optional display test. */
 public int run_fake_retry_server () {
     var messages = new HashTable<int, Json.Object> (direct_hash, direct_equal);
+    string description = "Original";
+    bool may_publish = true;
     var calls = new Json.Array ();
     var pins = new Json.Array ();
     var members = new Json.Array ();
@@ -18,6 +20,7 @@ public int run_fake_retry_server () {
         var request = object_from_json (line);
         string method = request.get_string_member ("method");
         var args = request.get_array_member ("params");
+        if (method == "set_chat_description") calls.add_object_element (request);
         var result = new Json.Node (Json.NodeType.NULL);
         string? failure = null;
         if (method == "get_message" || method == "resend_messages" || method == "send_reaction"
@@ -68,7 +71,11 @@ public int run_fake_retry_server () {
                 var chat = object_from_json ("""{"name":"Timer chat","chatType":"Group","canSend":true}""");
                 bool main_chat = args.get_int_element (1) == 10;
                 // Core 2.71 omits this field. Keep a legacy unencrypted group too.
-                if (!main_chat) chat.set_boolean_member ("isEncrypted", false);
+                if (args.get_int_element (1) == 13) {
+                    chat.set_string_member ("chatType", "OutBroadcast");
+                    chat.set_boolean_member ("canSend", may_publish);
+                } else if (args.get_int_element (1) == 14) chat.set_string_member ("chatType", "InBroadcast");
+                else if (!main_chat) chat.set_boolean_member ("isEncrypted", false);
                 chat.set_int_member ("ephemeralTimer", main_chat ? chat_timer : 0);
                 chat.set_array_member ("contactIds", main_chat ? members : new Json.Array ());
                 result.init_object (chat);
@@ -107,6 +114,21 @@ public int run_fake_retry_server () {
                     batch.set_object_member (id.to_string (), msg);
                 }
                 result.init_object (batch);
+                break;
+            case "get_chat_description":
+                result.init_string (args.get_int_element (1) == 14 ? "Channel" : description);
+                break;
+            case "test_revoke_description": may_publish = false; break;
+            case "set_chat_description":
+                assert (args.get_int_element (0) == 1 && (args.get_int_element (1) == 10 ||
+                    (args.get_int_element (1) == 13 && may_publish)));
+                description = args.get_string_element (2);
+                break;
+            case "test_description_change":
+                assert (event_request != 0);
+                description = args.get_string_element (0);
+                stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"contextId\":1,\"event\":{\"kind\":\"ChatModified\",\"chatId\":10}}}\n", event_request.to_string ());
+                event_request = 0;
                 break;
             case "set_chat_ephemeral_timer":
                 chat_timer = args.get_int_element (2);

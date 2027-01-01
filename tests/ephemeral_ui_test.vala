@@ -58,6 +58,7 @@ private async void check_ephemeral_ui (Dc.Application app, Dc.Window window) {
         assert (header != null && header.visible);
         assert (header.tooltip_text == "Disappearing messages: 90 seconds");
 
+        yield check_description_ui (window, rpc);
         var details = new ChatInfoDialog (window, rpc, 10);
         details.present (window);
         yield nap (100);
@@ -191,4 +192,76 @@ public int run_ephemeral_ui_test () {
     check_ephemeral_ui.begin (app, window, () => { loop.quit (); });
     loop.run ();
     return 0;
+}
+
+private async void check_description_ui (Dc.Window window, RpcClient rpc) throws Error {
+    yield rpc.call ("test_fail", Params.begin ().add_string ("get_chat_description").build ());
+    var details = new ChatInfoDialog (window, rpc, 10);
+    details.present (window);
+    yield nap (120);
+    var editor = search_widget (details.child, typeof (Gtk.TextView)) as Gtk.TextView;
+    var save = search_widget (details.child, typeof (Gtk.Button), "Save Description") as Gtk.Button;
+    var reload = search_widget (details.child, typeof (Gtk.Button), "Reload Description") as Gtk.Button;
+    assert (editor != null && !editor.editable && reload != null && reload.visible);
+    reload.clicked ();
+    for (int i = 0; i < 100 && !editor.editable; i++) yield nap (10);
+    assert (editor.editable && editor.buffer.text == "Original" && !reload.visible);
+    assert (save != null && !save.sensitive);
+
+    // Failed writes and incoming changes must not erase the local draft.
+    editor.buffer.text = "Two lines\n<&>";
+    yield rpc.call ("test_fail", Params.begin ().add_string ("set_chat_description").build ());
+    save.clicked ();
+    for (int i = 0; i < 100 && !save.sensitive; i++) yield nap (10);
+    assert (save.sensitive && editor.buffer.text == "Two lines\n<&>");
+    yield rpc.call ("test_description_change", Params.begin ().add_string ("Remote").build ());
+    yield nap (100);
+    assert (editor.buffer.text == "Two lines\n<&>");
+    save.clicked ();
+    for (int i = 0; i < 100 && !editor.editable; i++) yield nap (10);
+    assert (!save.sensitive && editor.buffer.text == "Two lines\n<&>");
+    yield rpc.call ("test_description_change", Params.begin ().add_string ("Updated").build ());
+    for (int i = 0; i < 100 && editor.buffer.text != "Updated"; i++) yield nap (10);
+    assert (editor.buffer.text == "Updated");
+    editor.buffer.text = "";
+    save.clicked ();
+    for (int i = 0; i < 100 && !editor.editable; i++) yield nap (10);
+    assert (editor.buffer.text == "" && !save.sensitive);
+    assert ((yield retry_call_count (rpc, "set_chat_description")) == 3);
+    details.force_close ();
+
+    // The incoming channel reports canSend=true deliberately. Its type alone
+    // must rule out editing, including a direct activation of the button.
+    var channel = new ChatInfoDialog (window, rpc, 14);
+    channel.present (window);
+    yield nap (120);
+    editor = search_widget (channel.child, typeof (Gtk.TextView)) as Gtk.TextView;
+    save = search_widget (channel.child, typeof (Gtk.Button), "Save Description") as Gtk.Button;
+    assert (editor != null && !editor.editable && editor.buffer.text == "Channel");
+    assert (!save.visible);
+    editor.buffer.text = "Do not send";
+    save.clicked ();
+    yield nap (100);
+    assert ((yield retry_call_count (rpc, "set_chat_description")) == 3);
+    channel.force_close ();
+
+    var own = new ChatInfoDialog (window, rpc, 13);
+    own.present (window);
+    yield nap (120);
+    editor = search_widget (own.child, typeof (Gtk.TextView)) as Gtk.TextView;
+    save = search_widget (own.child, typeof (Gtk.Button), "Save Description") as Gtk.Button;
+    assert (editor.editable && editor.buffer.text == "");
+    editor.buffer.text = "Published";
+    save.clicked ();
+    for (int i = 0; i < 100 && !editor.editable; i++) yield nap (10);
+    assert (!save.sensitive && editor.buffer.text == "Published");
+    assert ((yield retry_call_count (rpc, "set_chat_description")) == 4);
+    // Losing permission after opening the editor prevents the write.
+    editor.buffer.text = "New draft";
+    yield rpc.call ("test_revoke_description", Params.begin ().build ());
+    save.clicked ();
+    for (int i = 0; i < 100 && save.visible; i++) yield nap (10);
+    assert (!editor.editable && !save.visible && editor.buffer.text == "New draft");
+    assert ((yield retry_call_count (rpc, "set_chat_description")) == 4);
+    own.force_close ();
 }

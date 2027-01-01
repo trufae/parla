@@ -1092,6 +1092,17 @@ namespace Dc {
                     .build ());
         }
 
+        public async string get_chat_description_for (int acct_id, int chat_id) throws Error {
+            return yield call_string ("get_chat_description",
+                Params.begin ().add_int (acct_id).add_int (chat_id).build ());
+        }
+
+        public async void set_chat_description_for (int acct_id, int chat_id,
+                                                    string description) throws Error {
+            yield call ("set_chat_description",
+                Params.begin ().add_int (acct_id).add_int (chat_id).add_string (description).build ());
+        }
+
         public async void set_chat_name (int chat_id, string name) throws Error {
             yield call ("set_chat_name",
                 Params.begin ()

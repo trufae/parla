@@ -27,6 +27,15 @@ namespace Dc {
         private bool updating_timer = false;
         private bool saving_timer = false;
         private bool can_set_timer = false;
+        private Gtk.Box description_section;
+        private Gtk.TextView description_view;
+        private Gtk.Label description_status;
+        private Gtk.Button description_save;
+        private Gtk.Button description_reload;
+        private string? saved_description;
+        private bool saving_description;
+        private uint description_revision;
+        private ulong description_handler;
         private bool is_group = false;
         private Gtk.ListBox? members_list = null;
         private Gtk.Box content;
@@ -157,6 +166,7 @@ namespace Dc {
             closed.connect (() => {
                 dialog_closed = true;
                 app_window.disconnect (timer_handler);
+                if (description_handler != 0) app_window.disconnect (description_handler);
             });
             load_info.begin (spinner, contact_id, address);
         }
@@ -305,6 +315,7 @@ namespace Dc {
                 type_lbl.add_css_class ("dim-label");
                 type_lbl.halign = Gtk.Align.CENTER;
                 content.append (type_lbl);
+                if (is_group) append_description (chat);
                 if (is_dm_chat && dm_contact_id > 0) {
                     var contact_list = boxed_list ();
                     if (supports_encryption) {
@@ -731,6 +742,123 @@ namespace Dc {
             } catch (Error e) {
                 show_error (this, e.message);
             }
+        }
+
+        private void append_description (Json.Object chat) {
+            var title = new Gtk.Label (_("Description"));
+            title.add_css_class ("heading");
+            title.xalign = 0;
+            description_section = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
+            description_section.append (title);
+            description_view = new Gtk.TextView ();
+            description_view.editable = false;
+            description_view.accepts_tab = false;
+            description_view.wrap_mode = Gtk.WrapMode.WORD_CHAR;
+            description_view.left_margin = description_view.right_margin = 8;
+            description_view.top_margin = description_view.bottom_margin = 8;
+            description_view.add_css_class ("message-details-edit-view");
+            title.mnemonic_widget = description_view;
+            var scroll = new Gtk.ScrolledWindow ();
+            scroll.hscrollbar_policy = Gtk.PolicyType.NEVER;
+            scroll.height_request = 90;
+            scroll.child = description_view;
+            description_section.append (scroll);
+            description_status = new Gtk.Label ("");
+            description_status.wrap = true;
+            description_status.xalign = 0;
+            description_status.add_css_class ("dim-label");
+            description_section.append (description_status);
+            description_save = new Gtk.Button.with_label (_("Save Description"));
+            description_save.halign = Gtk.Align.END;
+            description_save.visible = false;
+            description_save.clicked.connect (() => save_description.begin ());
+            description_section.append (description_save);
+            description_reload = new Gtk.Button.with_label (_("Reload Description"));
+            description_reload.visible = false;
+            description_reload.clicked.connect (() => refresh_description.begin (null));
+            description_section.append (description_reload);
+            description_view.buffer.changed.connect (update_description_button);
+            content.append (description_section);
+            description_handler = app_window.chat_details_changed.connect ((acct, id) => {
+                if (acct == account_id && id == chat_id) refresh_description.begin (null);
+            });
+            refresh_description.begin (chat);
+        }
+
+        private static bool may_edit_description (Json.Object? chat) {
+            return chat != null && !json_bool (chat, "isContactRequest") &&
+                ChatActions.can_edit_members (json_str (chat, "chatType") ?? "",
+                    !chat.has_member ("isEncrypted") || json_bool (chat, "isEncrypted"),
+                    json_bool (chat, "canSend"));
+        }
+
+        private void update_description_button () {
+            description_save.sensitive = description_view.editable && !saving_description &&
+                saved_description != null && description_view.buffer.text.strip () != saved_description;
+        }
+
+        private async void refresh_description (Json.Object? chat) {
+            if (dialog_closed || saving_description || rpc.account_id != account_id) return;
+            uint revision = ++description_revision;
+            description_reload.visible = false;
+            try {
+                if (chat == null) chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
+                if (dialog_closed || revision != description_revision || rpc.account_id != account_id) return;
+                description_save.visible = may_edit_description (chat);
+                description_view.editable = description_save.visible && saved_description != null;
+                update_description_button ();
+                string current = yield rpc.get_chat_description_for (account_id, chat_id);
+                if (dialog_closed || revision != description_revision || rpc.account_id != account_id) return;
+                // A metadata notification may arrive while the user is typing.
+                bool dirty = saved_description != null && description_view.buffer.text != saved_description;
+                if (!dirty) description_view.buffer.text = current;
+                saved_description = current;
+                description_view.editable = description_save.visible;
+                description_section.visible = description_view.editable || dirty || current != "";
+                description_status.label = description_view.editable
+                    ? _("Saving changes may notify other participants.") : "";
+                update_description_button ();
+            } catch (IOError.NOT_SUPPORTED e) {
+                if (revision == description_revision) description_section.visible = false;
+            } catch (Error e) {
+                if (dialog_closed || revision != description_revision || rpc.account_id != account_id) return;
+                description_status.label = _("Could not load the description.");
+                description_reload.visible = true;
+            }
+        }
+
+        private async void save_description () {
+            if (dialog_closed || saving_description || !description_save.sensitive ||
+                    rpc.account_id != account_id) return;
+            string draft = description_view.buffer.text.strip ();
+            saving_description = true;
+            description_revision++;
+            description_view.editable = false;
+            update_description_button ();
+            try {
+                var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
+                if (dialog_closed || rpc.account_id != account_id) return;
+                description_save.visible = may_edit_description (chat);
+                if (!description_save.visible) {
+                    description_status.label = _("This description is read-only.");
+                    return;
+                }
+                yield rpc.set_chat_description_for (account_id, chat_id, draft);
+                if (dialog_closed || rpc.account_id != account_id) return;
+                saved_description = draft;
+                description_view.buffer.text = draft;
+                chat_changed ();
+            } catch (Error e) {
+                if (!dialog_closed && rpc.account_id == account_id)
+                    description_status.label = _("Could not save the description. Your changes are still here.");
+                return;
+            } finally {
+                saving_description = false;
+                description_view.editable = description_save.visible;
+                update_description_button ();
+            }
+            // Read back Core's normalized value, even if ChatModified arrived during the save.
+            refresh_description.begin (null);
         }
 
         private async void show_edit_group_name_dialog (Gtk.Label name_lbl) {
