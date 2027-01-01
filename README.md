@@ -93,7 +93,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Private Parla account store** in Parla's XDG data directory.
 - **Auto-discovery of standalone `deltachat-rpc-server`** from the Parla bundle, distro packages, `$PATH`, `~/.local/bin`, and `~/.cargo/bin`.
 - **Multi-account** switching from the settings dialog.
-- **Profile** dialog to edit the display name, bio, and profile picture.
+- **Profile** dialog to edit the display name, bio, and profile picture. With multiple profiles, **Move Up** and **Move Down** change the order on this device immediately. **Make Default** controls which profile opens at startup.
 - **End-to-end encryption** via Autocrypt, handled by the Delta Chat core.
 
 ### Settings
