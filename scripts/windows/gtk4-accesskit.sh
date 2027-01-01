@@ -30,17 +30,11 @@ WORK="${WORK_DIR:-$ROOT/builddir-gtk4-accesskit}"
 MINGW_PACKAGES_GIT="https://github.com/msys2/MINGW-packages"
 ACCESSKIT_C_GIT="https://github.com/AccessKit/accesskit-c"
 
-GTK_DLL="$PREFIX/bin/libgtk-4-1.dll"
-
-# The witness is the import table: a GTK with the backend links the
-# accesskit DLL. Never scan strings for this — a stock GTK contains
-# the literal help text "accesskit - Disabled during GTK build", so a
-# strings match proves nothing.
 gtk_has_accesskit() {
-    objdump -p "$GTK_DLL" 2>/dev/null | awk '/DLL Name/' | grep -qi accesskit
+    bash "$ROOT/scripts/windows/check-gtk-accesskit.sh" "$PREFIX/bin"
 }
 
-if gtk_has_accesskit; then
+if gtk_has_accesskit 2>/dev/null; then
     echo "gtk4-accesskit: installed GTK already carries the AccessKit backend, nothing to do"
     exit 0
 fi
@@ -144,7 +138,7 @@ echo "gtk4-accesskit: building gtk4 $gtk_fullver with -Daccesskit=enabled"
 pacman -U --noconfirm "$GTK_PKGDIR"/*.pkg.tar.*
 
 gtk_has_accesskit || {
-    echo "error: rebuilt libgtk-4-1.dll still lacks the AccessKit backend" >&2
+    echo "error: rebuilt libgtk-4-1.dll has no usable AccessKit backend" >&2
     exit 1
 }
 
