@@ -3147,6 +3147,7 @@ namespace Dc {
 
         private const string[] ADD_PROFILE_METHODS = {
             "contact-new-symbolic", N_("Create new profile"), N_("Pick a chatmail relay and create a new account"),
+            "folder-symbolic", N_("Restore Profile from File"), N_("Open a Delta Chat TAR backup"),
             "phone-symbolic", N_("Import from another device"), N_("Link to an existing profile on the same network"),
             "mail-message-new-symbolic", N_("Use classic email address"), N_("Sign in with an existing email account"),
             "mail-attachment-symbolic", N_("Use invitation code"), N_("Join via a dcaccount: link or QR code"),
@@ -3196,8 +3197,13 @@ namespace Dc {
 
             list.row_activated.connect ((row) => {
                 string method = row.get_data<string> ("add-method");
-                if (dialog != null) dialog.close ();
-                on_add_account_method_selected (method);
+                if (dialog == null) {
+                    on_add_account_method_selected (method);
+                } else {
+                    // present_modal releases active_modal on closed, after the animation.
+                    dialog.closed.connect_after (() => on_add_account_method_selected (method));
+                    dialog.close ();
+                }
             });
             return list;
         }
@@ -3226,6 +3232,8 @@ namespace Dc {
         private void on_add_account_method_selected (string method) {
             if (method == "Use classic email address") {
                 show_classic_email_dialog ();
+            } else if (method == "Restore Profile from File") {
+                show_profile_backup (0);
             } else if (method == "Import from another device") {
                 show_secondary_device_dialog ();
             } else if (method == "Create new profile") {
@@ -3270,6 +3278,20 @@ namespace Dc {
                     ? _("Profile created and invitation accepted")
                     : _("Profile created"));
             }
+        }
+
+        internal void show_profile_backup (int source) {
+            if (!can_show_rpc_modal ()) return;
+            if (voice_call != null) {
+                show_toast (_("Finish the call before backing up a profile."));
+                return;
+            }
+            present_modal (new ProfileBackupDialog (this, rpc, events, source));
+        }
+
+        internal async void flush_profile_drafts (int source) throws Error {
+            if (source != rpc.account_id) return;
+            foreach (var view in views.get_values ()) yield view.prepare_for_backup ();
         }
 
         private void show_secondary_device_dialog () {

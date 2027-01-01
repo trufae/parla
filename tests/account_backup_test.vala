@@ -112,7 +112,103 @@ private void test_backup_account_paths () {
     finally { if (root != null) { try { backup_test_cleanup (File.new_for_path (root)); } catch (Error e) { Test.fail (); } } }
 }
 
+private async void check_portable_backup (string server) throws Error {
+    string root = DirUtils.make_tmp ("parla-profile-backup-XXXXXX");
+    var rpc = new Dc.RpcClient ();
+    try {
+        yield rpc.start ({server}, root, Path.build_filename (root, "accounts"));
+        int source = yield rpc.add_account ();
+        try {
+            yield rpc.call ("add_pseudo_transport", Dc.Params.begin ()
+                .add_int (source).add_string ("profile@example.invalid").build ());
+        } catch (IOError.NOT_SUPPORTED e) {
+            Test.skip ("Offline backup fixture needs add_pseudo_transport");
+            return;
+        }
+        rpc.account_id = source;
+        int chat = yield rpc.create_group ("Portable backup", false);
+        string file = Path.build_filename (root, "test.txt");
+        FileUtils.set_contents (file, "file contents");
+        int msg = yield rpc.send_msg_for (source, chat, "caption", file);
+        FileUtils.unlink (file);
+        // Keep a different profile selected. Removing a failed import must
+        // not simply select the first account in the store.
+        int selected = yield rpc.add_account ();
+        yield rpc.select_account (selected);
+        var events = new Dc.EventHandler (rpc);
+        events.start.begin ();
+        foreach (bool protect in new bool[] { false, true }) {
+            string? password = protect ? Uuid.string_random () : null;
+            string folder = Path.build_filename (root, protect ? "encrypted-db" : "plain-db");
+            DirUtils.create (folder, 0700);
+            yield new Dc.ProfileBackup (rpc).run (source, folder, password);
+            var files = Dir.open (folder);
+            string name = files.read_name ();
+            assert_true (name.has_suffix (".tar") && files.read_name () == null);
+            string archive = Path.build_filename (folder, name);
+            string broken = Path.build_filename (folder, "truncated.tar");
+            FileUtils.set_contents (broken, "truncated");
+            var before = yield rpc.get_all_accounts ();
+            var cancelled = new Dc.ProfileBackup (rpc);
+            bool interrupted = false;
+            ulong handler = events.imex_progress.connect ((id, value) => {
+                if (id == cancelled.account_id && value > 0 && value < 1000) {
+                    interrupted = true;
+                    cancelled.cancel ();
+                }
+            });
+            try {
+                yield cancelled.run (0, archive, password);
+                assert_not_reached ();
+            } catch (IOError.CANCELLED e) {}
+            events.disconnect (handler);
+            assert_true (interrupted);
+            assert_cmpint (cancelled.account_id, CompareOperator.EQ, 0);
+            var rejected = new Dc.ProfileBackup (rpc);
+            try {
+                yield rejected.run (0, protect ? archive : broken, Uuid.string_random ());
+                assert_not_reached ();
+            } catch (Error e) {
+                assert_cmpint (rejected.account_id, CompareOperator.EQ, 0);
+            }
+            var after = yield rpc.get_all_accounts ();
+            assert_true (after.get_array ().equal (before.get_array ()));
+            var current = yield rpc.call ("get_selected_account_id", Dc.Params.begin ().build ());
+            assert_cmpint ((int) current.get_int (), CompareOperator.EQ, selected);
+            var restored = new Dc.ProfileBackup (rpc);
+            yield restored.run (0, archive, password);
+            int id = restored.account_id;
+            assert_true (id > 0 && id != selected && id != source && (yield rpc.is_configured (id)));
+            assert_cmpstr (yield rpc.get_account_address (id), CompareOperator.EQ, "profile@example.invalid");
+            var copy = yield rpc.fetch_message_for (id, msg);
+            var original = yield rpc.fetch_message_for (source, msg);
+            assert_true (copy.text == "caption" && copy.file_path != original.file_path);
+            string contents;
+            FileUtils.get_contents (copy.file_path, out contents);
+            assert_cmpstr (contents, CompareOperator.EQ, "file contents");
+        }
+        yield rpc.stop_gracefully ();
+    } finally {
+        rpc.stop ();
+        try { backup_test_cleanup (File.new_for_path (root)); } catch (Error e) { Test.fail_printf ("%s", e.message); }
+    }
+}
+
+private void test_portable_backup () {
+    string? server = Environment.get_variable ("PARLA_TEST_CORE")
+        ?? Environment.find_program_in_path ("deltachat-rpc-server");
+    if (server == null) { Test.skip ("Install a local Core for portable backups"); return; }
+    var loop = new MainLoop ();
+    check_portable_backup.begin (server, (obj, res) => {
+        try { check_portable_backup.end (res); }
+        catch (Error e) { Test.fail_printf ("Portable backup: %s", e.message); }
+        loop.quit ();
+    });
+    loop.run ();
+}
+
 void register_account_backup_tests () {
+    Test.add_func ("/backup/portable-core", test_portable_backup);
     Test.add_func ("/backup/account-metadata", test_backup_account_paths);
     Test.add_func ("/backup/real-core-roundtrip", () => test_backup_core ());
     Test.add_func ("/storage/aes-real-core-roundtrip", () => test_backup_core (true));
@@ -137,6 +233,19 @@ private async void backup_ui_async (string server, string root) throws Error {
         for (int i = 0; i < 100 && !app.rpc.is_connected; i++) yield nap (50);
         assert_true (app.rpc.is_connected);
         yield nap (200);
+        // A portable backup can be restored before the first account.
+        var method = search_widget (window, typeof (Gtk.Label), "Restore Profile from File");
+        assert_true (method != null);
+        var method_row = method.get_ancestor (typeof (Adw.ActionRow)) as Adw.ActionRow;
+        var methods = method_row.get_ancestor (typeof (Gtk.ListBox)) as Gtk.ListBox;
+        methods.row_activated (method_row);
+        yield nap (100);
+        var restore = window.get_visible_dialog ();
+        assert_true (restore is Dc.ProfileBackupDialog);
+        assert_true (search_widget (restore, typeof (Adw.PasswordEntryRow)) != null);
+        assert_true (search_widget (restore, typeof (Gtk.CheckButton)) == null);
+        restore.close ();
+        yield nap (100);
         // Settings and restore are available before creating the first account.
         var preferences = new Dc.SettingsDialog (window, app.rpc);
         preferences.present (window);
@@ -168,6 +277,24 @@ private async void backup_ui_async (string server, string root) throws Error {
         yield nap (100);
         int id = yield app.rpc.add_account ();
         yield app.rpc.call ("set_config", Dc.Params.begin ().add_int (id).add_string ("addr").add_string ("ui@example.invalid").build ());
+        app.rpc.account_id = id;
+        window.show_contact_profile (id, 1);
+        yield nap (100);
+        var profile = window.get_visible_dialog ();
+        var button = search_widget (profile, typeof (Gtk.Button), "Export Profile…") as Gtk.Button;
+        assert_true (button != null);
+        button.clicked ();
+        yield nap (100);
+        var export = window.get_visible_dialog ();
+        assert_true (export is Dc.ProfileBackupDialog);
+        var acknowledge = search_widget (export, typeof (Gtk.CheckButton)) as Gtk.CheckButton;
+        assert_true (acknowledge != null && !acknowledge.active);
+        var run = search_widget (export, typeof (Gtk.Button), "Export Profile") as Gtk.Button;
+        assert_true (run != null && !run.sensitive);
+        export.close ();
+        yield nap (100);
+        profile.close ();
+        yield nap (100);
         var backups = new SafeStore.Backups ();
         var secret = new SafeStore.SecretValue ("UI test disposable password");
         string zip = Path.build_filename (root, "ui.zip");
