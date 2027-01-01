@@ -768,13 +768,63 @@ namespace Dc {
                 .add_int (acct_id).add_int_array (contacts).build ())) ?? "";
         }
 
-        public async Json.Array? get_contact_ids_for (int acct_id, string? query) throws Error {
+        public async Json.Array? get_contact_ids_for (int acct_id, string? query,
+                                                      Cancellable? cancel = null) throws Error {
             return yield call_array ("get_contact_ids",
                 Params.begin ()
                     .add_int (acct_id)
                     .add_int (0)            /* listFlags: 0 = all known contacts */
                     .add_string (query)
-                    .build ());
+                    .build (), cancel);
+        }
+
+        // Bound each reply and keep the order of the requested IDs, including
+        // repeated IDs. Core returns a map and rejects the whole batch when
+        // a contact has disappeared since the list was read.
+        public async GenericArray<Contact> load_contacts_for (int acct_id, int[] ids,
+                                                              Cancellable? cancel = null) throws Error {
+            var contacts = new GenericArray<Contact> ();
+            const int BATCH_SIZE = 256;
+            int width = BATCH_SIZE;
+            int consecutive_failures = 0;
+            bool legacy = false;
+            Error? failure = null;
+            for (int start = 0; start < ids.length;) {
+                int count = int.min (width, ids.length - start);
+                try {
+                    if (count == 1) {
+                        var obj = yield get_contact_for (acct_id, ids[start], cancel);
+                        if (obj != null) contacts.add (RpcParsers.parse_contact (ids[start], obj));
+                    } else {
+                        var map = yield call_object ("get_contacts_by_ids", Params.begin ()
+                            .add_int (acct_id).add_int_array (ids[start:start + count]).build (), cancel);
+                        if (map == null) throw new IOError.INVALID_DATA ("Invalid contact batch");
+                        for (int i = start; i < start + count; i++) {
+                            var obj = json_obj (map, ids[i].to_string ());
+                            if (obj != null) contacts.add (RpcParsers.parse_contact (ids[i], obj));
+                        }
+                    }
+                    consecutive_failures = 0;
+                } catch (IOError.NOT_SUPPORTED e) {
+                    if (count == 1) throw e;
+                    legacy = true;
+                    width = 1;
+                    continue;
+                } catch (IOError.FAILED e) {
+                    // Eight halvings isolate one missing ID. Bound further
+                    // retries if the account itself has become unavailable.
+                    if (++consecutive_failures >= 16) throw e;
+                    if (count > 1) {
+                        width = count / 2;
+                        continue;
+                    }
+                    failure = e;
+                }
+                start += count;
+                if (!legacy) width = int.min (BATCH_SIZE, width * 2);
+            }
+            if (contacts.length == 0 && failure != null) throw failure;
+            return contacts;
         }
 
         public async int create_contact (string email) throws Error {

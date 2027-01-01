@@ -9,6 +9,7 @@ namespace Dc {
         private Gtk.Label invite_hint;
         private Gtk.Box cards;
         private bool closed_dialog = false;
+        private Cancellable contact_load = new Cancellable ();
 
         public VcardDialog (Window window, RpcClient rpc, int account_id,
                             VcardDocument document) {
@@ -54,7 +55,10 @@ namespace Dc {
             box.append (actions);
             child = box;
             install_escape_close (this);
-            closed.connect (() => { closed_dialog = true; });
+            closed.connect (() => {
+                closed_dialog = true;
+                contact_load.cancel ();
+            });
         }
 
         public static async void open_file (Window window, RpcClient rpc,
@@ -85,7 +89,7 @@ namespace Dc {
             try {
                 bool skipped;
                 var ids = yield document.import_chat_contacts (rpc, account_id, out skipped);
-                if (closed_dialog) return;
+                if (closed_dialog || rpc.account_id != account_id) return;
                 invite_hint.visible = skipped;
                 if (ids.length == 0) {
                     import_button.visible = false;
@@ -96,18 +100,17 @@ namespace Dc {
                     return;
                 }
                 import_button.label = _("Imported");
-                foreach (int id in ids) {
-                    var obj = yield rpc.get_contact_for (account_id, id);
-                    if (closed_dialog) return;
-                    if (obj == null) continue;
-                    var contact = RpcParsers.parse_contact (id, obj);
+                var contacts = yield rpc.load_contacts_for (account_id, ids, contact_load);
+                if (closed_dialog || rpc.account_id != account_id) return;
+                foreach (var contact in contacts) {
+                    int id = contact.id;
                     var button = new Gtk.Button.with_label (_("Chat with %s").printf (
                         contact.display_name.length > 0 ? contact.display_name : contact.address));
                     button.clicked.connect (() => open_contact.begin (id));
                     cards.append (button);
                 }
             } catch (Error e) {
-                if (!closed_dialog) {
+                if (!closed_dialog && rpc.account_id == account_id) {
                     import_button.sensitive = true;
                     show_error (this, _("Could not import contacts: ") + e.message);
                 }

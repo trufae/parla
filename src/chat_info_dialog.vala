@@ -19,6 +19,7 @@ namespace Dc {
         public int chat_id { get; private set; }
         private int account_id;
         private bool dialog_closed = false;
+        private Cancellable member_load = new Cancellable ();
         private Gtk.DropDown timer_combo;
         private Adw.ActionRow timer_row;
         private const int[] TIMER_VALUES = { 0, 60, 300, 1800, 3600, 21600, 86400, 604800, 2419200 };
@@ -156,6 +157,7 @@ namespace Dc {
                 });
             closed.connect (() => {
                 dialog_closed = true;
+                member_load.cancel ();
                 app_window.disconnect (timer_handler);
             });
             load_info.begin (spinner, contact_id, address);
@@ -415,14 +417,10 @@ namespace Dc {
 
                     members_list = boxed_list ();
 
-                    for (uint i = 0; i < ids.get_length (); i++) {
-                        int cid = (int) ids.get_int_element (i);
-                        var contact_obj = yield rpc.get_contact_for (account_id, cid);
-                        if (dialog_closed || rpc.account_id != account_id) return;
-                        var contact = contact_obj != null
-                            ? RpcParsers.parse_contact (cid, contact_obj)
-                            : null;
-                        if (contact == null) continue;
+                    var contacts = yield rpc.load_contacts_for (account_id,
+                        json_int_array (chat.get_member ("contactIds")), member_load);
+                    if (dialog_closed || rpc.account_id != account_id) return;
+                    foreach (var contact in contacts) {
                         if (is_dm_chat && contact.id > 1 && dm_contact == null)
                             dm_contact = contact;
 
@@ -485,7 +483,7 @@ namespace Dc {
                 content.append (deletion_list);
 
             } catch (Error e) {
-                if (dialog_closed) return;
+                if (dialog_closed || rpc.account_id != account_id) return;
                 spinner.visible = false;
                 var err = new Gtk.Label (_("Failed to load: ") + e.message);
                 err.add_css_class ("dim-label");
@@ -880,21 +878,18 @@ namespace Dc {
                 var chat = yield rpc.get_full_chat_by_id_for (
                     account_id, chat_id);
                 if (chat != null && chat.has_member ("contactIds")) {
-                    var ids = chat.get_array_member ("contactIds");
-                    for (uint i = 0; i < ids.get_length (); i++) {
-                        int cid = (int) ids.get_int_element (i);
+                    var ids = json_int_array (chat.get_member ("contactIds"));
+                    var contacts = yield rpc.load_contacts_for (account_id, ids, member_load);
+                    if (dialog_closed || rpc.account_id != account_id) return;
+                    foreach (var contact in contacts) {
                         /* Self is added automatically on creation. */
-                        if (cid <= 1) continue;
-                        var contact = yield rpc.get_contact_for (account_id, cid);
-                        if (contact != null)
-                            dialog.add_member (cid, json_str (contact, "address") ?? "");
+                        if (contact.id > 1) dialog.add_member (contact.id, contact.address);
                     }
                 }
             } catch (Error e) {
-                show_error (this, e.message);
+                if (!dialog_closed && rpc.account_id == account_id) show_error (this, e.message);
                 return;
             }
-
             if (dialog_closed || rpc.account_id != account_id) return;
             dialog.group_created.connect ((new_chat_id) => {
                 on_duplicate_created.begin (new_chat_id);
