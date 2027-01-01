@@ -1,10 +1,19 @@
 using Dc;
 
+private Json.Object retry_contact (int id) {
+    var contact = new Json.Object ();
+    contact.set_string_member ("displayName", id == 42 ? "Alice" :
+        id < 200 ? "Bob" : "Reader %d".printf (id));
+    contact.set_string_member ("address", id == 42 ? "alice@example.org" : "bob@example.org");
+    return contact;
+}
+
 /* Offline core shared by the RPC regression and optional display test. */
 public int run_fake_retry_server () {
     var messages = new HashTable<int, Json.Object> (direct_hash, direct_equal);
     var calls = new Json.Array ();
     var pins = new Json.Array ();
+    var receipts = new Json.Array ();
     var members = new Json.Array ();
     string hold = "";
     string fail = "";
@@ -21,7 +30,8 @@ public int run_fake_retry_server () {
         var result = new Json.Node (Json.NodeType.NULL);
         string? failure = null;
         if (method == "get_message" || method == "resend_messages" || method == "send_reaction"
-                || method == "get_message_reactions"
+                || method == "get_contacts_by_ids"
+                || method == "get_message_read_receipts" || method == "get_message_reactions"
                 || method == "search_messages" || method == "message_ids_to_search_results"
                 || method == "set_chat_ephemeral_timer" || method == "get_message_info_object"
                 || method == "get_blob_dir" || method == "set_pinned_message_state")
@@ -73,10 +83,40 @@ public int run_fake_retry_server () {
                 chat.set_array_member ("contactIds", main_chat ? members : new Json.Array ());
                 result.init_object (chat);
                 break;
+            case "test_receipts":
+                receipts = new Json.Array ();
+                for (uint i = 0; i < args.get_length (); i++) {
+                    var receipt = new Json.Object ();
+                    receipt.set_int_member ("contactId", args.get_int_element (i));
+                    receipt.set_int_member ("timestamp", 1700000000 + i);
+                    receipts.add_object_element (receipt);
+                }
+                break;
+            case "get_message_read_receipts":
+                assert (args.get_int_element (0) == 1 && args.get_int_element (1) == 102);
+                result.init_array (receipts);
+                break;
+            case "get_contacts_by_ids":
+                assert (args.get_int_element (0) == 1);
+                var readers = new Json.Object ();
+                var requested = args.get_array_element (1);
+                for (uint i = 0; i < requested.get_length (); i++) {
+                    int id = (int) requested.get_int_element (i);
+                    if (id == 99) {
+                        // Core rejects the entire batch for a deleted contact.
+                        failure = "Deleted contact";
+                        break;
+                    }
+                    readers.set_object_member (id.to_string (), retry_contact (id));
+                }
+                result.init_object (readers);
+                break;
             case "get_contact":
-                result.init_object (args.get_int_element (1) == 42
-                    ? object_from_json ("""{"displayName":"Alice","address":"alice@example.org"}""")
-                    : object_from_json ("""{"displayName":"Bob","address":"bob@example.org"}"""));
+                if (args.get_int_element (1) == 99) {
+                    failure = "Deleted contact";
+                    break;
+                }
+                result.init_object (retry_contact ((int) args.get_int_element (1)));
                 break;
             case "add_contact_to_chat":
             case "remove_contact_from_chat":
@@ -381,6 +421,145 @@ private Gtk.Widget? retry_widget (Gtk.Widget root, string label) {
     return null;
 }
 
+private async void check_receipts (Dc.Window window, RpcClient rpc, MessageActions actions) throws Error {
+    var msg = yield retry_fixture (rpc, 102, 28);
+    actions.chat_type = "Group";
+    var dialog = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    dialog.present (window);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) == 0; i++)
+        yield nap (10);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 1);
+    assert (retry_widget (dialog.child, "Alice") == null);
+
+    // Updating a different profile must not disclose names from that account.
+    yield rpc.call ("test_receipts", Params.begin ().add_int (42).add_int (99).build ());
+    window.message_info_changed (2, 10);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 1);
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (dialog.child, "Alice") == null; i++) yield nap (10);
+    var reader = retry_widget (dialog.child, "Alice") as Adw.ActionRow;
+    assert (reader != null && reader.activatable && !reader.use_markup);
+    assert (reader.subtitle.contains (new DateTime.from_unix_local (1700000000).format ("%H:%M:%S")));
+    assert (retry_widget (dialog.child, "Contact 99") != null);
+
+    assert (reader.grab_focus ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) < 3; i++)
+        yield nap (10);
+    yield nap (50);
+    assert (reader == retry_widget (dialog.child, "Alice") && reader.has_focus);
+
+    // A held reply must not outlive the active profile, even if it switches back.
+    yield rpc.call ("test_receipts", Params.begin ().add_int (43).build ());
+    yield rpc.call ("test_hold", Params.begin ().add_string ("get_message_read_receipts").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) < 4; i++)
+        yield nap (10);
+    rpc.account_id = 2;
+    rpc.account_id = 1;
+    yield rpc.call ("test_release", Params.begin ().build ());
+    yield nap (100);
+    assert (retry_widget (dialog.child, "Bob") == null);
+    dialog.close ();
+
+    // A channel owner may see counts, never individual readers.
+    actions.chat_type = "OutBroadcast";
+    var channel = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    channel.present (window);
+    window.message_info_changed (1, 10);
+    yield nap (100);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == 4);
+    channel.close ();
+
+    actions.chat_type = "Single";
+    var direct = new MessageDetailsDialog (window, rpc, actions, msg, null);
+    direct.present (window);
+    for (int i = 0; i < 100 && retry_widget (direct.child, "Bob") == null; i++) yield nap (10);
+    assert (retry_widget (direct.child, "Bob") != null);
+    yield rpc.call ("test_receipts", Params.begin ().build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (direct.child, "Bob") != null; i++) yield nap (10);
+    assert (retry_widget (direct.child, "Bob") == null);
+    direct.close ();
+    yield check_receipt_burst (window, rpc, actions, msg);
+}
+
+private async void check_receipt_burst (Dc.Window window, RpcClient rpc,
+                                        MessageActions actions, Message msg) throws Error {
+    // A burst during a held request must produce only one trailing refresh.
+    // The local member is not looked up remotely and changes keep row focus.
+    var roster = new MentionRoster ();
+    roster.add_member (new MentionMember (42, "Roster Alice", "alice@example.invalid"));
+    actions.chat_type = "Group";
+    var ids = Params.begin ().add_int (42);
+    for (int id = 200; id < 400; id++) ids.add_int (id);
+    yield rpc.call ("test_receipts", ids.build ());
+    uint batches = yield retry_call_count (rpc, "get_contacts_by_ids");
+    var group = new MessageDetailsDialog (window, rpc, actions, msg, roster);
+    group.present (window);
+    for (int i = 0; i < 200 && retry_widget (group.child, "Reader 399") == null; i++) yield nap (10);
+    assert (retry_widget (group.child, "Reader 399") != null);
+    assert ((yield retry_call_count (rpc, "get_contacts_by_ids")) == batches + 1);
+    var calls = (yield rpc.call ("test_calls", Params.begin ().build ())).get_array ();
+    for (uint i = calls.get_length (); i > 0; i--) {
+        var request = calls.get_object_element (i - 1);
+        if (request.get_string_member ("method") != "get_contacts_by_ids") continue;
+        var missing = request.get_array_member ("params").get_array_element (1);
+        assert (missing.get_length () == 200);
+        for (uint j = 0; j < 200; j++) assert (missing.get_int_element (j) == 200 + j);
+        break;
+    }
+    var alice = retry_widget (group.child, "Roster Alice") as Adw.ActionRow;
+    assert (alice != null && alice.grab_focus ());
+    uint before = yield retry_call_count (rpc, "get_message_read_receipts");
+    yield rpc.call ("test_hold", Params.begin ().add_string ("get_message_read_receipts").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) == before; i++)
+        yield nap (10);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == before + 1);
+    yield rpc.call ("test_receipts", Params.begin ().add_int (42).add_int (43).build ());
+    for (int i = 0; i < 1000; i++) window.message_info_changed (1, 10);
+    yield rpc.call ("test_release", Params.begin ().build ());
+    for (int i = 0; i < 200 && retry_widget (group.child, "Bob") == null; i++) yield nap (10);
+    assert (retry_widget (group.child, "Bob") != null);
+    assert (retry_widget (group.child, "Reader 399") == null);
+    assert (alice.has_focus && retry_widget (group.child, "Roster Alice") == alice);
+    assert ((yield retry_call_count (rpc, "get_message_read_receipts")) == before + 2);
+
+    // Keep confirmed readers on an RPC error. An unchanged receipt must
+    // be resolved again after a temporary contact lookup failure.
+    yield rpc.call ("test_receipts", Params.begin ().add_int (42).add_int (400).build ());
+    yield rpc.call ("test_fail", Params.begin ().add_string ("get_message_read_receipts").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_message_read_receipts")) < before + 3; i++)
+        yield nap (10);
+    assert (retry_widget (group.child, "Bob") != null);
+    yield rpc.call ("test_fail", Params.begin ().add_string ("get_contacts_by_ids").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (group.child, "Contact 400") == null; i++) yield nap (10);
+    assert (retry_widget (group.child, "Contact 400") != null);
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && retry_widget (group.child, "Reader 400") == null; i++) yield nap (10);
+    assert (retry_widget (group.child, "Reader 400") != null);
+    assert (retry_widget (group.child, "Contact 400") == null);
+
+    // Close with a contact lookup in flight. Late replies and row activation
+    // handlers must not keep the entire dialog alive.
+    batches = yield retry_call_count (rpc, "get_contacts_by_ids");
+    yield rpc.call ("test_receipts", Params.begin ().add_int (401).build ());
+    yield rpc.call ("test_hold", Params.begin ().add_string ("get_contacts_by_ids").build ());
+    window.message_info_changed (1, 10);
+    for (int i = 0; i < 100 && (yield retry_call_count (rpc, "get_contacts_by_ids")) == batches; i++)
+        yield nap (10);
+    assert ((yield retry_call_count (rpc, "get_contacts_by_ids")) == batches + 1);
+    var released = WeakRef (group);
+    group.force_close ();
+    group = null;
+    yield rpc.call ("test_release", Params.begin ().build ());
+    for (int i = 0; i < 100 && released.get () != null; i++) yield nap (10);
+    assert (released.get () == null);
+}
+
 private async void check_retry_ui (Dc.Application app, Dc.Window window) {
     try {
         for (int i = 0; i < 100 && app.rpc.account_id == 0; i++) yield nap (50);
@@ -428,6 +607,8 @@ private async void check_retry_ui (Dc.Application app, Dc.Window window) {
         assert (find_message (store, 101).is_pending);
         assert ((yield retry_call_count (rpc, "resend_messages")) == 2);
         dialog.close ();
+
+        yield check_receipts (window, rpc, actions);
 
         // A callback from the previous profile cannot overwrite its cached row.
         msg = yield retry_fixture (rpc, 101);

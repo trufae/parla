@@ -461,6 +461,12 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int (chat_id).build (), cancel);
         }
 
+        public async Json.Array? get_message_read_receipts_for (int acct_id, int msg_id,
+                                                                 Cancellable cancel) throws Error {
+            return yield call_array ("get_message_read_receipts",
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
+        }
+
         public async Json.Object? get_message_info_object_for (int acct_id,
                                                                int msg_id) throws Error {
             return yield call_object ("get_message_info_object",
@@ -1043,6 +1049,12 @@ namespace Dc {
             if (chat_id == 0) return false;
             var chat = yield get_full_chat_by_id_for (acct_id, chat_id);
             return chat != null && MessageDeletion.can_delete_in_chat (chat);
+        }
+
+        public async Json.Object? get_contacts_by_ids_for (int acct_id, int[] ids,
+                                                            Cancellable cancel) throws Error {
+            return yield call_object ("get_contacts_by_ids",
+                Params.begin ().add_int (acct_id).add_int_array (ids).build (), cancel);
         }
 
         public async Json.Object? get_contact_for (int acct_id, int contact_id,
