@@ -1,6 +1,6 @@
 using Dc;
 
-#if MACOS
+#if !WINDOWS && !ANDROID && !SAILFISHOS
 private async void check_video_preview_layout (string video) {
     foreach (var style in new MessageStyle[] {
             MessageStyle.BUBBLES, MessageStyle.IRC, MessageStyle.WORKSPACE }) {
@@ -54,9 +54,70 @@ private async void check_video_preview_layout (string video) {
     }
 }
 
-/* Run core-compat-test --video-thumbnail-ui /path/to/short-video.mp4 on macOS.
-   Uses the real AVFoundation worker and GTK pictures, including task cleanup. */
+// A downloaded clip must not create a GTK media stream during row binding.
+// Present the row only after checking the cold, unmapped state.
+private async void check_cold_video_row (string video) {
+    var msg = new Message ();
+    msg.id = 42;
+    msg.view_type = "Video";
+    msg.file_path = video;
+    msg.file_name = Path.get_basename (video);
+    var row = new MessageRow (msg);
+    var picture = search_widget (row, typeof (Gtk.Picture)) as Gtk.Picture;
+    assert (picture != null && picture.paintable == null);
+    var window = new Gtk.Window ();
+    window.child = row;
+    window.present ();
+    for (int i = 0; i < 500 && picture.paintable == null; i++) yield nap (10);
+    assert (picture.paintable is Gdk.Texture);
+    window.destroy ();
+}
+
+// Rebind both an active cell and a queued cell while the real decoder
+// runs. Late results must not replace the new content or block later cells.
+private async void check_recycled_video_previews (string video, string folder) {
+    var window = new Gtk.Window ();
+    var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+    window.child = box;
+    window.present ();
+    var pictures = new Gtk.Picture[6];
+    for (int i = 0; i < pictures.length; i++) {
+        string path = Path.build_filename (folder, "cell-%d.mp4".printf (i));
+        try { File.new_for_path (video).copy (File.new_for_path (path), FileCopyFlags.NONE); }
+        catch (Error e) { error ("Video cell fixture: %s", e.message); }
+        pictures[i] = new Gtk.Picture ();
+        box.append (pictures[i]);
+        VideoThumbnail.bind (pictures[i], path);
+        pictures[i].visible = false;
+        pictures[i].visible = true;
+    }
+    var replacement = Gdk.Paintable.empty (10, 10);
+    foreach (int i in new int[] { 0, 3 }) {
+        VideoThumbnail.unbind (pictures[i]);
+        pictures[i].paintable = replacement;
+    }
+    for (int step = 0; step < 1000; step++) {
+        bool ready = true;
+        foreach (var picture in pictures) if (picture.paintable == null) ready = false;
+        if (ready) break;
+        yield nap (10);
+    }
+    for (int i = 0; i < pictures.length; i++) {
+        if (i == 0 || i == 3) assert (pictures[i].paintable == replacement);
+        else assert (pictures[i].paintable is Gdk.Texture);
+        FileUtils.unlink (Path.build_filename (folder, "cell-%d.mp4".printf (i)));
+    }
+    window.destroy ();
+}
+
+/* Run core-compat-test --video-thumbnail-ui /path/to/short-video.mp4
+   with AVFoundation on macOS or FFmpeg with fd input on Linux. */
 private async void check_video_thumbnails (string video, string folder) {
+    string cold = Path.build_filename (folder, "cold.mp4");
+    try { File.new_for_path (video).copy (File.new_for_path (cold), FileCopyFlags.NONE); }
+    catch (Error e) { error ("Cold video fixture: %s", e.message); }
+    yield check_cold_video_row (cold);
+    FileUtils.unlink (cold);
     var picture = new Gtk.Picture ();
     // Failed generation used to double-clear the weak ref on the early return.
     yield VideoThumbnail.load (Path.build_filename (folder, "missing.mp4"), picture);
@@ -99,6 +160,7 @@ private async void check_video_thumbnails (string video, string folder) {
         assert (cached.paintable == texture);
     }
 
+    yield check_recycled_video_previews (video, folder);
     yield check_video_preview_layout (video);
 
     // Reopen the video attachment in every chat style through the real caller.

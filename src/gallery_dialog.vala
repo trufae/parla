@@ -814,6 +814,9 @@ namespace Dc {
                 placeholder = new Gtk.Image.from_icon_name (
                     is_video ? "video-x-generic-symbolic"
                              : "image-x-generic-symbolic");
+                picture.notify["paintable"].connect (() => {
+                    if (picture.paintable != null) placeholder.visible = false;
+                });
                 placeholder.pixel_size = 28;
                 placeholder.halign = Gtk.Align.CENTER;
                 placeholder.valign = Gtk.Align.CENTER;
@@ -865,6 +868,9 @@ namespace Dc {
             public void bind (Message m) {
                 msg = m;
                 generation++;
+#if !WINDOWS && !ANDROID && !SAILFISHOS && !MACOS
+                VideoThumbnail.unbind (picture);
+#endif
                 picture.paintable = null;
                 placeholder.visible = true;
                 if (play_badge != null) play_badge.visible = false;
@@ -878,17 +884,19 @@ namespace Dc {
                 placeholder.icon_name = is_video
                     ? "video-x-generic-symbolic" : "image-x-generic-symbolic";
 
-                /* WebM (video stickers included) can't become a pixbuf;
-                   a paused MediaFile shows the first frame. Deliberately
-                   NOT muted: GtkMediaStream.muted poisons the per-app
-                   PipeWire mute that WirePlumber then restores onto voice
-                   playback, and a paused stream is silent anyway. */
                 if (is_video || m.is_video_sticker_file ()) {
+#if WINDOWS || ANDROID || SAILFISHOS || MACOS
+                    // A paused stream is silent. Muting can affect later voice playback.
                     var media = Gtk.MediaFile.for_filename (m.file_path);
                     media.pause ();
                     picture.paintable = media;
-                    placeholder.visible = false;
-                    if (play_badge != null) play_badge.visible = true;
+#else
+                    VideoThumbnail.bind (picture, m.file_path);
+#endif
+                    if (play_badge != null) {
+                        placeholder.visible = false;
+                        play_badge.visible = true;
+                    }
                     return;
                 }
 
@@ -904,6 +912,9 @@ namespace Dc {
             public void unbind () {
                 msg = null;
                 generation++;
+#if !WINDOWS && !ANDROID && !SAILFISHOS && !MACOS
+                VideoThumbnail.unbind (picture);
+#endif
                 picture.paintable = null;
             }
 
